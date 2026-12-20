@@ -1,0 +1,1534 @@
+"use client";
+
+import { personRatesText, personSteps, withAddons } from "@/lib/booking";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { api, resetIdem, type ValidationError } from "@/lib/client/api";
+import { touches, useAvailabilitySync, type AvailabilityChanges } from "@/lib/client/availability-sync";
+import { config, isMockApi, type CabinTypeId } from "@/lib/config";
+import { addDays, cop, fmtDate, fmtLong, isISO, monthStart, nightsBetween, plural, todayISO, wa } from "@/lib/format";
+import { saveLastReservation } from "@/lib/client/last-reservation";
+import type { Availability, CabinType, DocType, FieldErrors, PublicReservation, ReservationInput } from "@/lib/types";
+import { GiftIcon, PawIcon, UsersIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { PhotoSlot } from "@/components/site/photo-slot";
+import { RangeCalendar } from "@/components/booking/range-calendar";
+import { CheckOption, ToggleCard } from "@/components/ui/choice";
+import { Combobox } from "@/components/ui/combobox";
+import { useSite } from "@/components/site/site-provider";
+import { arrivalOptions } from "@/lib/site";
+import {
+  DOC_TYPES,
+  EMPTY_FORM,
+  FIELD_ID,
+  type Form,
+  LABEL,
+  OCCASIONS,
+  ORDER,
+  SERVER_FIELD,
+  STEPS,
+  fmtPhone,
+  phoneDigits,
+  validate,
+} from "@/components/booking/wizard/form";
+import { Counter, Field } from "@/components/booking/wizard/fields";
+import { clearDraft, readDraft, saveDraft } from "@/components/booking/wizard/draft";
+import { GroupBuilder, groupProblem, rowQuote, suggestRows, sumQuotes, type GroupRow } from "@/components/booking/wizard/group";
+
+// Personas en una búsqueda: más de las que caben en una cabaña se reparten en varias.
+const MAX_SEARCH_GUESTS = 40;
+
+// Días sin ninguna cabaña libre, del mes visible y el siguiente.
+async function unavailableDays(view: string, cabinIds: string[]) {
+  const to = addDays(monthStart(addDays(view, 40)), -1);
+  const rs = await Promise.all(cabinIds.map((id) => api.calendar({ cabinTypeId: id, from: view, to })));
+  const sets = rs.map((r) => new Set(r.data?.unavailableDates ?? []));
+  const days: Record<string, boolean> = {};
+  for (let d = view; d <= to; d = addDays(d, 1)) days[d] = sets.every((s) => s.has(d));
+  return days;
+}
+
+// hCaptcha real solo con backend y clave configurada; si no, casilla simulada.
+const captchaReal = !isMockApi && !!config.hcaptchaSiteKey;
+
+declare global {
+  interface Window {
+    hcaptcha?: { render: (el: HTMLElement, opts: Record<string, unknown>) => string; reset: (id?: string) => void };
+  }
+}
+
+// Carga el script de hCaptcha una sola vez.
+let hcaptchaScript: Promise<void> | null = null;
+const loadHcaptcha = () =>
+  (hcaptchaScript ??= new Promise<void>((resolve, reject) => {
+    if (window.hcaptcha) return resolve();
+    const s = document.createElement("script");
+    s.src = "https://js.hcaptcha.com/1/api.js?render=explicit&hl=es&recaptchacompat=off";
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => {
+      hcaptchaScript = null;
+      reject();
+    };
+    document.head.appendChild(s);
+  }));
+
+const stepTitle = "font-title text-[clamp(1.6rem,3vw,2.1rem)] leading-tight";
+const backBtn = "btn btn-outline-dark min-h-14 px-[22px]";
+const nextBtn = "btn btn-highlight min-h-14 px-[30px] disabled:cursor-not-allowed disabled:opacity-50";
+const microLabel = "text-[.84rem] font-semibold text-on-light-muted"; // rótulo pequeño sobre un valor
+
+// El borrador vive en sessionStorage: el formulario se arma solo en el navegador para leerlo desde el primer render.
+const noop = () => () => {};
+export function ReservationWizard() {
+  const client = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+  return client ? <Wizard /> : <div className="min-h-[70vh]" />;
+}
+
+function Wizard() {
+  const router = useRouter();
+  const { c, cabins, cabinName, decorations } = useSite();
+  // Decoraciones con costo que se pueden elegir (catálogo del panel).
+  const decoOptions = decorations.filter((d) => d.visible);
+  const cabinIds = cabins.map((x) => x.id).join(",");
+  const arrivals = arrivalOptions(c.checkInStart, c.checkInEnd);
+  const params = useSearchParams();
+  const tsRef = useRef<HTMLDivElement>(null);
+  const tsId = useRef<string | null>(null);
+  const prevStep = useRef(1);
+  // Números de secuencia: una respuesta vieja que llega tarde no pisa a una más nueva.
+  const calSeq = useRef(0);
+  const availSeq = useRef(0);
+  // «Ver cabañas disponibles» mientras la consulta sigue en curso: se avanza apenas responda.
+  const goNext = useRef(false);
+
+  // Estado inicial desde la URL (la portada envía fechas, huéspedes y cabaña). Si la página se recargó, desde el borrador.
+  const [init] = useState(() => {
+    const t = todayISO();
+    const search = params.toString();
+    const draft = readDraft();
+    // Mismo enlace con que se abrió el borrador = recarga: se retoma donde iba. Otra búsqueda: solo se conservan sus datos.
+    const resume = !!draft && draft.search === search;
+    let ci = resume ? draft.ci : params.get("checkIn");
+    let co = resume ? draft.co : params.get("checkOut");
+    if (!(isISO(ci) && ci >= t)) ci = null;
+    if (!(ci && isISO(co) && co > ci)) co = null;
+    const rawType = resume ? draft.type : params.get("type");
+    const type = rawType && cabins.some((x) => x.id === rawType) ? (rawType as CabinTypeId) : null;
+    const rows = resume && ci && co && draft.rows?.every((r) => cabins.some((x) => x.id === r.type)) ? draft.rows : null;
+    const paso = resume ? (draft.step >= 3 ? "datos" : draft.step === 2 ? "cabana" : null) : params.get("paso");
+    const pet = config.petsAllowed && params.get("pet") === "1";
+    const deco = params.get("deco") === "1";
+    const f: Form = draft ? { ...draft.f } : { ...EMPTY_FORM };
+    if (!draft) {
+      f.hasPet = pet ? "si" : "no";
+      f.decoRequested = deco;
+    } else if (!resume) {
+      if (pet) f.hasPet = "si";
+      if (deco) f.decoRequested = true;
+    }
+    return {
+      search,
+      ci,
+      co,
+      adults: resume
+        ? Math.min(MAX_SEARCH_GUESTS, Math.max(1, draft.adults))
+        : Math.min(MAX_SEARCH_GUESTS, Math.max(1, parseInt(params.get("adults") ?? "") || 2)),
+      children: resume ? Math.max(0, draft.children) : Math.max(0, parseInt(params.get("children") ?? "") || 0),
+      type,
+      rows,
+      f,
+      view: monthStart(ci || t),
+      pick: (ci && !co ? "out" : "in") as "in" | "out",
+      paso, // desde la portada: "cabana" (comparar cabañas) o "datos" (seguir con la cabaña elegida)
+    };
+  });
+
+  // Con fechas válidas se empieza en «Cabaña»; con paso=datos se pasa a «Tus datos» si la cabaña elegida tiene cupo.
+  // Un grupo repartido en varias cabañas que se recarga vuelve a «Cabaña» para confirmar el reparto.
+  const [step, setStep] = useState(() => (init.ci && init.co && (init.paso === "cabana" || (init.paso === "datos" && (init.type || init.rows))) ? 2 : 1));
+  const jumpToData = useRef(init.paso === "datos" && !init.rows && !!(init.ci && init.co && init.type));
+  const [types, setTypes] = useState<CabinType[]>([]);
+  const [ci, setCi] = useState(init.ci);
+  const [co, setCo] = useState(init.co);
+  const [adults, setAdults] = useState(init.adults);
+  const [children, setChildren] = useState(init.children);
+  const [view, setView] = useState(init.view);
+  const [pick, setPick] = useState(init.pick);
+  const [unavail, setUnavail] = useState<Record<string, boolean>>({});
+  const [calLoading, setCalLoading] = useState(true);
+  const [rangeError, setRangeError] = useState("");
+  const [avail, setAvail] = useState<Availability | null>(null);
+  const [availLoading, setAvailLoading] = useState(!!(init.ci && init.co));
+  const [availError, setAvailError] = useState(false);
+  const [type, setType] = useState<CabinTypeId | null>(init.type);
+  // Varias cabañas: cada una con sus personas. null = una sola cabaña (`type`).
+  const [rowsState, setRows] = useState<GroupRow[] | null>(init.rows);
+  const [f, setF] = useState<Form>(init.f);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [showErrSummary, setShowErrSummary] = useState(false);
+  const [errFromServer, setErrFromServer] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<null | "network" | "429" | "server">(null);
+  const [modal409, setModal409] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [captchaError, setCaptchaError] = useState(false);
+  // Para confirmar: el abono (y el saldo después) o el total de una vez.
+  const [sumOpen, setSumOpen] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  // Aviso cuando la disponibilidad cambia en tiempo real y afecta lo que el huésped eligió.
+  const [liveNotice, setLiveNotice] = useState<{ text: string; action?: "cabana" | "fechas" } | null>(null);
+  // Selección actual para los callbacks asíncronos (respuestas de la API y avisos en tiempo real).
+  const sel = useRef({ ci, co, step, type, group: !!rowsState });
+  useEffect(() => {
+    sel.current = { ci, co, step, type, group: !!rowsState };
+  });
+
+  const today = todayISO();
+
+  // Las funciones fetch* solo actualizan estado al resolver; quien las llama marca la carga.
+  // Días sin cabañas libres del mes visible y el siguiente. Si una fecha elegida se acaba de ocupar, se ajusta la selección.
+  const fetchCal = useCallback(
+    (v: string) => {
+      const seq = ++calSeq.current;
+      unavailableDays(v, cabinIds ? cabinIds.split(",") : []).then(
+        (days) => {
+          if (seq !== calSeq.current) return;
+          setUnavail((prev) => ({ ...prev, ...days }));
+          setCalLoading(false);
+          const s = sel.current;
+          if (s.step !== 1 || !s.ci) return;
+          if (days[s.ci]) {
+            setCi(null);
+            setCo(null);
+            setPick("in");
+            setAvail(null);
+            setLiveNotice({ text: `La noche del ${fmtDate(s.ci)} se acaba de ocupar. Elige otra fecha de llegada.` });
+            return;
+          }
+          for (let x = s.ci; s.co && x < s.co; x = addDays(x, 1))
+            if (days[x]) {
+              setCo(null);
+              setPick("out");
+              setAvail(null);
+              setLiveNotice({ text: `Alguien acaba de reservar la noche del ${fmtDate(x)}. Elige otra fecha de salida.` });
+              return;
+            }
+        },
+        () => seq === calSeq.current && setCalLoading(false),
+      );
+    },
+    [setUnavail, setCalLoading, setCi, setCo, setPick, setAvail, setLiveNotice, cabinIds],
+  );
+
+  // Cabañas disponibles para las fechas y huéspedes. `silent`: actualización en tiempo real (sin esqueleto ni error visible).
+  const fetchAvail = useCallback(
+    (q: { ci: string; co: string; adults: number; children: number }, silent = false) => {
+      const seq = ++availSeq.current;
+      api
+        .availability({ checkIn: q.ci, checkOut: q.co, adults: q.adults, children: q.children })
+        .then((r) => {
+          if (seq !== availSeq.current) return;
+          if (r.status !== 200 || !r.data) throw 0;
+          const data = r.data;
+          const free = (id: string | null) => !!id && !!data.options.find((x) => x.cabinTypeId === id)?.available;
+          setAvail(data);
+          setAvailError(false);
+          if (jumpToData.current) {
+            jumpToData.current = false;
+            if (free(init.type)) setStep(3);
+          }
+          if (goNext.current) {
+            goNext.current = false;
+            setWaiting(false);
+            // Un grupo más grande que cualquier cabaña sigue al paso 2 si hay cabañas libres (ahí se reparte).
+            if (data.options.some((o) => o.available || (o.unitsFree ?? 0) > 0)) setStep(2);
+          }
+          // Si la cabaña elegida ya no está disponible, se deselecciona (y, si pasó en tiempo real, se avisa).
+          const s = sel.current;
+          if (s.type && !free(s.type) && !s.group) {
+            setType(null);
+            if (silent && s.step >= 2) {
+              const others = data.options.some((o) => o.available);
+              setLiveNotice(
+                others
+                  ? { text: `${cabinName(s.type)} se acaba de ocupar en esas fechas. Elige otra cabaña.`, action: s.step > 2 ? "cabana" : undefined }
+                  : { text: `${cabinName(s.type)} se acaba de ocupar y ya no quedan cabañas libres en esas fechas. Elige otras fechas.`, action: "fechas" },
+              );
+            }
+          }
+        })
+        .catch(() => {
+          if (seq !== availSeq.current || silent) return;
+          setAvailError(true);
+          goNext.current = false;
+          setWaiting(false);
+        })
+        .finally(() => seq === availSeq.current && setAvailLoading(false));
+    },
+    [setAvail, setType, setAvailError, setAvailLoading, setStep, setWaiting, setLiveNotice, cabinName, init.type],
+  );
+
+  const loadCal = (v: string) => {
+    setCalLoading(true);
+    fetchCal(v);
+  };
+  const loadAvail = useCallback(
+    (q: { ci: string; co: string; adults: number; children: number }) => {
+      setAvailLoading(true);
+      setAvailError(false);
+      fetchAvail(q);
+    },
+    [fetchAvail, setAvailLoading, setAvailError],
+  );
+
+  useEffect(() => {
+    api
+      .cabinTypes()
+      .then((r) => r.status === 200 && r.data && setTypes(r.data))
+      .catch(() => {});
+    fetchCal(init.view);
+  }, [init, fetchCal]);
+
+  // Con llegada y salida elegidas se consulta la disponibilidad enseguida: la acción del paso 1 ya sabe si hay cupo.
+  useEffect(() => {
+    if (!ci || !co) return;
+    const t = setTimeout(() => loadAvail({ ci, co, adults, children }), 250);
+    return () => clearTimeout(t);
+  }, [ci, co, adults, children, loadAvail]);
+
+  // Tiempo real: un cambio de ocupación en las fechas visibles o elegidas vuelve a consultar la API (que es la que valida).
+  const live = useAvailabilitySync((changes: AvailabilityChanges) => {
+    if (touches(changes, view, addDays(monthStart(addDays(view, 40)), -1))) fetchCal(view);
+    if (ci && co && touches(changes, ci, addDays(co, -1))) fetchAvail({ ci, co, adults, children }, true);
+  });
+
+  // Al cambiar de paso: foco en el título del paso y desplazamiento suave.
+  useEffect(() => {
+    if (prevStep.current === step) return;
+    prevStep.current = step;
+    const t = setTimeout(() => {
+      const h = document.getElementById("step-title");
+      if (h) {
+        h.focus({ preventScroll: true });
+        window.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top + window.scrollY - 120), behavior: "smooth" });
+      }
+    }, 30);
+    return () => clearTimeout(t);
+  }, [step]);
+
+  // Cada cambio se guarda en el borrador de la pestaña (se borra al enviar la reserva).
+  useEffect(() => {
+    saveDraft({ search: init.search, step, ci, co, adults, children, type, rows: rowsState, f });
+  }, [init.search, step, ci, co, adults, children, type, rowsState, f]);
+
+  // hCaptcha: el paso 4 se vuelve a montar cada vez que se entra, así que el widget se dibuja de nuevo (y pide verificar otra vez).
+  useEffect(() => {
+    if (step !== 4 || !captchaReal) return;
+    const el = tsRef.current;
+    if (!el) return;
+    let cancelled = false;
+    setCaptcha("");
+    loadHcaptcha()
+      .then(() => {
+        if (cancelled || !el.isConnected) return;
+        tsId.current = window.hcaptcha!.render(el, {
+          sitekey: config.hcaptchaSiteKey,
+          theme: "light",
+          callback: (t: string) => {
+            setCaptcha(t);
+            setCaptchaError(false);
+          },
+          "expired-callback": () => setCaptcha(""),
+          "error-callback": () => setCaptcha(""),
+        });
+      })
+      .catch(() => !cancelled && setCaptchaError(true));
+    return () => {
+      cancelled = true;
+      tsId.current = null;
+    };
+  }, [step]);
+  // Un token de hCaptcha sirve una sola vez: si el envío falla, se pide verificar de nuevo.
+  const resetCaptcha = () => {
+    if (!captchaReal) return;
+    setCaptcha("");
+    if (tsId.current !== null) window.hcaptcha?.reset(tsId.current);
+  };
+
+  const nights = ci && co ? nightsBetween(ci, co) : 0;
+  const option = avail && type ? avail.options.find((o) => o.cabinTypeId === type) : undefined;
+  const total = adults + children;
+  const maxGuests = types.length ? Math.max(...types.map((x) => x.maxPersonas)) : 4;
+  // Más personas de las que caben en la cabaña más grande: el grupo se reparte en varias.
+  const needGroup = total > maxGuests;
+  const typeList: Pick<CabinType, "id" | "nombre" | "precioPareja" | "personaAdicional" | "preciosPersonas" | "maxPersonas">[] = types.length
+    ? types
+    : cabins.map((x) => ({ id: x.id, nombre: x.full, precioPareja: x.couple, personaAdicional: x.extra, preciosPersonas: x.tiers, maxPersonas: x.max }));
+  // El reparto elegido o, si el grupo no cabe en una cabaña, el sugerido mientras no lo cambie.
+  const rows = rowsState ?? (needGroup && avail ? suggestRows(avail, typeList, adults, children) : null);
+  const groupQuotes = rows ? rows.map((r) => rowQuote(avail, r)) : null;
+  const lodgingQuote = groupQuotes
+    ? groupQuotes.every(Boolean)
+      ? sumQuotes(groupQuotes as NonNullable<(typeof groupQuotes)[number]>[])
+      : null
+    : option?.quote;
+  // Decoraciones elegidas: se suman al total; el abono no cambia (se pagan con el saldo).
+  const picked = f.decoRequested ? decoOptions.filter((d) => f.decoItems.includes(d.id)) : [];
+  const q = lodgingQuote && picked.length ? withAddons(lodgingQuote, picked) : lodgingQuote;
+  const nTxt = (n: number) => plural(n, "noche", "noches");
+  const guestsTxt = `${total} huésped${total > 1 ? "es" : ""}`;
+
+  const isUnavail = (d: string) => d < today || !!unavail[d];
+  const pickDate = (d: string) => {
+    setLiveNotice(null);
+    if (pick === "in" || !ci || d <= ci) {
+      if (isUnavail(d)) return;
+      setCi(d);
+      setCo(null);
+      setPick("out");
+      setRangeError("");
+      setAvail(null);
+      setRows(null);
+      return;
+    }
+    for (let x = ci; x < d; x = addDays(x, 1))
+      if (isUnavail(x)) {
+        setRangeError("El rango incluye noches sin disponibilidad. Elige otras fechas.");
+        return;
+      }
+    setCo(d);
+    setPick("in");
+    setRangeError("");
+    setAvail(null);
+    setRows(null);
+  };
+  const changeMonth = (v: string) => {
+    setView(v);
+    loadCal(v);
+  };
+
+  const setField = <K extends keyof Form>(k: K, v: Form[K]) => {
+    setF((prev) => ({ ...prev, [k]: v }));
+    setErrors((prev) => {
+      if (!(k in prev)) return prev;
+      const next = { ...prev };
+      delete next[k];
+      return next;
+    });
+  };
+  const bind = (k: keyof Form) => ({
+    value: f[k] as string,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setField(k, e.target.value as never),
+  });
+  const inv = (k: string) => ({ "aria-invalid": !!errors[k] });
+
+  const focusFirst = (errs: FieldErrors, summary: boolean) =>
+    setTimeout(() => {
+      const el = summary ? document.getElementById("err-summary") : document.getElementById(FIELD_ID[ORDER.find((k) => errs[k])!]);
+      el?.focus();
+    }, 60);
+
+  const body = (): ReservationInput => ({
+    cabinTypeId: rows ? rows[0].type : type!,
+    checkIn: ci!,
+    checkOut: co!,
+    adults: rows ? rows[0].adults : adults,
+    children: rows ? rows[0].children : children,
+    ...(rows && { more: rows.slice(1).map((r) => ({ cabinTypeId: r.type, adults: r.adults, children: r.children })) }),
+    pet: { hasPet: f.hasPet === "si", smallBreedConfirmed: f.hasPet === "si" && f.smallBreed },
+    decoration: { requested: f.decoRequested, occasion: f.decoRequested ? f.occasion : "", notes: f.decoRequested ? f.decoNotes.trim() : "" },
+    ...(picked.length && { addons: picked.map((d) => d.id) }),
+    estimatedArrival: f.arrival,
+    guest: {
+      fullName: f.fullName.trim(),
+      docType: f.docType,
+      docNumber: f.docNumber.trim(),
+      email: f.email.trim(),
+      phone: `+57 ${f.phone.replace(/\D/g, "")}`,
+      city: f.city.trim(),
+    },
+    specialRequests: f.specialRequests.trim(),
+    consents: { policies: f.policies, dataProcessing: f.dataProcessing, marketing: f.marketing },
+    captchaToken: captcha,
+    website: f.website,
+  });
+
+  const arrivalLabel = (arrivals.find((a) => a[0] === f.arrival) ?? ["", ""])[1];
+  const waText = () =>
+    [
+      `Hola, quiero reservar en ${config.name}.`,
+      rows ? `Cabañas: ${rows.map((r) => `${cabinName(r.type)} (${r.adults + r.children})`).join(", ")}` : `Cabaña: ${type ? cabinName(type) : ""}`,
+      `Llegada: ${ci ? fmtLong(ci) : ""}`,
+      `Salida: ${co ? fmtLong(co) : ""}`,
+      `Huéspedes: ${adults} adultos, ${children} niños`,
+      `Nombre: ${f.fullName}`,
+      `Documento: ${f.docType} ${f.docNumber}`,
+      `Correo: ${f.email}`,
+      `Celular: +57 ${f.phone}`,
+      `Ciudad: ${f.city}`,
+      `Llegada estimada: ${arrivalLabel}`,
+      `Mascota: ${f.hasPet === "si" ? "sí" : "no"}`,
+      `Decoración: ${f.decoRequested ? (OCCASIONS[f.occasion] || "sí") + (picked.length ? ` (${picked.map((d) => d.name).join(", ")})` : "") + (f.decoNotes ? " – " + f.decoNotes : "") : "no"}`,
+      f.specialRequests ? `Solicitudes: ${f.specialRequests}` : "",
+      q ? `Total: ${cop(q.total)} (abono ${cop(q.deposit)})` : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+  async function submit() {
+    if (submitting || needCabin()) return;
+    if (!captcha) {
+      setCaptchaError(true);
+      return;
+    }
+    setSubmitting(true);
+    setSubmitError(null);
+    const b = body();
+    try {
+      // Se retienen las fechas (la base de datos impide que otra persona tome la misma cabaña). La reserva no queda
+      // confirmada aquí: el huésped paga el abono por transferencia y el equipo la confirma.
+      const r = await api.createReservation(b);
+      if (r.status === 201) {
+        const held = r.data as PublicReservation;
+        saveLastReservation({ res: held, email: b.guest.email, name: b.guest.fullName, adults: b.adults, children: b.children });
+        resetIdem();
+        clearDraft();
+        router.push("/mi-reserva?code=" + encodeURIComponent(held.code));
+        return;
+      }
+      setSubmitting(false);
+      resetCaptcha();
+      if (r.status === 409) {
+        setModal409(true);
+        setTimeout(() => document.getElementById("m409-btn")?.focus(), 40);
+        return;
+      }
+      if (r.status === 422) {
+        const e: FieldErrors = {};
+        const fields = (r.data as ValidationError | null)?.fields ?? {};
+        Object.keys(fields).forEach((k) => (e[SERVER_FIELD[k] || k] = fields[k]));
+        setErrors(e);
+        setShowErrSummary(true);
+        setErrFromServer(true);
+        setStep(3);
+        focusFirst(e, true);
+        return;
+      }
+      setSubmitError(r.status === 429 ? "429" : "server");
+    } catch {
+      setSubmitting(false);
+      resetCaptcha();
+      setSubmitError("network");
+    }
+  }
+
+  // Si la consulta ya respondió se avanza al instante; si sigue en curso (o falló), el botón espera la respuesta.
+  const toStep2 = () => {
+    if (!(ci && co) || waiting) return;
+    if (avail && !availLoading) {
+      if (needGroup ? groupFits : avail.options.some((o) => o.available)) setStep(2);
+      return;
+    }
+    goNext.current = true;
+    setWaiting(true);
+    if (availError || !availLoading) loadAvail({ ci, co, adults, children });
+  };
+  const needCabin = () => {
+    if (rows ? !groupProblem(avail, typeList, rows, adults, children) : type) return false;
+    if (rows) {
+      setLiveNotice({ text: "Revisa cómo repartiste el grupo entre las cabañas.", action: "cabana" });
+      return true;
+    }
+    setLiveNotice({ text: "Elige una cabaña disponible para continuar.", action: "cabana" });
+    return true;
+  };
+  const toStep4 = () => {
+    if (needCabin()) return;
+    const e = validate(f);
+    if (Object.keys(e).length) {
+      setErrors(e);
+      setShowErrSummary(true);
+      setErrFromServer(false);
+      focusFirst(e, false);
+      return;
+    }
+    setErrors({});
+    setShowErrSummary(false);
+    setStep(4);
+  };
+  const back = () => !submitting && setStep((s) => Math.max(1, s - 1));
+
+  // Resultado de la consulta junto a la acción del paso 1.
+  const freeOpts = avail?.options.filter((o) => o.available) ?? [];
+  const freeUnits = freeOpts.reduce((n, o) => n + o.unitsLeft, 0);
+  // Un grupo grande cabe si, sumando las cabañas libres, alcanza la capacidad.
+  const groupCap = (avail?.options ?? []).reduce((n, o) => n + (o.unitsFree ?? 0) * (typeList.find((x) => x.id === o.cabinTypeId)?.maxPersonas ?? 0), 0);
+  const groupFits = needGroup && groupCap >= total;
+  const checking = !!(ci && co) && !availError && (availLoading || !avail);
+  const searchTone: "idle" | "ok" | "bad" = !(ci && co) || checking ? "idle" : availError || !(needGroup ? groupFits : freeOpts.length) ? "bad" : "ok";
+  const searchText = !ci
+    ? "Elige la fecha de llegada en el calendario."
+    : !co
+      ? "Ahora elige la fecha de salida."
+      : availError
+        ? "No pudimos consultar la disponibilidad."
+        : checking
+          ? "Consultando disponibilidad…"
+          : needGroup
+            ? groupFits
+              ? `Son ${total} personas: se reparten en varias cabañas`
+              : "No hay cabañas suficientes para todo el grupo en estas fechas. Prueba otras fechas."
+            : freeOpts.length
+              ? `${plural(freeUnits, "cabaña libre", "cabañas libres")} · desde ${cop(Math.min(...freeOpts.map((o) => o.quote.total)))}`
+              : "No hay cabañas libres para estas fechas y huéspedes. Prueba otras fechas.";
+
+  const errKeys = Object.keys(errors);
+  const pn = q?.base && nights ? q.base / nights : 0;
+  const xpn = q?.extraGuests && nights ? q.extraAmount / (q.extraGuests * nights) : 0;
+  const sumRows = [
+    rows ? { k: "Cabañas", v: rows.map((r) => cabinName(r.type)).join(", ") } : { k: "Cabaña", v: type ? cabinName(type) : "Por elegir" },
+    { k: "Llegada", v: ci ? fmtDate(ci, true) : "—" },
+    { k: "Salida", v: co ? fmtDate(co, true) : "—" },
+    { k: "Noches", v: nights ? String(nights) : "—" },
+    { k: "Huéspedes", v: `${plural(adults, "adulto", "adultos")}${children ? ` · ${plural(children, "niño", "niños")}` : ""}` },
+  ];
+  const sumTotal = q ? cop(q.total) : "—";
+  const depositLine = q
+    ? `Para confirmar: abono de ${cop(q.deposit)} (saldo ${cop(q.balance)}) o el total de una vez.`
+    : "Elige fechas y cabaña para ver el total.";
+  const errText = {
+    network: "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "429": "Recibimos demasiados intentos seguidos. Espera un momento y vuelve a intentarlo.",
+    server: "Ocurrió un error al iniciar tu reserva.",
+  };
+
+  return (
+    <main className="gutter-1180 pt-[clamp(28px,5vw,56px)] pb-16">
+      <header className="flex flex-col items-center gap-3 text-center">
+        <p className="overline-label">Murillo, Tolima</p>
+        <h1 className="font-title text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.1]">Reserva tu cabaña</h1>
+        <span aria-hidden="true" className="h-0.5 w-14 bg-highlight" />
+      </header>
+
+      {/* Progreso: círculos unidos por una línea que se llena al avanzar. Los pasos hechos se pueden volver a abrir. */}
+      <nav aria-label="Progreso de la reserva" className="mx-auto my-[clamp(24px,4vw,44px)] max-w-[860px]">
+        <ol className="grid grid-cols-4">
+          {STEPS.map((label, i) => {
+            const n = i + 1;
+            const done = n < step;
+            const cur = n === step;
+            return (
+              <li key={label} className="relative flex justify-center">
+                {i > 0 && (
+                  <span aria-hidden="true" className="absolute top-[22px] right-[calc(50%+30px)] left-[calc(-50%+30px)] h-0.5 bg-on-light/15">
+                    <span className={`block h-full origin-left bg-highlight transition-transform duration-500 ${n <= step ? "" : "scale-x-0"}`} />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => done && !submitting && setStep(n)}
+                  disabled={!done}
+                  aria-current={cur ? "step" : undefined}
+                  className="group flex min-h-11 flex-col items-center gap-2 px-1 text-center disabled:cursor-default"
+                >
+                  <span
+                    className={`grid size-11 flex-none place-items-center rounded-full border text-[1rem] font-bold transition-colors duration-300 ${cur ? "border-highlight bg-highlight text-on-light" : done ? "border-cta bg-cta text-cta-text group-hover:bg-cta/85" : "border-on-light/30 bg-card text-on-light-muted"}`}
+                  >
+                    {done ? "✓" : n}
+                  </span>
+                  <span className={`text-[.92rem] leading-tight max-sm:sr-only ${cur ? "font-bold" : "font-medium text-on-light-muted"}`}>{label}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <p aria-live="polite" className="mt-3 text-center text-[.95rem] font-semibold sm:sr-only">
+          Paso {step} de 4: {STEPS[step - 1]}
+        </p>
+      </nav>
+
+      <div className="flex flex-wrap items-start gap-6">
+        <div className="flex min-w-0 flex-[1_1_600px] flex-col gap-5">
+          {liveNotice && (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-[color-mix(in_srgb,var(--color-highlight)_32%,var(--color-card))] px-5 py-3.5 text-on-light"
+            >
+              <p className="min-w-0 flex-[1_1_260px] font-bold">{liveNotice.text}</p>
+              <div className="flex items-center gap-2">
+                {liveNotice.action && !(liveNotice.action === "cabana" && step === 2) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const to = liveNotice.action === "fechas" ? 1 : 2;
+                      setLiveNotice(null);
+                      setStep(to);
+                    }}
+                    className="btn btn-cta min-h-11 px-5"
+                  >
+                    {liveNotice.action === "fechas" ? "Cambiar fechas" : "Elegir otra cabaña"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="Cerrar aviso"
+                  onClick={() => setLiveNotice(null)}
+                  className="btn-icon size-11 text-[1.4rem] leading-none hover:bg-on-light/8"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          )}
+
+          {step === 1 && (
+            <section aria-labelledby="step-title" className="flex flex-col gap-5">
+              <h2 id="step-title" tabIndex={-1} className={stepTitle}>
+                ¿Cuándo vienes y con quién?
+              </h2>
+              {/* Un solo formulario: fechas a la izquierda, huéspedes a la derecha y la acción al pie, con el resultado de la consulta. */}
+              <div className="flex flex-col rounded-lg bg-card text-on-light">
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+                  <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {(["in", "out"] as const).map((pk) => {
+                        const value = pk === "in" ? ci : co;
+                        const on = pick === pk && (pk === "in" || !!ci);
+                        return (
+                          <button
+                            key={pk}
+                            type="button"
+                            disabled={pk === "out" && !ci}
+                            aria-pressed={on}
+                            onClick={() => setPick(pk)}
+                            className={`flex min-h-[64px] min-w-0 flex-col justify-center gap-0.5 rounded-sm border px-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-highlight bg-card-muted/50 shadow-[inset_0_0_0_1px_var(--color-highlight)]" : "border-on-light/22 enabled:hover:border-on-light/50"}`}
+                          >
+                            <span className={microLabel}>{pk === "in" ? "Llegada" : "Salida"}</span>
+                            <span className={`truncate text-[1rem] font-bold ${value ? "" : "opacity-60"}`}>
+                              {value ? (
+                                <>
+                                  <span className="sm:hidden">{fmtDate(value)}</span>
+                                  <span className="max-sm:hidden">{fmtDate(value, true)}</span>
+                                </>
+                              ) : (
+                                "Elegir fecha"
+                              )}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {rangeError && (
+                      <p role="alert" className="-mt-1 font-bold text-error">
+                        {rangeError}
+                      </p>
+                    )}
+                    <div className="flex flex-col gap-2.5">
+                      <RangeCalendar
+                        view={view}
+                        today={today}
+                        checkIn={ci}
+                        checkOut={co}
+                        pick={pick}
+                        unavailable={unavail}
+                        loading={calLoading}
+                        hint={
+                          pick === "out" && ci
+                            ? "Ahora elige el día de salida"
+                            : ci && co
+                              ? `${nTxt(nights)} · ${fmtDate(ci)} → ${fmtDate(co)}`
+                              : "Elige el día de llegada"
+                        }
+                        onPick={pickDate}
+                        onMonth={changeMonth}
+                      />
+                    </div>
+                    <div className="dotted-top mt-auto flex flex-wrap items-center gap-x-3.5 gap-y-2 pt-3 text-[.78rem] font-semibold">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span aria-hidden="true" className="size-3.5 rounded-full bg-cta" />
+                        Tus fechas
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span aria-hidden="true" className="size-3.5 rounded-full bg-card-muted" />
+                        Noches elegidas
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span aria-hidden="true" className="font-extrabold line-through opacity-50">
+                          12
+                        </span>
+                        Sin disponibilidad
+                      </span>
+                      {live !== "off" && (
+                        <span className="ml-auto inline-flex items-center gap-1.5 opacity-80">
+                          <span
+                            aria-hidden="true"
+                            className={`size-2 rounded-full ${live === "live" ? "bg-accent" : live === "offline" ? "bg-error" : "bg-highlight"}`}
+                          />
+                          {live === "live" ? "Disponibilidad en tiempo real" : live === "offline" ? "Reconectando…" : "Conectando…"}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-labelledby="guests-title"
+                    className="flex min-w-0 flex-col gap-3 border-t border-on-light/12 p-4 sm:p-5 md:border-t-0 md:border-l"
+                  >
+                    <div className="flex min-h-[64px] flex-col justify-center">
+                      <h3 id="guests-title" className={microLabel}>
+                        Huéspedes
+                      </h3>
+                      <p className="text-[1rem] font-bold">{`${plural(adults, "adulto", "adultos")}${children ? ` · ${plural(children, "niño", "niños")}` : ""}`}</p>
+                    </div>
+                    <Counter
+                      label="Adultos"
+                      sub="13 años o más"
+                      count={adults}
+                      decDisabled={adults <= 1}
+                      incDisabled={total >= MAX_SEARCH_GUESTS}
+                      onDec={() => {
+                        setAdults(Math.max(1, adults - 1));
+                        setAvail(null);
+                        setRows(null);
+                      }}
+                      onInc={() => {
+                        if (total < MAX_SEARCH_GUESTS) setAdults(adults + 1);
+                        setAvail(null);
+                        setRows(null);
+                      }}
+                    />
+                    <Counter
+                      label="Niños"
+                      sub="Hasta 12 años"
+                      count={children}
+                      decDisabled={children <= 0}
+                      incDisabled={total >= MAX_SEARCH_GUESTS}
+                      onDec={() => {
+                        setChildren(Math.max(0, children - 1));
+                        setAvail(null);
+                        setRows(null);
+                      }}
+                      onInc={() => {
+                        if (total < MAX_SEARCH_GUESTS) setChildren(children + 1);
+                        setAvail(null);
+                        setRows(null);
+                      }}
+                    />
+                    <p className="mt-auto rounded-sm bg-card-muted px-3 py-2.5 text-[.84rem]">
+                      {`Adultos y niños cuentan igual para la capacidad y la tarifa. El precio depende de la cabaña y de cuántas personas se alojan. Máximo ${maxGuests} por cabaña: si son más, se reparten en varias.`}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Acción del paso: siempre visible (fija al pie en el celular) y con el resultado de la consulta al lado. */}
+                <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-b-lg border-t border-on-light/12 bg-card px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-14px_24px_-20px_rgb(0_0_0/0.5)] sm:px-5 sm:py-4">
+                  <div aria-live="polite" className="min-w-0">
+                    <p className={`${microLabel} max-sm:hidden`}>
+                      {ci && co ? `${fmtDate(ci)} → ${fmtDate(co)} · ${nTxt(nights)} · ${guestsTxt}` : "Tu búsqueda"}
+                    </p>
+                    <p className={`text-[.92rem] leading-snug font-bold sm:text-[1.02rem] ${searchTone === "bad" ? "text-error" : ""}`}>{searchText}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toStep2}
+                    disabled={!(ci && co) || searchTone === "bad"}
+                    aria-busy={waiting || undefined}
+                    className="btn btn-highlight min-h-[52px] flex-none px-5 transition-[background-color,opacity] disabled:cursor-not-allowed disabled:opacity-45 sm:min-h-14 sm:px-7"
+                  >
+                    {waiting && <span aria-hidden="true" className="size-5 animate-spin-fast rounded-full border-3 border-on-light border-r-transparent" />}
+                    {waiting ? (
+                      "Consultando…"
+                    ) : availError ? (
+                      "Reintentar"
+                    ) : (
+                      <span>
+                        Ver cabañas<span className="max-sm:hidden"> disponibles</span>
+                      </span>
+                    )}
+                    {!waiting && !availError && <span aria-hidden="true">→</span>}
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {step === 2 && (
+            <section aria-labelledby="step-title" className="flex flex-col gap-5">
+              <h2 id="step-title" tabIndex={-1} className={stepTitle}>
+                Elige tu cabaña
+              </h2>
+              {availLoading && (
+                <div role="status" aria-label="Consultando disponibilidad" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+                  {[0, 1].map((k) => (
+                    <div key={k} className="flex flex-col gap-3 rounded-lg bg-card p-3.5">
+                      <span className="skeleton aspect-4/3 rounded-md" />
+                      <span className="skeleton h-7 w-[70%] rounded-sm" />
+                      <span className="skeleton h-4 w-[90%] rounded-sm" />
+                      <span className="skeleton h-[52px] w-[45%] rounded-sm" />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {availError && !availLoading && (
+                <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-card p-5 text-on-light">
+                  <strong>No pudimos consultar la disponibilidad.</strong>
+                  <button type="button" onClick={() => ci && co && loadAvail({ ci, co, adults, children })} className="btn btn-cta min-h-12 px-[22px]">
+                    Reintentar
+                  </button>
+                </div>
+              )}
+              {avail && !availLoading && ci && co && (needGroup || rows) && (
+                <>
+                  <p className="font-semibold">{`${fmtDate(ci)} → ${fmtDate(co)} · ${nTxt(avail.nights)} · ${guestsTxt}`}</p>
+                  <GroupBuilder
+                    avail={avail}
+                    types={typeList}
+                    rows={rows ?? suggestRows(avail, typeList, adults, children)}
+                    adults={adults}
+                    kids={children}
+                    nights={avail.nights}
+                    onChange={setRows}
+                    onSingle={needGroup ? undefined : () => setRows(null)}
+                  />
+                </>
+              )}
+              {avail && !availLoading && ci && co && !needGroup && !rows && (
+                <>
+                  <p className="font-semibold">{`${fmtDate(ci)} → ${fmtDate(co)} · ${nTxt(avail.nights)} · ${guestsTxt}`}</p>
+                  <div role="radiogroup" aria-label="Tipo de cabaña" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+                    {avail.options.map((op) => {
+                      const ty = typeList.find((x) => x.id === op.cabinTypeId);
+                      const cab = cabins.find((x) => x.id === op.cabinTypeId);
+                      const name = ty?.nombre ?? cab?.full ?? op.cabinTypeId;
+                      const sel = type === op.cabinTypeId;
+                      return (
+                        <article
+                          key={op.cabinTypeId}
+                          className={`flex flex-col overflow-hidden rounded-lg bg-card text-on-light transition-shadow duration-200 ${sel ? "shadow-[0_0_0_3px_var(--color-highlight)]" : ""} ${op.available ? "" : "opacity-70"}`}
+                        >
+                          <div className="relative aspect-4/3 overflow-hidden bg-card-muted">
+                            <PhotoSlot
+                              src={cab?.photos[0]}
+                              alt={name}
+                              placeholder={`Foto real: ${name.toLowerCase()}`}
+                              sizes="(min-width: 900px) 400px, 100vw"
+                            />
+                            {cab?.badge && (
+                              <span className="pointer-events-none absolute bottom-4 left-4 rounded-sm bg-highlight px-3 py-1.5 text-[.82rem] font-bold">
+                                {cab.badge}
+                              </span>
+                            )}
+                            {ty && (
+                              <span className="pointer-events-none absolute top-4 right-4 flex items-center gap-1.5 rounded-sm bg-black/55 px-3 py-2 text-[.88rem] font-bold text-white backdrop-blur-sm">
+                                <UsersIcon size={16} />
+                                <span className="sr-only">Máximo </span>
+                                {ty.maxPersonas}
+                                <span className="sr-only"> personas</span>
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex flex-1 flex-col gap-1.5 p-5">
+                            <h3 className="font-title text-[1.6rem] leading-tight">{name}</h3>
+                            <p className="text-[.92rem] text-on-light-muted">
+                              {ty && personSteps(ty.preciosPersonas).length
+                                ? `${personRatesText(ty.preciosPersonas!)}`
+                                : `${cop(ty?.precioPareja)} la noche para 2 personas · Persona adicional ${cop(ty?.personaAdicional)}`}
+                            </p>
+                            {op.available ? (
+                              <>
+                                <p className="text-[.9rem] font-semibold">
+                                  {op.unitsLeft === 1 ? "Queda 1 cabaña de este tipo" : `Quedan ${op.unitsLeft} cabañas de este tipo`}
+                                </p>
+                                <p className="mt-auto flex flex-wrap items-baseline gap-2 border-t border-on-light/10 pt-4">
+                                  <strong className="text-[1.5rem] leading-none font-bold tabular-nums">{cop(op.quote.total)}</strong>
+                                  <span className="text-[.85rem] font-semibold">{`por ${nTxt(avail.nights)} · ${guestsTxt}`}</span>
+                                </p>
+                                <button
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={sel}
+                                  onClick={() => setType(op.cabinTypeId)}
+                                  className={`btn mt-3 min-h-12 px-6 ${sel ? "btn-highlight" : "btn-cta"}`}
+                                >
+                                  {sel ? "Elegida ✓" : "Elegir esta cabaña"}
+                                </button>
+                              </>
+                            ) : (
+                              <p className="mt-1.5 rounded-sm bg-card-muted px-3.5 py-2.5 font-bold">
+                                {op.reason === "capacity" || (ty && total > ty.maxPersonas)
+                                  ? `Máximo ${ty?.maxPersonas} personas en esta cabaña`
+                                  : "Sin disponibilidad en estas fechas"}
+                              </p>
+                            )}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  {avail.options.reduce((n, o) => n + (o.unitsFree ?? 0), 0) >= 2 && (
+                    <p className="text-[.95rem]">
+                      ¿Vienen en grupo y prefieren varias cabañas?{" "}
+                      <button type="button" onClick={() => setRows(suggestRows(avail, typeList, adults, children))} className="font-bold underline">
+                        Reservar varias cabañas
+                      </button>
+                    </p>
+                  )}
+                </>
+              )}
+              <div className="flex flex-wrap justify-between gap-3">
+                <button type="button" onClick={back} className={backBtn}>
+                  ← Cambiar fechas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const g = rows ?? (needGroup && avail ? suggestRows(avail, typeList, adults, children) : null);
+                    if (g) {
+                      if (groupProblem(avail, typeList, g, adults, children)) return;
+                      setRows(g);
+                      setStep(3);
+                      return;
+                    }
+                    if (option?.available) setStep(3);
+                  }}
+                  disabled={
+                    needGroup || rows
+                      ? !avail || !!groupProblem(avail, typeList, rows ?? suggestRows(avail, typeList, adults, children), adults, children)
+                      : !option?.available
+                  }
+                  className={nextBtn}
+                >
+                  Continuar con tus datos →
+                </button>
+              </div>
+            </section>
+          )}
+
+          {step === 3 && (
+            <section aria-labelledby="step-title" className="flex flex-col gap-5">
+              <h2 id="step-title" tabIndex={-1} className={stepTitle}>
+                Tus datos
+              </h2>
+              {showErrSummary && errKeys.length > 0 && (
+                <div
+                  id="err-summary"
+                  tabIndex={-1}
+                  role="alert"
+                  aria-labelledby="err-summary-title"
+                  className="rounded-lg bg-card px-[22px] py-[18px] text-on-light shadow-[inset_0_0_0_3px_var(--color-error)]"
+                >
+                  <h3 id="err-summary-title" className="mb-2 font-extrabold text-error">
+                    {errFromServer
+                      ? `Revisa ${plural(errKeys.length, "dato", "datos")} que no pudimos validar`
+                      : `Corrige ${plural(errKeys.length, "campo", "campos")} para continuar`}
+                  </h3>
+                  <ul className="flex list-disc flex-col gap-1 pl-5">
+                    {errKeys.map((k) => (
+                      <li key={k}>
+                        <a
+                          href={"#" + (FIELD_ID[k] || "step-title")}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            document.getElementById(FIELD_ID[k])?.focus();
+                          }}
+                          className="font-bold text-error underline"
+                        >
+                          {`${LABEL[k] || k}: ${errors[k]}`}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <form
+                noValidate
+                onSubmit={(e) => e.preventDefault()}
+                className="relative flex flex-col gap-[22px] rounded-lg bg-card p-[clamp(18px,3vw,32px)] text-on-light"
+              >
+                <div aria-hidden="true" className="absolute -left-[10000px] size-px overflow-hidden">
+                  <label htmlFor="f-website">Deja este campo vacío</label>
+                  <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" {...bind("website")} />
+                </div>
+                <div className="grid grid-cols-1 gap-x-[18px] gap-y-4 sm:grid-cols-2">
+                  <Field id="f-name" label="Nombre completo" errId="e-name" error={errors.fullName} wide>
+                    <input
+                      id="f-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      required
+                      {...bind("fullName")}
+                      {...inv("fullName")}
+                      aria-describedby="e-name"
+                      className="field-input"
+                    />
+                  </Field>
+                  <Field id="f-doctype" label="Tipo de documento" errId="e-doctype" error={errors.docType}>
+                    <Combobox
+                      tone="site"
+                      id="f-doctype"
+                      value={f.docType}
+                      onChange={(v) => setField("docType", v as DocType)}
+                      options={DOC_TYPES}
+                      invalid={!!errors.docType}
+                      describedBy="e-doctype"
+                    />
+                  </Field>
+                  <Field id="f-docnum" label="Número de documento" errId="e-docnum" error={errors.docNumber}>
+                    <input
+                      id="f-docnum"
+                      name="docNumber"
+                      type="text"
+                      inputMode={f.docType === "CC" || f.docType === "PPT" ? "numeric" : "text"}
+                      autoComplete="off"
+                      {...bind("docNumber")}
+                      {...inv("docNumber")}
+                      aria-describedby="e-docnum"
+                      className="field-input"
+                    />
+                  </Field>
+                  <Field id="f-email" label="Correo electrónico" errId="e-email" error={errors.email}>
+                    <input
+                      id="f-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      inputMode="email"
+                      {...bind("email")}
+                      {...inv("email")}
+                      aria-describedby="e-email"
+                      className="field-input"
+                    />
+                  </Field>
+                  <Field id="f-phone" label="Celular" errId="e-phone" error={errors.phone}>
+                    {/* Siempre de Colombia: el +57 es fijo y se agrega al enviar. */}
+                    <div className="relative">
+                      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 flex items-center gap-2.5 pl-4 font-bold">
+                        +57
+                        <span className="h-6 w-0.5 rounded-full bg-card-muted" />
+                      </span>
+                      <input
+                        id="f-phone"
+                        name="tel"
+                        type="tel"
+                        autoComplete="tel-national"
+                        inputMode="numeric"
+                        placeholder="315 205 8712"
+                        value={f.phone}
+                        onChange={(e) => setField("phone", fmtPhone(phoneDigits(e.target.value)))}
+                        {...inv("phone")}
+                        aria-describedby="e-phone"
+                        className="field-input pl-[68px] tabular-nums"
+                      />
+                    </div>
+                  </Field>
+                  <Field id="f-city" label="Ciudad de procedencia" errId="e-city" error={errors.city}>
+                    <input
+                      id="f-city"
+                      name="city"
+                      type="text"
+                      autoComplete="address-level2"
+                      {...bind("city")}
+                      {...inv("city")}
+                      aria-describedby="e-city"
+                      className="field-input"
+                    />
+                  </Field>
+                  <Field id="f-arrival" label="Hora estimada de llegada" errId="e-arrival" error={errors.arrival}>
+                    <Combobox
+                      tone="site"
+                      id="f-arrival"
+                      value={f.arrival}
+                      onChange={(v) => setField("arrival", v)}
+                      options={arrivals.map(([v, l]) => ({ value: v, label: l }))}
+                      placeholder="Elige una hora"
+                      searchable={false}
+                      invalid={!!errors.arrival}
+                      describedBy="e-arrival"
+                    />
+                  </Field>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  {config.petsAllowed && (
+                    <ToggleCard
+                      id="f-pet"
+                      icon={<PawIcon size={20} />}
+                      title="¿Viajas con mascota?"
+                      description={f.hasPet === "si" ? "Sí, viajo con mi mascota" : "Tu mascota es bienvenida, sin costo adicional"}
+                      checked={f.hasPet === "si"}
+                      onChange={(on) => setField("hasPet", on ? "si" : "no")}
+                    >
+                      <div className="flex flex-col gap-1">
+                        <CheckOption
+                          id="f-smallbreed"
+                          checked={f.smallBreed}
+                          onChange={(v) => setField("smallBreed", v)}
+                          invalid={!!errors.smallBreed}
+                          describedBy="e-smallbreed"
+                          note="Por comodidad de todos los huéspedes y de las mascotas de la casa."
+                        >
+                          Confirmo que mi mascota estará bajo mi cuidado durante la estadía
+                        </CheckOption>
+                        <p id="e-smallbreed" aria-live="polite" className="field-error">
+                          {errors.smallBreed}
+                        </p>
+                      </div>
+                    </ToggleCard>
+                  )}
+
+                  <ToggleCard
+                    id="f-deco"
+                    icon={<GiftIcon size={20} />}
+                    title="Decoración para una ocasión especial"
+                    description={decoOptions.length ? "Elige la decoración: su valor se suma al total" : "Valor adicional · te contactamos para cotizarla"}
+                    checked={f.decoRequested}
+                    onChange={(v) => setField("decoRequested", v)}
+                  >
+                    {decoOptions.length > 0 && (
+                      <fieldset className="mb-3 flex flex-col gap-2">
+                        <legend className="field-label mb-1.5">Decoraciones</legend>
+                        {decoOptions.map((d) => (
+                          <CheckOption
+                            key={d.id}
+                            id={`f-deco-${d.id}`}
+                            card
+                            checked={f.decoItems.includes(d.id)}
+                            onChange={(v) => setField("decoItems", v ? [...f.decoItems, d.id] : f.decoItems.filter((x) => x !== d.id))}
+                            note={d.description || undefined}
+                          >
+                            <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                              <span className="font-bold">{d.name}</span>
+                              <span className="font-extrabold">{cop(d.price)}</span>
+                            </span>
+                          </CheckOption>
+                        ))}
+                        <p className="text-[.82rem] font-semibold opacity-80">Se paga con el saldo: el abono para confirmar no cambia.</p>
+                      </fieldset>
+                    )}
+                    <div className="grid grid-cols-1 gap-x-3.5 gap-y-3 sm:grid-cols-2">
+                      <Field id="f-occasion" label="Ocasión" errId="e-occasion" error={errors.occasion}>
+                        <Combobox
+                          tone="site"
+                          id="f-occasion"
+                          value={f.occasion}
+                          onChange={(v) => setField("occasion", v)}
+                          options={Object.entries(OCCASIONS).map(([v, l]) => ({ value: v, label: l }))}
+                          placeholder="Elige la ocasión"
+                          invalid={!!errors.occasion}
+                          describedBy="e-occasion"
+                        />
+                      </Field>
+                      <Field id="f-deconotes" label="Detalles (opcional)" errId="e-deconotes">
+                        <input
+                          id="f-deconotes"
+                          type="text"
+                          maxLength={500}
+                          placeholder="Ej. globos, pétalos, un mensaje"
+                          {...bind("decoNotes")}
+                          className="field-input"
+                        />
+                      </Field>
+                    </div>
+                  </ToggleCard>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="f-requests" className="field-label">
+                    Solicitudes especiales <span className="font-medium tracking-normal normal-case">(opcional)</span>
+                  </label>
+                  <textarea id="f-requests" rows={3} maxLength={1000} {...bind("specialRequests")} className="field-input resize-y" />
+                </div>
+
+                <fieldset className="flex min-w-0 flex-col gap-2.5">
+                  <legend className="mb-2 font-extrabold">Autorizaciones</legend>
+                  <div className="flex flex-col gap-1">
+                    <CheckOption
+                      card
+                      id="f-policies"
+                      checked={f.policies}
+                      onChange={(v) => setField("policies", v)}
+                      invalid={!!errors.policies}
+                      describedBy="e-policies"
+                      note="Obligatorio"
+                    >
+                      Acepto las{" "}
+                      <Link href="/politicas" target="_blank" className="font-extrabold underline">
+                        políticas de reserva
+                      </Link>
+                    </CheckOption>
+                    <p id="e-policies" aria-live="polite" className="field-error">
+                      {errors.policies}
+                    </p>
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <CheckOption
+                      card
+                      id="f-data"
+                      checked={f.dataProcessing}
+                      onChange={(v) => setField("dataProcessing", v)}
+                      invalid={!!errors.dataProcessing}
+                      describedBy="e-data"
+                      note="Obligatorio · Ley 1581 de 2012"
+                    >
+                      Autorizo el tratamiento de mis datos personales según la{" "}
+                      <Link href="/privacidad" target="_blank" className="font-extrabold underline">
+                        política de privacidad
+                      </Link>
+                    </CheckOption>
+                    <p id="e-data" aria-live="polite" className="field-error">
+                      {errors.dataProcessing}
+                    </p>
+                  </div>
+                  <CheckOption
+                    card
+                    id="f-marketing"
+                    checked={f.marketing}
+                    onChange={(v) => setField("marketing", v)}
+                    note="Opcional · puedes darte de baja cuando quieras"
+                  >
+                    Quiero recibir promociones
+                  </CheckOption>
+                </fieldset>
+              </form>
+              <div className="flex flex-wrap justify-between gap-3">
+                <button type="button" onClick={back} className={backBtn}>
+                  ← Cambiar cabaña
+                </button>
+                <button type="button" onClick={toStep4} className={nextBtn}>
+                  Revisar reserva →
+                </button>
+              </div>
+            </section>
+          )}
+
+          {step === 4 && (
+            <section aria-labelledby="step-title" className="flex flex-col gap-5">
+              <h2 id="step-title" tabIndex={-1} className={stepTitle}>
+                Revisa y paga
+              </h2>
+              <div className="flex flex-col gap-[18px] rounded-lg bg-card p-[clamp(18px,3vw,32px)] text-on-light">
+                <h3 className="text-[1.05rem] font-extrabold">
+                  {rows ? `Desglose · ${plural(rows.length, "cabaña", "cabañas")}` : `Desglose · ${type ? cabinName(type) : ""}`}
+                </h3>
+                <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-2.5 text-[.95rem]">
+                  {rows ? (
+                    rows.map((r, i) => (
+                      <div key={i} className="contents">
+                        <dt>{`${cabinName(r.type)} · ${plural(r.adults + r.children, "persona", "personas")} · ${nTxt(nights)}`}</dt>
+                        <dd className="text-right font-bold">{cop(groupQuotes?.[i]?.total)}</dd>
+                      </div>
+                    ))
+                  ) : (
+                    <>
+                      <dt>{`${nTxt(nights)} × ${cop(pn)} (tarifa para ${q?.extraGuests || total <= 2 ? 2 : total})`}</dt>
+                      <dd className="text-right font-bold">{cop(q?.base)}</dd>
+                    </>
+                  )}
+                  {!rows && !!q?.extraGuests && (
+                    <>
+                      <dt>{`${plural(q.extraGuests, "persona adicional", "personas adicionales")} × ${cop(xpn)} × ${nTxt(nights)}`}</dt>
+                      <dd className="text-right font-bold">{cop(q.extraAmount)}</dd>
+                    </>
+                  )}
+                  {picked.map((d) => (
+                    <div key={d.id} className="contents">
+                      <dt>{`Decoración · ${d.name}`}</dt>
+                      <dd className="text-right font-bold">{cop(d.price)}</dd>
+                    </div>
+                  ))}
+                  <dt className="dotted-top pt-2.5 font-extrabold">Total</dt>
+                  <dd className="dotted-top pt-2.5 text-right text-[1.7rem] leading-none font-bold tabular-nums">{cop(q?.total)}</dd>
+                </dl>
+                <p className="text-[.92rem] font-semibold">
+                  {`Abono para confirmar (${c.depositPct} %): ${cop(q?.deposit)}. Lo que pagues para confirmar no es reembolsable.`}
+                </p>
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] gap-2.5 rounded-md bg-card-muted px-4 py-3.5 text-[.9rem]">
+                  {[
+                    { k: "Huésped", v: f.fullName },
+                    { k: "Documento", v: `${f.docType} ${f.docNumber}` },
+                    { k: "Correo", v: f.email },
+                    { k: "Celular", v: `+57 ${f.phone}` },
+                    { k: "Llegada estimada", v: arrivalLabel || "—" },
+                    { k: "Mascota", v: f.hasPet === "si" ? "Sí" : "No" },
+                    {
+                      k: "Decoración",
+                      v: f.decoRequested
+                        ? `${OCCASIONS[f.occasion] || "Sí"} · ${picked.length ? picked.map((d) => d.name).join(", ") : "te contactamos para cotizarla"}`
+                        : "No",
+                    },
+                    { k: "Solicitudes", v: f.specialRequests || "Ninguna" },
+                  ].map((r) => (
+                    <div key={r.k}>
+                      <span className={`block ${microLabel}`}>{r.k}</span>
+                      <span className="font-semibold break-words">{r.v}</span>
+                    </div>
+                  ))}
+                </div>
+                <details className="rounded-md bg-card-muted px-4 py-3">
+                  <summary className="min-h-8 font-extrabold">Resumen de políticas</summary>
+                  <ul className="mt-2.5 flex list-disc flex-col gap-1.5 pl-[18px] text-[.9rem]">
+                    {c.policies.map((p) => (
+                      <li key={p.q}>
+                        <strong>{p.q}.</strong> {p.a}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+                <div className="flex flex-col gap-2">
+                  {captchaReal ? (
+                    <div ref={tsRef} />
+                  ) : (
+                    <CheckOption
+                      card
+                      className="max-w-[360px]"
+                      checked={!!captcha}
+                      invalid={captchaError}
+                      onChange={(v) => {
+                        setCaptcha(v ? "mock-captcha-token" : "");
+                        setCaptchaError(false);
+                      }}
+                      note="Simulada (sin claves de hCaptcha)"
+                    >
+                      Verificación antispam
+                    </CheckOption>
+                  )}
+                  {captchaError && (
+                    <p role="alert" className="font-bold text-error">
+                      Completa la verificación antispam para enviar.
+                    </p>
+                  )}
+                </div>
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex flex-col gap-3 rounded-md bg-[color-mix(in_srgb,var(--color-highlight)_30%,var(--color-card))] px-[18px] py-4"
+                  >
+                    <strong>{errText[submitError]}</strong>
+                    <div className="flex flex-wrap gap-2.5">
+                      <button type="button" onClick={submit} className="btn btn-cta min-h-12 px-[22px]">
+                        Reintentar
+                      </button>
+                      <a href={wa(c.whatsapp, waText())} target="_blank" rel="noopener" className="btn btn-outline-light min-h-12 gap-2 px-[22px]">
+                        <WhatsAppIcon />
+                        Enviar por WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <p className="rounded-lg bg-surface px-5 py-4 text-[.92rem] font-semibold">
+                {`Al enviar, apartamos tu cabaña durante 24 horas (como máximo, hasta el final de tu día de llegada). Paga el abono en ese plazo y envíanos el comprobante para confirmarla; si no, la cabaña queda libre.`}
+              </p>
+              <div className="flex flex-wrap justify-between gap-3">
+                <button type="button" onClick={back} disabled={submitting} className={backBtn}>
+                  ← Editar datos
+                </button>
+                <button
+                  type="button"
+                  onClick={submit}
+                  disabled={submitting}
+                  aria-busy={submitting}
+                  className={`btn btn-highlight min-h-[60px] gap-3 px-[34px] text-[1.05rem] ${submitting ? "cursor-progress opacity-70" : ""}`}
+                >
+                  {submitting && <span aria-hidden="true" className="size-5 animate-spin-fast rounded-full border-3 border-on-light border-r-transparent" />}
+                  {submitting ? "Apartando tus fechas…" : "Apartar mis fechas"}
+                </button>
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside aria-label="Resumen de tu reserva" className="sticky top-6 hidden flex-[0_0_330px] flex-col gap-4 rounded-lg bg-card p-6 min-[900px]:flex">
+          <h2 className="border-b border-on-light/12 pb-4 font-title text-[1.6rem] leading-none">Tu reserva</h2>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-2 text-[.92rem]">
+            {sumRows.map((r) => (
+              <div key={r.k} className="contents">
+                <dt className="text-on-light-muted">{r.k}</dt>
+                <dd className="text-right font-bold">{r.v}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="flex flex-col gap-1 border-t border-on-light/12 pt-4">
+            <span className={microLabel}>Total</span>
+            <strong className="text-[1.8rem] leading-tight font-bold tabular-nums">{sumTotal}</strong>
+            <span className="text-[.86rem]">{depositLine}</span>
+          </div>
+          <p className="text-[.8rem] text-on-dark-muted">{`Al reservar apartamos tu cabaña 24 horas. La reserva se confirma cuando recibimos el abono del ${c.depositPct} % o el total.`}</p>
+        </aside>
+      </div>
+
+      <div
+        className={`fixed inset-x-0 bottom-0 z-60 rounded-t-lg bg-card px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-12px_rgb(0_0_0/0.5)] min-[900px]:hidden ${step === 1 ? "hidden" : ""}`}
+      >
+        {sumOpen && (
+          <div id="sum-panel" className="max-h-[50vh] overflow-auto px-1 pt-1.5 pb-3.5">
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-2 text-[.92rem]">
+              {sumRows.map((r) => (
+                <div key={r.k} className="contents">
+                  <dt className="font-semibold">{r.k}</dt>
+                  <dd className="text-right font-bold">{r.v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2.5 text-[.84rem]">{depositLine}</p>
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col leading-[1.1]">
+            <span className={microLabel}>Total</span>
+            <strong className="text-[1.35rem] font-bold tabular-nums">{sumTotal}</strong>
+          </div>
+          <button
+            type="button"
+            aria-expanded={sumOpen}
+            aria-controls="sum-panel"
+            onClick={() => setSumOpen(!sumOpen)}
+            className="btn btn-outline-dark min-h-12 px-5"
+          >
+            {sumOpen ? "Ocultar resumen" : "Ver resumen"}
+          </button>
+        </div>
+      </div>
+
+      {modal409 && (
+        <div className="fixed inset-0 z-100 grid place-items-center bg-black/55 p-4">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="m409-title"
+            aria-describedby="m409-desc"
+            className="flex w-full max-w-[440px] flex-col gap-3.5 rounded-lg bg-card p-7 text-on-light shadow-card"
+          >
+            <h2 id="m409-title" className="font-title text-[1.6rem] leading-tight">
+              Estas fechas se acaban de ocupar
+            </h2>
+            <p id="m409-desc">Otra persona reservó mientras completabas tus datos. Tus datos se conservan: elige nuevas fechas y continúa.</p>
+            <button
+              type="button"
+              id="m409-btn"
+              onClick={() => {
+                setModal409(false);
+                setStep(1);
+                setCo(null);
+                setPick("out");
+                setAvail(null);
+                setUnavail({});
+                loadCal(view);
+              }}
+              className="btn btn-cta min-h-[52px]"
+            >
+              Elegir otras fechas
+            </button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
