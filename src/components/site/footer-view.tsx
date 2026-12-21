@@ -75,7 +75,7 @@ export function SiteFooterView({ c, texts }: { c: SiteConfig; texts: SiteTexts; 
       </ParallaxScene>
 
       {/* El verde empieza debajo del paisaje: detrás de su borde desvanecido queda la página. */}
-      <div className="ground relative bg-grass-deep gutter-1240 pt-2">
+      <div className="ground relative -mt-px bg-grass-deep gutter-1240 pt-2">
         {/* Invitación final */}
         <div className="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-5 overflow-hidden rounded-[32px] bg-sun px-[clamp(22px,4vw,52px)] py-[clamp(26px,3.6vw,44px)] text-navy">
           <Butterfly className="absolute top-3 right-4 w-10 motion-safe:animate-bob max-md:hidden" color="var(--color-berry)" accent="var(--color-sky)" />

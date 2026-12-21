@@ -14,12 +14,12 @@ export async function SiteHeader() {
       <header className="px-3 pt-3 sm:px-5">
         <div className="mx-auto flex h-[64px] max-w-[1240px] items-center gap-3 rounded-full bg-white pr-2 pl-5 text-navy shadow-[0_14px_34px_-20px_rgb(27_43_68/0.6)]">
           <Link href="/" aria-label={`${config.name}, inicio`} className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
-            <Marca parte="simbolo" height={34} className="bg-sky-deep" />
-            <span className="font-title text-[1.3rem] leading-none font-semibold whitespace-nowrap max-[400px]:hidden">
-              Villa Lore <span className="text-[.7em] font-medium text-berry-deep">glamping</span>
+            <Marca parte="simbolo" height="clamp(28px,8vw,34px)" className="bg-sky-deep" />
+            <span className="font-title text-[1.3rem] leading-none font-semibold whitespace-nowrap max-[400px]:text-[1.1rem]">
+              Villa Lore <span className="text-[.7em] font-medium text-berry-deep max-[420px]:mt-0.5 max-[420px]:block max-[420px]:text-[.6em]">glamping</span>
             </span>
           </Link>
-          <nav aria-label="Secundaria" className="ml-auto flex items-center gap-1">
+          <nav aria-label="Secundaria" className="ml-auto flex flex-none items-center gap-2">
             {[
               ["/", "Inicio"],
               ["/mi-reserva", "Mi reserva"],
@@ -27,7 +27,7 @@ export async function SiteHeader() {
               <Link
                 key={href}
                 href={href}
-                className={`min-h-11 items-center rounded-full px-4 text-[.95rem] font-bold whitespace-nowrap no-underline transition-colors hover:bg-sky-soft ${href === "/" ? "hidden sm:inline-flex" : "inline-flex"}`}
+                className={`min-h-11 items-center rounded-full px-3 text-[.95rem] font-bold whitespace-nowrap no-underline transition-colors hover:bg-sky-soft sm:px-4 ${href === "/" ? "hidden sm:inline-flex" : "inline-flex"}`}
               >
                 {label}
               </Link>

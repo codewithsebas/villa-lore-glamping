@@ -496,7 +496,7 @@ export function LandingView({
             {wall.map((src, i) => (
               <Fragment key={src}>
                 {i === 3 && (
-                  <li className="reveal-on-scroll relative isolate overflow-hidden rounded-[28px] bg-berry-deep px-5 py-7 text-white">
+                  <li className="reveal-on-scroll relative isolate overflow-hidden rounded-[28px] bg-berry-deep px-6 py-7 text-white max-lg:[column-span:all]">
                     <div aria-hidden="true" className="absolute inset-0 -z-10">
                       <Heart className="absolute top-3 right-3 w-9 rotate-[-14deg] text-berry" />
                       <Heart className="absolute bottom-4 left-3 w-7 rotate-[8deg] text-sun/60" />
@@ -508,7 +508,7 @@ export function LandingView({
                     </p>
                     <Link
                       href="/reservar?deco=1"
-                      className="btn mt-4 min-h-12 bg-white px-5 text-[.95rem] text-berry-deep transition-transform hover:-translate-y-0.5"
+                      className="btn mt-4 min-h-12 bg-white px-5 text-[.95rem] whitespace-nowrap text-berry-deep transition-transform hover:-translate-y-0.5"
                     >
                       Reservar con decoración
                       <ArrowRightIcon />
@@ -538,7 +538,7 @@ export function LandingView({
               <SectionHeading id="pol-title" label="Planea tu visita" toneIndex={2} align="start" title="Antes de empacar">
                 Horarios, lo que encuentras en la finca y las reglas de la casa.
               </SectionHeading>
-              <dl data-zone="horarios" className="-mt-6 grid grid-cols-2 gap-3">
+              <dl data-zone="horarios" className="-mt-6 grid gap-3 sm:grid-cols-2">
                 {[
                   ["Llegada", site.checkIn, <LoginIcon key="i" size={22} />, "bg-sun text-navy"],
                   ["Salida", site.checkOut, <LogoutIcon key="o" size={22} />, "bg-grass-deep text-white"],

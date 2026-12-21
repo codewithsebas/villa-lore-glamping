@@ -388,7 +388,7 @@ export function FooterLandscape() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative h-[clamp(230px,30vw,420px)] w-full overflow-hidden bg-[linear-gradient(180deg,var(--color-cream)_0%,#ffe9c9_26%,#ffcfa8_58%,#f8ab9c_100%)] [mask-image:linear-gradient(to_bottom,transparent,#000_26%)]"
+      className="pointer-events-none relative h-[clamp(185px,30vw,420px)] w-full overflow-hidden bg-[linear-gradient(180deg,var(--color-cream)_0%,#ffe9c9_26%,#ffcfa8_58%,#f8ab9c_100%)] [mask-image:linear-gradient(to_bottom,transparent,#000_26%)]"
     >
       {/* Sol que se pone. */}
       <svg {...svg} className={LAYER} style={dusk(0.3, 3)}>
@@ -479,6 +479,8 @@ export function FooterLandscape() {
           ))}
         </g>
       </svg>
+      {/* El suelo del pie (.ground) empieza ya en el potrero, así no se nota dónde termina el paisaje. */}
+      <div className="ground absolute inset-x-0 -bottom-px h-[9%]" />
       <Fence
         id="cerca-pie"
         className="absolute bottom-[clamp(2px,.6vw,8px)] -left-12 w-[calc(100%+6rem)] max-md:hidden"

@@ -18,11 +18,14 @@ const SECTIONS = [
   ["ubicacion", "Cómo llegar"],
 ] as const;
 
-// "closing": el menú se va deslizando hacia arriba antes de desmontarse.
+// "closing": el menú se va igual que llegó, al revés, antes de desmontarse.
 type Menu = "closed" | "open" | "closing";
 
 // Entrada en cascada de cada elemento del menú.
-const item = (i: number): CSSProperties => ({ animationDelay: `${80 + i * 50}ms` });
+// Entrada en cascada: cada parte del menú sube un poco después de la anterior. La salida es su espejo (globals.css,
+// .menu-closing): bajan en el orden inverso, empezando por la última (--out), y al final el panel se recoge hacia arriba.
+const LAST_ITEM = SECTIONS.length + 1;
+const item = (i: number): CSSProperties => ({ animationDelay: `${80 + i * 50}ms`, "--out": `${(LAST_ITEM - i) * 50}ms` }) as CSSProperties;
 
 // Cuánto hay que desplazarse en un sentido para esconder o mostrar el encabezado (px): así no tiembla con movimientos mínimos.
 const HIDE_AFTER = 12;
@@ -102,7 +105,7 @@ export function LandingHeader() {
   // y la página vuelve a desplazarse.
   useEffect(() => {
     if (menu !== "closing") return;
-    const t = setTimeout(() => finishRef.current(), 700);
+    const t = setTimeout(() => finishRef.current(), 1300);
     return () => clearTimeout(t);
   }, [menu]);
 
@@ -136,9 +139,9 @@ export function LandingHeader() {
           className={`mx-auto flex h-[64px] max-w-[1240px] items-center gap-4 rounded-full bg-white/95 pr-2 pl-5 text-navy backdrop-blur transition-shadow duration-300 ${scrolled ? "shadow-[0_18px_40px_-22px_rgb(27_43_68/0.55)] ring-1 ring-navy/8" : "shadow-[0_10px_30px_-18px_rgb(27_43_68/0.5)]"}`}
         >
           <a href="#top" aria-label={`${c.name}, inicio`} className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
-            <Marca parte="simbolo" height={34} className="bg-sky-deep" />
+            <Marca parte="simbolo" height="clamp(28px,8vw,34px)" className="bg-sky-deep" />
             <span className="font-title text-[1.3rem] leading-none font-semibold whitespace-nowrap max-[380px]:text-[1.1rem]">
-              Villa Lore <span className="text-[.7em] font-medium text-berry-deep">glamping</span>
+              Villa Lore <span className="text-[.7em] font-medium text-berry-deep max-[420px]:mt-0.5 max-[420px]:block max-[420px]:text-[.6em]">glamping</span>
             </span>
           </a>
           <nav aria-label="Principal" className="mx-auto hidden gap-0.5 min-[1100px]:flex">
@@ -153,7 +156,7 @@ export function LandingHeader() {
               </a>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-1.5 min-[1100px]:ml-0">
+          <div className="ml-auto flex flex-none items-center gap-2.5 min-[1100px]:ml-0">
             <Link
               href="/mi-reserva"
               className="hidden min-h-11 items-center rounded-full px-4 text-[.95rem] font-bold no-underline hover:bg-sky-soft min-[1100px]:inline-flex"
@@ -189,12 +192,12 @@ export function LandingHeader() {
           aria-modal="true"
           aria-label="Menú"
           onAnimationEnd={(e) => e.target === e.currentTarget && menu === "closing" && finish()}
-          className={`fixed inset-0 z-100 flex flex-col overflow-auto bg-sky text-white ${menu === "closing" ? "pointer-events-none motion-safe:animate-menu-up" : "motion-safe:animate-menu-down"}`}
+          className={`fixed inset-0 z-100 flex flex-col overflow-auto bg-sky text-white ${menu === "closing" ? "menu-closing pointer-events-none" : "motion-safe:animate-menu-down"}`}
         >
           <RainbowStripe className="h-2 flex-none" />
           <div className="flex flex-1 flex-col gap-6 px-6 pt-5 pb-8">
             <div className="flex items-center justify-between gap-3">
-              <span className="flex items-center gap-2.5 motion-safe:animate-menu-item" style={item(0)}>
+              <span className="menu-item flex items-center gap-2.5 motion-safe:animate-menu-item" style={item(0)}>
                 <Marca parte="simbolo" height={40} className="bg-white" />
                 <span className="font-title text-[1.5rem] font-semibold whitespace-nowrap">Villa Lore</span>
               </span>
@@ -215,7 +218,7 @@ export function LandingHeader() {
                   href={`#${id}`}
                   onClick={(e) => goTo(e, id)}
                   style={item(i + 1)}
-                  className={`flex min-h-16 items-center justify-between rounded-[22px] px-5 font-title text-[2rem] font-semibold no-underline transition-transform duration-200 hover:translate-x-1 motion-safe:animate-menu-item ${tone(i).soft} text-navy`}
+                  className={`menu-item flex min-h-16 items-center justify-between rounded-[22px] px-5 font-title text-[2rem] font-semibold no-underline transition-transform duration-200 hover:translate-x-1 motion-safe:animate-menu-item ${tone(i).soft} text-navy`}
                 >
                   {label}
                   <span aria-hidden="true" className={`size-3 rounded-full ${tone(i).strong}`} />
@@ -225,7 +228,7 @@ export function LandingHeader() {
             <div aria-hidden="true" className="flex justify-end pr-2">
               <Pinwheel size={64} stick={false} />
             </div>
-            <div className="mt-auto flex flex-col gap-2.5 motion-safe:animate-menu-item" style={item(SECTIONS.length + 1)}>
+            <div className="menu-item mt-auto flex flex-col gap-2.5 motion-safe:animate-menu-item" style={item(SECTIONS.length + 1)}>
               <a href="#reserva" onClick={(e) => goTo(e, "reserva")} className="btn min-h-14 bg-sun text-[1.05rem] text-navy">
                 Reservar ahora
               </a>

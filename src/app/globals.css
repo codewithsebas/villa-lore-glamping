@@ -2076,7 +2076,6 @@
 @theme {
   --animate-pinwheel: vl-spin 7s linear infinite;
   --animate-menu-down: vl-menu-down 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-menu-up: vl-menu-down 0.3s cubic-bezier(0.6, 0, 0.8, 0.3) reverse both;
   --animate-flutter: vl-flutter 0.9s ease-in-out infinite alternate;
   --animate-drift: vl-drift 26s ease-in-out infinite alternate;
   --animate-bob: vl-bob 4s ease-in-out infinite;
@@ -2456,5 +2455,31 @@
     background-position:
       0 0,
       130px 90px;
+  }
+}
+
+/* Salida del menú del celular: el espejo exacto de su entrada (misma duración y la curva invertida en el tiempo). Las
+   partes bajan y se desvanecen en cascada inversa (--out, desde la última) y luego el panel se recoge hacia arriba.
+   Fuera de capas para ganarle a las clases de entrada (animate-menu-*). Con movimiento reducido el menú se cierra sin
+   animación (landing-header.tsx). */
+@media (prefers-reduced-motion: no-preference) {
+  .menu-closing {
+    animation: vl-menu-up 0.45s cubic-bezier(0.8, 0, 0.8, 0.2) 0.48s both;
+  }
+  .menu-closing .menu-item {
+    animation: vl-menu-item-out 0.55s cubic-bezier(0.8, 0, 0.8, 0.2) both;
+    /* Le gana al retraso de entrada, que va en el estilo de cada parte (landing-header.tsx, item). */
+    animation-delay: var(--out, 0ms) !important;
+  }
+}
+@keyframes vl-menu-up {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes vl-menu-item-out {
+  to {
+    opacity: 0;
+    transform: translateY(28px);
   }
 }
