@@ -193,7 +193,7 @@ function review(sheet: Sheet, map: Mapping, withCancelled: boolean, data: AdminD
       if (!status) return item("problem", `Estado desconocido: «${s.state}».`);
       if (status === "cancelled" && !withCancelled) return item("skipped", "Cancelada en el archivo.");
       if (!room) return item("problem", "La fila no tiene habitación.");
-      if (!target) return item("problem", `Asigna «${room}» a una cabaña del panel.`);
+      if (!target) return item("problem", `Asigna «${room}» a un alojamiento del panel.`);
       if (target === "skip") return item("skipped", "Habitación marcada como «No importar».");
       if (imported.has(ref)) return item("skipped", "Ya se había importado.");
       const why = invalidImportRow(row, units);
@@ -476,7 +476,7 @@ export function ImportView() {
                 icon={<HomeIcon size={18} />}
                 accent="green"
                 title="Habitaciones del archivo"
-                subtitle="A qué cabaña del panel corresponde cada una. Se recuerda para la próxima importación."
+                subtitle="A qué alojamiento del panel corresponde cada una. Se recuerda para la próxima importación."
               />
               {rooms.length ? (
                 <ul className="flex flex-col gap-2">
@@ -489,7 +489,7 @@ export function ImportView() {
                       <Combobox
                         value={map[k] ?? ""}
                         onChange={(v) => assign(k, v)}
-                        placeholder="Elegir cabaña"
+                        placeholder="Elegir alojamiento"
                         invalid={!map[k]}
                         options={[...unitOptions, { value: "skip", label: "No importar", description: "Las reservas de esta habitación se omiten" }]}
                       />
@@ -507,7 +507,7 @@ export function ImportView() {
                     "unidad",
                     "unidades",
                   )}
-                  . Si dos habitaciones van a la misma unidad, sus fechas pueden chocar. Puedes agregar unidades en Cabañas.
+                  . Si dos habitaciones van a la misma unidad, sus fechas pueden chocar. Puedes agregar unidades en Alojamientos.
                 </Callout>
               )}
               <div className="rounded-[16px] border border-line px-4 py-3">

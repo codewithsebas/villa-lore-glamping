@@ -264,7 +264,7 @@ export function reservationConfirmedEmail(c: Cfg, d: ConfirmedEmailData): Render
     codeBox(esc(d.codigo), "Confirmada", "green") +
     h2("Tu estadía") +
     kv([
-      ["Cabaña", esc(d.cabana)],
+      ["Alojamiento", esc(d.cabana)],
       ["Llegada", `${llegada}<br><span style="font-weight:normal">Check-in ${checkInWindow}</span>`],
       ["Salida", `${salida}<br><span style="font-weight:normal">Check-out hasta las ${c.checkOut}</span>`],
       ["Estadía", `${nights} · ${guests}`],
@@ -289,7 +289,7 @@ export function reservationConfirmedEmail(c: Cfg, d: ConfirmedEmailData): Render
     (T.closingHtml ?? small(closing));
   const text =
     `${T.open(`¡Te esperamos, ${first}!`, intro) ?? `¡Te esperamos, ${first}! Tu reserva está confirmada.`}\n\n` +
-    `Código: ${d.codigo} (confirmada)\nCabaña: ${d.cabana}\nLlegada: ${llegada} · check-in ${checkInWindow}\nSalida: ${salida} · check-out hasta las ${c.checkOut}\nEstadía: ${nights} · ${guests}\n\n` +
+    `Código: ${d.codigo} (confirmada)\nAlojamiento: ${d.cabana}\nLlegada: ${llegada} · check-in ${checkInWindow}\nSalida: ${salida} · check-out hasta las ${c.checkOut}\nEstadía: ${nights} · ${guests}\n\n` +
     `PAGOS\nValor total: ${cop(d.total)}\n${full ? "Pagado" : "Abono pagado"}: ${cop(d.pagado)}\nSaldo pendiente: ${cop(saldo)}${saldo ? `\n${balanceNote}` : ""}\n\n` +
     `PARA TU LLEGADA\n- Presenta el documento de identidad físico de cada huésped.\n- Check-in ${checkInWindow.replace(/\.$/, "")}. Si llegas más tarde, avísanos por WhatsApp.\n- Trae ropa abrigada: las noches son frías.\n${d.mascota ? "- Tu mascota es bienvenida, sin costo adicional.\n" : ""}- Dirección: ${c.address}\n\n` +
     `${linkLine("Ver mi reserva", d.miReservaUrl)}Cómo llegar: ${d.comoLlegarUrl}\nWhatsApp: ${d.whatsappUrl}\nAdjunto: reserva-${d.codigo}.ics\n\n${T.closing ?? closing}` +
@@ -413,17 +413,17 @@ export function reservationReceivedEmail(c: Cfg, d: ReceivedEmailData): Rendered
         small(`Cuando transfieras, envíanos el comprobante por WhatsApp${d.miReservaUrl ? " o súbelo en «Mi reserva»" : ""}.`)
       : p(`Escríbenos por WhatsApp y te enviamos los datos para transferir el abono.`);
   const T = custom(c, "reservation_received", d, { total: d.total, abono: d.abono });
-  const closing = "Si no recibimos el abono en ese plazo, la reserva vence y la cabaña queda libre. El abono no es reembolsable.";
+  const closing = "Si no recibimos el abono en ese plazo, la reserva vence y el alojamiento queda libre. El abono no es reembolsable.";
   const hasta = fmtDateTime(d.plazo);
   const body =
     pill("Reserva recibida", "yellow") +
     (T.titleHtml ?? h1(`¡Gracias, ${esc(first)}!`)) +
     (T.introHtml ??
-      p(`Recibimos tu reserva y <strong>apartamos tu cabaña hasta el ${esc(period(hasta))}</strong> Paga el abono antes de esa hora para confirmarla.`)) +
+      p(`Recibimos tu reserva y <strong>apartamos tu alojamiento hasta el ${esc(period(hasta))}</strong> Paga el abono antes de esa hora para confirmarla.`)) +
     codeBox(esc(d.codigo), "Pendiente de abono", "yellow") +
     h2("Tu estadía") +
     kv([
-      ["Cabaña", esc(d.cabana)],
+      ["Alojamiento", esc(d.cabana)],
       ["Fechas", `${esc(stayOf(d))}<br><span style="font-weight:normal">${nights}</span>`],
       ["Huéspedes", `${guestsOf(d)}${d.mascota ? " · con mascota" : ""}`],
       ...decoRow(d),
@@ -444,10 +444,10 @@ export function reservationReceivedEmail(c: Cfg, d: ReceivedEmailData): Rendered
     (T.closingHtml ?? small(closing));
   const text =
     `${T.open(`¡Gracias, ${first}!`, "Recibimos tu reserva.") ?? `¡Gracias, ${first}! Recibimos tu reserva.`}\n\n` +
-    `Código: ${d.codigo} (pendiente de abono)\nCabaña: ${d.cabana}\nFechas: ${stayOf(d)} · ${nights}\nHuéspedes: ${guestsOf(d)}${d.mascota ? " · con mascota" : ""}\n\n` +
+    `Código: ${d.codigo} (pendiente de abono)\nAlojamiento: ${d.cabana}\nFechas: ${stayOf(d)} · ${nights}\nHuéspedes: ${guestsOf(d)}${d.mascota ? " · con mascota" : ""}\n\n` +
     `${decoOf(d) ? `Decoración: ${decoOf(d)}\n\n` : ""}PARA CONFIRMAR\nValor total: ${cop(d.total)}\nAbono: ${cop(d.abono)} (hasta el ${hasta})\nSaldo al llegar: ${cop(Math.max(0, d.total - d.abono))}\n\n` +
     `CÓMO PAGAR EL ABONO\n${[datos, llave && `Llave Bre-B: ${llave}`].filter(Boolean).join("\n") || "Escríbenos por WhatsApp y te enviamos los datos para transferir."}\n\n` +
-    `${linkLine("Pagar en línea", d.pagarUrl ?? "")}${linkLine("Ver mi reserva", d.miReservaUrl)}WhatsApp: ${d.whatsappUrl}\n\n${T.closing ?? `Apartamos tu cabaña hasta el ${period(hasta)} ${closing}`}` +
+    `${linkLine("Pagar en línea", d.pagarUrl ?? "")}${linkLine("Ver mi reserva", d.miReservaUrl)}WhatsApp: ${d.whatsappUrl}\n\n${T.closing ?? `Apartamos tu alojamiento hasta el ${period(hasta)} ${closing}`}` +
     footText(c);
   return finish(c, d.logoUrl, {
     subject: T.subject ?? `Recibimos tu reserva ${d.codigo} · paga el abono para confirmarla`,
@@ -464,8 +464,8 @@ type EndedEmailData = StayData & { vencida: boolean; pagado: number; reservarUrl
 export function reservationEndedEmail(c: Cfg, d: EndedEmailData): RenderedEmail {
   const first = firstName(d.nombre);
   const what = d.vencida
-    ? `tu reserva ${d.codigo} para la ${d.cabana} (${stayOf(d)}) venció porque no recibimos el abono antes del día de llegada.`
-    : `has cancelado tu reserva ${d.codigo} en Villa Lore Glamping para la ${d.cabana} (${stayOf(d)}). Las fechas quedaron libres.`;
+    ? `tu reserva ${d.codigo} (${d.cabana}, ${stayOf(d)}) venció porque no recibimos el abono antes del día de llegada.`
+    : `has cancelado tu reserva ${d.codigo} en Villa Lore Glamping (${d.cabana}, ${stayOf(d)}). Las fechas quedaron libres.`;
   // El abono solo se menciona si se pagó: sin pago no hay nada que retener.
   const next = d.vencida
     ? d.reservarUrl
@@ -520,7 +520,7 @@ export function balancePaidEmail(c: Cfg, d: BalancePaidEmailData): RenderedEmail
     codeBox(esc(d.codigo), "Pago total", "green") +
     h2("Tu estadía") +
     kv([
-      ["Cabaña", esc(d.cabana)],
+      ["Alojamiento", esc(d.cabana)],
       ["Fechas", `${esc(stayOf(d))}<br><span style="font-weight:normal">${nights}</span>`],
       ["Huéspedes", guestsOf(d)],
     ]) +
@@ -547,7 +547,7 @@ export function balancePaidEmail(c: Cfg, d: BalancePaidEmailData): RenderedEmail
     (T.closingHtml ?? "");
   const text =
     `${T.open(`¡Todo listo, ${first}!`, intro) ?? `¡Todo listo, ${first}! ${intro}`}\n\n` +
-    `Código: ${d.codigo}\nCabaña: ${d.cabana}\nFechas: ${stayOf(d)} · ${nights}\n\nPAGOS\nValor total: ${cop(d.total)}\nPagado: ${cop(d.pagado)}\nSaldo pendiente: ${cop(0)}\n\n` +
+    `Código: ${d.codigo}\nAlojamiento: ${d.cabana}\nFechas: ${stayOf(d)} · ${nights}\n\nPAGOS\nValor total: ${cop(d.total)}\nPagado: ${cop(d.pagado)}\nSaldo pendiente: ${cop(0)}\n\n` +
     `${d.enEstadia ? "" : `Cómo llegar: ${d.comoLlegarUrl}\n${linkLine("Ver mi reserva", d.miReservaUrl)}`}WhatsApp: ${d.whatsappUrl}${T.closing ? `\n\n${T.closing}` : ""}` +
     footText(c);
   return finish(c, d.logoUrl, {
@@ -611,7 +611,7 @@ export function reservationRescheduledEmail(c: Cfg, d: RescheduledEmailData): Re
     codeBox(esc(d.codigo), status, "blue") +
     h2("Tu estadía") +
     kv([
-      ["Cabaña", esc(d.cabana)],
+      ["Alojamiento", esc(d.cabana)],
       ["Antes", `<span style="font-weight:normal;text-decoration:line-through">${esc(antes)}</span>`],
       ["Ahora", `${esc(ahora)}<br><span style="font-weight:normal">${nights}</span>`],
       ["Huéspedes", `${guestsOf(d)}${d.mascota ? " · con mascota" : ""}`],
@@ -626,7 +626,7 @@ export function reservationRescheduledEmail(c: Cfg, d: RescheduledEmailData): Re
     (T.closingHtml ?? small(closing));
   const text =
     `${T.open(`Nuevas fechas, ${first}.`, intro) ?? `Nuevas fechas, ${first}. ${d.movida ? "Movimos" : "Reprogramamos"} tu reserva para el ${ahora}.\n\n${message}`}\n\n` +
-    `Código: ${d.codigo} (${status.toLowerCase()})\nCabaña: ${d.cabana}\nAntes: ${antes}\nAhora: ${ahora} · ${nights}\nHuéspedes: ${guestsOf(d)}${d.mascota ? " · con mascota" : ""}\n\n` +
+    `Código: ${d.codigo} (${status.toLowerCase()})\nAlojamiento: ${d.cabana}\nAntes: ${antes}\nAhora: ${ahora} · ${nights}\nHuéspedes: ${guestsOf(d)}${d.mascota ? " · con mascota" : ""}\n\n` +
     `PAGOS\n${rows.map(([k, v]) => `${k}: ${v.replace("&#10003; ", "")}`).join("\n")}\n\n` +
     `${linkLine("Ver mi reserva", d.miReservaUrl)}WhatsApp: ${d.whatsappUrl}\nAdjunto: reserva-${d.codigo}.ics\n\n${T.closing ?? closing}` +
     footText(c);
@@ -647,11 +647,11 @@ export function arrivalReminderEmail(c: Cfg, d: ReminderEmailData): RenderedEmai
   const first = firstName(d.nombre);
   const checkInWindow = `de ${fmtTime(c.checkInStart)} a ${fmtTime(c.checkInEnd)}`;
   const T = custom(c, "arrival_reminder", d, { saldo: d.saldo });
-  const intro = `El ${fmtDate(d.checkIn, true)} te esperamos en la ${d.cabana}. Te dejamos lo esencial para tu llegada.`;
+  const intro = `El ${fmtDate(d.checkIn, true)} te esperamos en tu ${d.cabana}. Te dejamos lo esencial para tu llegada.`;
   const body =
     pill("Faltan 2 días", "blue") +
     (T.titleHtml ?? h1(`¡Ya casi, ${esc(first)}!`)) +
-    (T.introHtml ?? p(`El <strong>${esc(fmtDate(d.checkIn, true))}</strong> te esperamos en la ${esc(d.cabana)}. Te dejamos lo esencial para tu llegada.`)) +
+    (T.introHtml ?? p(`El <strong>${esc(fmtDate(d.checkIn, true))}</strong> te esperamos en tu ${esc(d.cabana)}. Te dejamos lo esencial para tu llegada.`)) +
     codeBox(esc(d.codigo), "Confirmada", "blue") +
     h2("Tu llegada") +
     kv([
@@ -674,7 +674,7 @@ export function arrivalReminderEmail(c: Cfg, d: ReminderEmailData): RenderedEmai
     small(`¿Dudas? <a href="${d.whatsappUrl}" class="em-text" style="color:${X.ink};font-weight:bold;text-decoration:underline">Escríbenos por WhatsApp</a>.`) +
     (T.closingHtml ?? "");
   const text =
-    `${T.open(`¡Ya casi, ${first}!`, intro) ?? `¡Ya casi, ${first}! El ${fmtDate(d.checkIn, true)} te esperamos en la ${d.cabana}.`}\n\n` +
+    `${T.open(`¡Ya casi, ${first}!`, intro) ?? `¡Ya casi, ${first}! El ${fmtDate(d.checkIn, true)} te esperamos en tu ${d.cabana}.`}\n\n` +
     `Reserva: ${d.codigo}\nCheck-in: ${checkInWindow}\nCheck-out: ${fmtDate(d.checkOut, true)}, hasta las ${c.checkOut}\nSaldo pendiente: ${d.saldo ? cop(d.saldo) : "ninguno"}\n\n` +
     `PARA TU LLEGADA\n- Documento de identidad físico de cada huésped.\n- Ropa abrigada: las noches son frías.\n- Dirección: ${c.address}\n\n` +
     `Cómo llegar: ${d.comoLlegarUrl}\n${linkLine("Ver mi reserva", d.miReservaUrl)}WhatsApp: ${d.whatsappUrl}${T.closing ? `\n\n${T.closing}` : ""}` +
@@ -712,8 +712,8 @@ export function reviewInvitationEmail(c: Cfg, d: ReviewEmailData): RenderedEmail
   const T = custom(c, kind, d);
   const title = during ? `¿Cómo va tu estadía, ${first}?` : `Gracias por quedarte con nosotros, ${first}`;
   const intro = during
-    ? `Queremos que tu estadía en la ${d.cabana} sea perfecta. Cuéntanos cómo te ha ido: si algo se puede mejorar, aún estamos a tiempo.`
-    : `Esperamos que hayas disfrutado la ${d.cabana}. Tu opinión nos ayuda a mejorar y a que otros viajeros conozcan Villa Lore.`;
+    ? `Queremos que tu estadía en Villa Lore sea perfecta. Cuéntanos cómo te ha ido: si algo se puede mejorar, aún estamos a tiempo.`
+    : `Esperamos que hayas disfrutado tu ${d.cabana}. Tu opinión nos ayuda a mejorar y a que otros viajeros conozcan Villa Lore.`;
   const vence = fmtDate(d.vence.slice(0, 10), true);
   const body =
     pill(during ? "Tu opinión cuenta" : "Califica tu estadía", "yellow") +
@@ -756,7 +756,7 @@ const MAP_PREVIEW = "/correo/mapa.png";
 // Un correo con datos de ejemplo, para el editor de plantillas del panel (con los textos que se están escribiendo en
 // `c.emailTexts`). El logo y el mapa, servidos por el sitio.
 export function sampleEmail(c: Cfg, kind: EmailTemplateKind): RenderedEmail {
-  const stay = { nombre: "Laura Gómez", codigo: "VLG-7W9DX", cabana: "Cabaña Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: emailLogoPreview(c.theme) };
+  const stay = { nombre: "Laura Gómez", codigo: "VLG-7W9DX", cabana: "Alojamiento Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: emailLogoPreview(c.theme) };
   const links = { miReservaUrl: "#", whatsappUrl: "#" };
   const moved = {
     ...stay,
@@ -802,7 +802,7 @@ export function emailTemplates(c: Cfg): EmailTemplate[] {
     const confirmed = reservationConfirmedEmail(c, {
       nombre: "Laura Gómez",
       codigo: "VLG-7W9DX",
-      cabana: "Cabaña Doble",
+      cabana: "Alojamiento Doble",
       ...SAMPLE,
       adultos: 2,
       ninos: 0,
@@ -824,7 +824,7 @@ export function emailTemplates(c: Cfg): EmailTemplate[] {
       mensaje:
         "Te escribimos para confirmar tu hora de llegada.\n\nSi necesitas indicaciones para llegar desde Murillo, cuéntanos y te enviamos la ubicación exacta.",
     });
-    const stay = { nombre: "Laura Gómez", codigo: "VLG-7W9DX", cabana: "Cabaña Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: logo };
+    const stay = { nombre: "Laura Gómez", codigo: "VLG-7W9DX", cabana: "Alojamiento Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: logo };
     const received = reservationReceivedEmail(c, {
       ...stay,
       mascota: true,

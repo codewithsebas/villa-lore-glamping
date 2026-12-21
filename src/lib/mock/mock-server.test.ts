@@ -94,7 +94,7 @@ describe("sin sobreventa por la API", () => {
     return d.reservations.filter((r) => r.checkIn === stay.checkIn && r.status === "pending_deposit").map((r) => r.unit);
   };
 
-  it("cada reserva toma una cabaña distinta y, sin cabañas libres, la siguiente se rechaza; al cancelar una, se libera", async () => {
+  it("cada reserva toma un alojamiento distinto y, sin alojamientos libres, la siguiente se rechaza; al cancelar una, se libera", async () => {
     await login("super@villalore.test");
     expect([(await book()).status, (await book()).status]).toEqual([201, 201]);
     expect((await units()).sort()).toEqual([1, 2]);

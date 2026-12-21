@@ -40,7 +40,7 @@ test.beforeAll(async ({ browser }) => {
   await cleanup();
   const { data } = await db.from("cabin_types").select("id, nombre, units").eq("activa", true).gte("units", 1).order("sort").limit(1);
   const c = data?.[0];
-  if (!c) throw new Error("QA necesita una cabaña activa.");
+  if (!c) throw new Error("QA necesita un alojamiento activo.");
   cabin = c.id;
   cabinName = c.nombre;
   units = c.units;
@@ -93,7 +93,7 @@ test("2. Sin conexión se navega por todos los módulos, con listados y detalle"
     ["/admin/reservas", /reservas/i],
     ["/admin/pagos", /pagos/i],
     ["/admin/clientes", /clientes/i],
-    ["/admin/cabanas", /cabañas/i],
+    ["/admin/cabanas", /alojamientos/i],
     ["/admin/bloqueos", /bloqueos/i],
     ["/admin/tarifas", /tarifas/i],
     ["/admin/finanzas", /finanzas/i],

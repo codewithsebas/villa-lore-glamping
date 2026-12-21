@@ -104,13 +104,13 @@ export function CabinList() {
   });
   const toggle = (c: CabinType) =>
     ask({
-      title: c.activa ? "Desactivar cabaña" : "Activar cabaña",
+      title: c.activa ? "Desactivar alojamiento" : "Activar alojamiento",
       text: c.activa
         ? `${c.nombre} deja de mostrarse en el sitio y no se puede reservar. Las reservas existentes no cambian.`
         : `${c.nombre} vuelve a mostrarse en el sitio y se puede reservar.`,
       okLabel: c.activa ? "Desactivar" : "Activar",
       danger: c.activa,
-      done: c.activa ? "Cabaña desactivada" : "Cabaña activada",
+      done: c.activa ? "Alojamiento desactivado" : "Alojamiento activado",
       run: () => api.admin.updateCabin({ ...toInput(c), id: c.id, activa: !c.activa }),
     });
   const move = async (i: number, d: number) => {
@@ -128,11 +128,11 @@ export function CabinList() {
   };
   const remove = (c: CabinType) =>
     ask({
-      title: "Eliminar cabaña",
+      title: "Eliminar alojamiento",
       text: `${c.nombre} se elimina con sus fotos, temporadas y bloqueos. Esta acción no se puede deshacer.`,
-      okLabel: "Eliminar cabaña",
+      okLabel: "Eliminar alojamiento",
       danger: true,
-      done: "Cabaña eliminada",
+      done: "Alojamiento eliminado",
       run: () => api.admin.deleteCabin(c.id),
     });
 
@@ -168,14 +168,14 @@ export function CabinList() {
         </div>
         <Link href={paths.nuevaCabana} data-tour="new-cabin" className={buttonClass("primary")}>
           <PlusIcon size={14} />
-          Nueva cabaña
+          Nuevo alojamiento
         </Link>
       </header>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <section {...enter(1)} aria-label="Inventario" className="flex flex-col gap-4 rounded-[22px] bg-ink p-6 text-paper xl:col-span-5">
           <div className="flex items-start justify-between gap-3">
-            <h2 className="text-[13px] font-medium text-paper/70">Cabañas para reservar</h2>
+            <h2 className="text-[13px] font-medium text-paper/70">Alojamientos para reservar</h2>
             <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-paper/10">
               <HomeIcon size={16} />
             </span>
@@ -214,7 +214,7 @@ export function CabinList() {
           <Tile
             order={2}
             icon={<UsersIcon size={15} />}
-            label="Reservas en todas las cabañas"
+            label="Reservas en todos los alojamientos"
             value={String(data.reservations.length)}
             hint={plural(
               data.reservations.filter((r) => r.checkIn >= today && ACTIVE_STATUSES.includes(r.status)).length,
@@ -348,14 +348,14 @@ export function CabinList() {
           })}
         </ol>
       ) : (
-        <Panel id="cb-empty" title="Cabañas">
+        <Panel id="cb-empty" title="Alojamientos">
           <EmptyState
             icon={<HomeIcon size={18} />}
-            title="Aún no hay cabañas"
+            title="Aún no hay alojamientos"
             text="Crea la primera para que aparezca en el sitio y se pueda reservar."
             action={
               <Link href={paths.nuevaCabana} className={buttonClass()}>
-                Nueva cabaña
+                Nuevo alojamiento
               </Link>
             }
           />
@@ -441,14 +441,14 @@ export function CabinEditor({ id }: { id?: string }) {
   if (id && !current)
     return (
       <>
-        <PageHeader title="Cabaña no encontrada" />
+        <PageHeader title="Alojamiento no encontrado" />
         <Card className="p-4">
           <EmptyState
             icon={<HomeIcon size={18} />}
-            title="Esta cabaña ya no existe"
+            title="Este alojamiento ya no existe"
             action={
               <Link href={paths.cabanas} className={buttonClass("primary")}>
-                Ir a Cabañas
+                Ir a Alojamientos
               </Link>
             }
           />
@@ -497,8 +497,8 @@ export function CabinEditor({ id }: { id?: string }) {
       setData((d) => ({ ...d, cabinTypes: list }));
       if (current) return toast("Cambios guardados");
       const created = list.find((c) => !data.cabinTypes.some((x) => x.id === c.id));
-      if (!created) return toast("Cabaña creada");
-      if (!draft.photos.length) toast("Cabaña creada. Puedes agregarle fotos cuando quieras.");
+      if (!created) return toast("Alojamiento creado");
+      if (!draft.photos.length) toast("Alojamiento creado. Puedes agregarle fotos cuando quieras.");
       else {
         // La cabaña ya existe: si alguna foto falla, se avisa y se abre su ficha para volver a subirla.
         const sent = await sendPhotos(
@@ -507,17 +507,17 @@ export function CabinEditor({ id }: { id?: string }) {
           setUploading,
         );
         if (sent.auth) return;
-        if (sent.unavailable) toast("Cabaña creada. La subida de fotos no está disponible en modo simulado.", "error");
+        if (sent.unavailable) toast("Alojamiento creado. La subida de fotos no está disponible en modo simulado.", "error");
         else if (sent.failed.length)
           toast(
-            `Cabaña creada, pero no se ${sent.failed.length === 1 ? "pudo subir" : "pudieron subir"}: ${sent.failed.join(", ")}. Vuelve a subirlas aquí.`,
+            `Alojamiento creado, pero no se ${sent.failed.length === 1 ? "pudo subir" : "pudieron subir"}: ${sent.failed.join(", ")}. Vuelve a subirlas aquí.`,
             "error",
           );
-        else toast(`Cabaña creada con ${plural(sent.done, "foto", "fotos")}.${lowText(sent.low)}`, sent.low ? "error" : "ok");
+        else toast(`Alojamiento creado con ${plural(sent.done, "foto", "fotos")}.${lowText(sent.low)}`, sent.low ? "error" : "ok");
       }
       go(paths.cabana(created.id));
     } catch {
-      toast("No se pudo guardar la cabaña. Inténtalo de nuevo.", "error");
+      toast("No se pudo guardar el alojamiento. Inténtalo de nuevo.", "error");
     } finally {
       setBusy(false);
       setUploading(0);
@@ -527,12 +527,14 @@ export function CabinEditor({ id }: { id?: string }) {
   return (
     <>
       <PageHeader
-        title={current ? current.nombre : "Nueva cabaña"}
-        description={current ? "Los cambios se publican en el sitio al guardar." : "Completa la información y elige las fotos. Se publican al crear la cabaña."}
+        title={current ? current.nombre : "Nuevo alojamiento"}
+        description={
+          current ? "Los cambios se publican en el sitio al guardar." : "Completa la información y elige las fotos. Se publican al crear el alojamiento."
+        }
         actions={
           <Link href={paths.cabanas} className={buttonClass("ghost")}>
             <ArrowLeftIcon size={15} />
-            Volver a Cabañas
+            Volver a Alojamientos
           </Link>
         }
       />
@@ -549,7 +551,7 @@ export function CabinEditor({ id }: { id?: string }) {
                     maxLength={60}
                     value={v.nombre}
                     onChange={(e) => set({ nombre: e.target.value })}
-                    placeholder="Cabaña Familiar"
+                    placeholder="Alojamiento Familiar"
                     className={adminInput}
                   />
                 )}
@@ -576,7 +578,7 @@ export function CabinEditor({ id }: { id?: string }) {
                   maxLength={1200}
                   value={v.descripcion}
                   onChange={(e) => set({ descripcion: e.target.value })}
-                  placeholder="Cabaña con cama doble, baño privado con agua caliente y balcón con vista a la montaña."
+                  placeholder="Alojamiento con cama doble, baño privado con agua caliente y balcón con vista a la montaña."
                   className={`${adminInput} resize-y leading-relaxed`}
                 />
               )}
@@ -591,7 +593,7 @@ export function CabinEditor({ id }: { id?: string }) {
               subtitle="Las temporadas con precio especial se configuran en Tarifas."
             />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <Field label="Capacidad máxima" hint="Personas por cabaña, incluidos niños." error={errors.maxPersonas}>
+              <Field label="Capacidad máxima" hint="Personas por alojamiento, incluidos niños." error={errors.maxPersonas}>
                 {(p) => (
                   <Stepper
                     id={p.id}
@@ -604,17 +606,26 @@ export function CabinEditor({ id }: { id?: string }) {
                   />
                 )}
               </Field>
-              <Field label="Cabañas de este tipo" hint="Cuántas cabañas físicas son de este tipo." error={errors.units}>
+              <Field label="Alojamientos de este tipo" hint="Cuántos alojamientos físicos son de este tipo." error={errors.units}>
                 {(p) => (
-                  <Stepper id={p.id} describedBy={p["aria-describedby"]} value={v.units} onChange={(n) => set({ units: n })} min={0} max={20} unit="cabañas" />
+                  <Stepper
+                    id={p.id}
+                    describedBy={p["aria-describedby"]}
+                    value={v.units}
+                    onChange={(n) => set({ units: n })}
+                    min={0}
+                    max={20}
+                    unit="alojamientos"
+                  />
                 )}
               </Field>
               {v.units > 0 && (
                 <fieldset className="flex min-w-0 flex-col gap-2 sm:col-span-2">
-                  <legend className="text-[13px] font-semibold text-ink">Cada cabaña de este tipo</legend>
+                  <legend className="text-[13px] font-semibold text-ink">Cada alojamiento de este tipo</legend>
                   <p className="text-[12.5px] text-ink-muted">
-                    El número es el de la finca y de Booking (en blanco, el orden 1, 2, 3…). El nombre es opcional: si lo pones, se muestra en lugar de «Cabaña
-                    N» en el calendario, las reservas, los bloqueos y los correos. Apaga «En la web» para que una cabaña solo se reserve desde el panel.
+                    El número es el de la finca y de Booking (en blanco, el orden 1, 2, 3…). El nombre es opcional: si lo pones, se muestra en lugar de
+                    «Alojamiento N» en el calendario, las reservas, los bloqueos y los correos. Apaga «En la web» para que un alojamiento solo se reserve desde
+                    el panel.
                   </p>
                   <div className="flex flex-col gap-2">
                     <div
@@ -630,7 +641,7 @@ export function CabinEditor({ id }: { id?: string }) {
                       return (
                         <div key={i} className="grid grid-cols-[64px_1fr_68px] items-center gap-2 sm:grid-cols-[84px_1fr_84px]">
                           <input
-                            aria-label={`Número de la cabaña ${i + 1} de este tipo`}
+                            aria-label={`Número del alojamiento ${i + 1} de este tipo`}
                             type="text"
                             autoComplete="off"
                             maxLength={6}
@@ -645,12 +656,12 @@ export function CabinEditor({ id }: { id?: string }) {
                             className={`${adminInput} text-center`}
                           />
                           <input
-                            aria-label={`Nombre de la cabaña ${label.trim() || i + 1}`}
+                            aria-label={`Nombre del alojamiento ${label.trim() || i + 1}`}
                             type="text"
                             autoComplete="off"
                             maxLength={40}
                             value={raw}
-                            placeholder={`Cabaña ${label.trim() || i + 1}`}
+                            placeholder={`Alojamiento ${label.trim() || i + 1}`}
                             aria-invalid={!!errors.unitNames || undefined}
                             onChange={(e) => {
                               const next = Array.from({ length: v.units }, (_, j) => v.unitNames?.[j] ?? "");
@@ -662,7 +673,7 @@ export function CabinEditor({ id }: { id?: string }) {
                           <span className="flex justify-center">
                             <SwitchButton
                               checked={!offWeb.includes(i + 1)}
-                              label={`${raw.trim() || `Cabaña ${label.trim() || i + 1}`}: se puede reservar por la web`}
+                              label={`${raw.trim() || `Alojamiento ${label.trim() || i + 1}`}: se puede reservar por la web`}
                               onChange={(on) => set({ unitsOffWeb: cleanUnitsOffWeb(on ? offWeb.filter((u) => u !== i + 1) : [...offWeb, i + 1], v.units) })}
                             />
                           </span>
@@ -673,22 +684,22 @@ export function CabinEditor({ id }: { id?: string }) {
                   {offWeb.length > 0 && (
                     <Callout tone={offWeb.length === v.units ? "warning" : "info"}>
                       {offWeb.length === v.units
-                        ? "Ninguna cabaña de este tipo se puede reservar por la web: en el sitio saldrá sin disponibilidad. El equipo sí puede reservarlas desde el panel."
-                        : `${plural(v.units - offWeb.length, "cabaña se puede", "cabañas se pueden")} reservar por la web y ${plural(offWeb.length, "cabaña solo", "cabañas solo")} desde el panel. Las reservas que ya existen no cambian.`}
+                        ? "Ningún alojamiento de este tipo se puede reservar por la web: en el sitio saldrá sin disponibilidad. El equipo sí puede reservarlas desde el panel."
+                        : `${plural(v.units - offWeb.length, "alojamiento se puede", "alojamientos se pueden")} reservar por la web y ${plural(offWeb.length, "alojamiento solo", "alojamientos solo")} desde el panel. Las reservas que ya existen no cambian.`}
                     </Callout>
                   )}
                   {errors.unitLabels && <FieldError>{errors.unitLabels}</FieldError>}
                   {errors.unitNames && <FieldError>{errors.unitNames}</FieldError>}
                   {repeatedElsewhere.length > 0 && (
                     <Callout tone="warning">
-                      {`${repeatedElsewhere.map((x) => `El ${x.label} también está en ${x.cabin}`).join(". ")}. Revisa si es la misma cabaña física.`}
+                      {`${repeatedElsewhere.map((x) => `El ${x.label} también está en ${x.cabin}`).join(". ")}. Revisa si es el mismo alojamiento físico.`}
                     </Callout>
                   )}
                 </fieldset>
               )}
               {personSteps(current?.preciosPersonas).length > 0 ? (
                 <Callout className="sm:col-span-2">
-                  Esta cabaña cobra según la cantidad de personas ({personRatesText(current!.preciosPersonas!)}). Se cambia en <strong>Tarifas</strong>.
+                  Este alojamiento cobra según la cantidad de personas ({personRatesText(current!.preciosPersonas!)}). Se cambia en <strong>Tarifas</strong>.
                 </Callout>
               ) : (
                 <>
@@ -714,7 +725,7 @@ export function CabinEditor({ id }: { id?: string }) {
           </Card>
 
           <Card aria-labelledby="cb-feat" className="flex flex-col gap-4 p-4 sm:p-5">
-            <CardHeader id="cb-feat" icon={<TagIcon size={18} />} title="Características" subtitle="Aparecen como etiquetas en la tarjeta de la cabaña." />
+            <CardHeader id="cb-feat" icon={<TagIcon size={18} />} title="Características" subtitle="Aparecen como etiquetas en la tarjeta del alojamiento." />
             {v.caracteristicas.length > 0 && (
               <ul className="flex flex-wrap gap-1.5">
                 {v.caracteristicas.map((f) => (
@@ -780,7 +791,7 @@ export function CabinEditor({ id }: { id?: string }) {
             dirty={dirty || !current}
             onDiscard={() => (current ? setV(base) : go(paths.cabanas))}
             onSave={save}
-            saveLabel={uploading ? `Subiendo fotos (${uploading})…` : busy ? "Guardando…" : current ? "Guardar cambios" : "Crear cabaña"}
+            saveLabel={uploading ? `Subiendo fotos (${uploading})…` : busy ? "Guardando…" : current ? "Guardar cambios" : "Crear alojamiento"}
           />
         </div>
 
@@ -866,8 +877,10 @@ function DraftPhotos({ draft, busy }: { draft: ReturnType<typeof useDraftPhotos>
   return (
     <PhotoCard
       photos={draft.photos.map((x) => x.url)}
-      name="la cabaña nueva"
-      subtitle={n ? `${plural(n, "foto", "fotos")} de ${MAX_PHOTOS} · se suben al crear la cabaña` : "Se suben al crear la cabaña · la primera es la portada"}
+      name="el alojamiento nuevo"
+      subtitle={
+        n ? `${plural(n, "foto", "fotos")} de ${MAX_PHOTOS} · se suben al crear el alojamiento` : "Se suben al crear el alojamiento · la primera es la portada"
+      }
       action="Elegir"
       disabled={busy}
       onFiles={draft.add}
@@ -953,7 +966,7 @@ function PhotoCard({
     const ok = files.filter((f) => ACCEPTED.includes(f.type));
     const list = ok.slice(0, MAX_PHOTOS - photos.length);
     if (ok.length < files.length) toast("Solo se admiten fotos JPG, PNG o WebP.", "error");
-    else if (list.length < ok.length) toast(`Cada cabaña admite hasta ${MAX_PHOTOS} fotos: las demás no se agregaron.`, "error");
+    else if (list.length < ok.length) toast(`Cada alojamiento admite hasta ${MAX_PHOTOS} fotos: las demás no se agregaron.`, "error");
     if (list.length) onFiles(list);
   };
   const move = (i: number, d: number) => {
@@ -1091,7 +1104,7 @@ function Preview({ v, photo, tiers }: { v: CabinInput; photo?: string; tiers?: P
           {v.badge && <span className="absolute bottom-3 left-3 rounded-sm bg-highlight px-2.5 py-1 text-[.78rem] font-bold">{v.badge}</span>}
         </div>
         <div className="flex flex-col gap-3 p-5">
-          <h3 className="font-title text-[1.5rem] leading-tight">{v.nombre || "Nombre de la cabaña"}</h3>
+          <h3 className="font-title text-[1.5rem] leading-tight">{v.nombre || "Nombre del alojamiento"}</h3>
           {v.descripcion && <p className="line-clamp-3 text-[.86rem] text-on-light-muted">{v.descripcion}</p>}
           {v.caracteristicas.length > 0 && (
             <ul className="flex flex-wrap gap-1.5">

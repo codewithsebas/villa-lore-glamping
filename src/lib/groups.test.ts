@@ -4,7 +4,7 @@ import { groupMoney, groupOf } from "@/lib/groups";
 import type { CabinType, Quote, Reservation } from "@/lib/types";
 
 const type = (id: string, maxPersonas: number, units = 2): CabinType =>
-  ({ id, nombre: `Cabaña ${id}`, precioPareja: 200000, personaAdicional: 50000, maxPersonas, units, activa: true }) as CabinType;
+  ({ id, nombre: `Alojamiento ${id}`, precioPareja: 200000, personaAdicional: 50000, maxPersonas, units, activa: true }) as CabinType;
 const TYPES = [type("doble", 2, 3), type("familiar", 6, 1)];
 
 const quote = (total: number, deposit = Math.round(total * 0.3)): Quote => ({
@@ -47,17 +47,17 @@ describe("splitTotal", () => {
 });
 
 describe("validateExtraCabins", () => {
-  it("acepta cabañas válidas y no exige nada sin grupo", () => {
+  it("acepta alojamientos válidos y no exige nada sin grupo", () => {
     expect(validateExtraCabins(undefined, TYPES)).toEqual({});
     expect(validateExtraCabins([{ cabinTypeId: "familiar", adults: 4, children: 2 }], TYPES)).toEqual({});
   });
-  it("marca la cabaña con el problema", () => {
+  it("marca el alojamiento con el problema", () => {
     expect(validateExtraCabins([{ cabinTypeId: "doble", adults: 3, children: 0 }], TYPES)).toHaveProperty("more.0");
     expect(validateExtraCabins([{ cabinTypeId: "x", adults: 1, children: 0 }], TYPES)).toHaveProperty("more.0");
     expect(validateExtraCabins([{ cabinTypeId: "doble", adults: 0, children: 1 }], TYPES)).toHaveProperty("more.0");
     expect(validateExtraCabins([{ cabinTypeId: "doble", adults: 1, children: 0, unit: 9 }], TYPES, { doble: 3 })).toHaveProperty("more.0");
   });
-  it("limita cuántas cabañas tiene una reserva", () => {
+  it("limita cuántos alojamientos tiene una reserva", () => {
     const many = Array.from({ length: MAX_GROUP_CABINS }, () => ({ cabinTypeId: "doble", adults: 1, children: 0 }));
     expect(validateExtraCabins(many, TYPES)).toHaveProperty("more");
   });

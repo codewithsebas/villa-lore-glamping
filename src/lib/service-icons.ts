@@ -5,7 +5,7 @@
 const circle = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
 
 export const SERVICE_ICONS = {
-  cabana: { label: "Cabaña", d: "M2 11 12 4l10 7M5 9v11h14V9M2 20h20M10 20v-5h4v5M7 13h2M15 13h2" },
+  cabana: { label: "Alojamiento", d: "M2 11 12 4l10 7M5 9v11h14V9M2 20h20M10 20v-5h4v5M7 13h2M15 13h2" },
   restaurante: { label: "Restaurante", d: "M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 21V3c-2.5 1-4 3.5-4 7v3h4" },
   parque: { label: "Parque infantil", d: "M3 21 7 4h10l4 17M10 4v10M14 4v10M8.5 14h7" },
   flores: {

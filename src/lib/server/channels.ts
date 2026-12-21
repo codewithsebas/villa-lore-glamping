@@ -200,7 +200,7 @@ async function applyStays(sb: Db, cal: CalendarRow, events: IcsEvent[], label: s
           sb,
           "channel_conflict",
           `Posible sobreventa con Booking.com · ${b.code}`,
-          `Booking ocupó la ${label} del ${fmtDate(e.checkIn)} al ${fmtDate(e.checkOut)}, donde está la reserva ${b.code}. Revisa en el extranet si es una reserva nueva y mueve una de las dos.`,
+          `Booking ocupó el alojamiento ${label} del ${fmtDate(e.checkIn)} al ${fmtDate(e.checkOut)}, donde está la reserva ${b.code}. Revisa en el extranet si es una reserva nueva y mueve una de las dos.`,
           b.code,
         );
       }
@@ -224,7 +224,7 @@ async function applyStays(sb: Db, cal: CalendarRow, events: IcsEvent[], label: s
       sb,
       "channel_cancelled",
       `Booking ya no tiene la reserva · ${s.reservation_code}`,
-      `Booking dejó de ocupar la ${label} del ${fmtDate(s.check_in)} al ${fmtDate(s.check_out)}. Revisa en el extranet si se canceló y, si es así, cancela la reserva ${s.reservation_code} en el panel.`,
+      `Booking dejó de ocupar el alojamiento ${label} del ${fmtDate(s.check_in)} al ${fmtDate(s.check_out)}. Revisa en el extranet si se canceló y, si es así, cancela la reserva ${s.reservation_code} en el panel.`,
       s.reservation_code,
     );
   }
@@ -237,7 +237,7 @@ async function applyStays(sb: Db, cal: CalendarRow, events: IcsEvent[], label: s
 async function syncCalendar(sb: Db, cal: CalendarRow, notifyErrors: boolean): Promise<ChannelSyncResult> {
   const result: ChannelSyncResult = { calendarId: cal.id, ok: true, events: 0, added: 0, removed: 0, conflicts: [] };
   const today = todayISO();
-  const label = cal.label || `cabaña ${cal.unit}`;
+  const label = cal.label || `${cal.unit}`;
   try {
     const events = (await fetchIcs(cal.import_url!)).filter(
       (e) => e.checkOut > addDays(today, -HISTORY_DAYS) && e.checkIn < addDays(today, HORIZON_DAYS) && nightsBetween(e.checkIn, e.checkOut) <= MAX_NIGHTS,

@@ -478,7 +478,7 @@ export function ReviewsView() {
                     <Panel
                       id={`rv-cabin-${c.id}`}
                       title={c.nombre}
-                      subtitle={`${plural(mine.length, "reseña", "reseñas")} · ${mine.filter((r) => r.status === "pending").length} por revisar${c.activa ? "" : " · cabaña inactiva"}`}
+                      subtitle={`${plural(mine.length, "reseña", "reseñas")} · ${mine.filter((r) => r.status === "pending").length} por revisar${c.activa ? "" : " · alojamiento inactivo"}`}
                       action={
                         <Button size="sm" onClick={() => showCabin(c.id)} disabled={!mine.length}>
                           Ver reseñas

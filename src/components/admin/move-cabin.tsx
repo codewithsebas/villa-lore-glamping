@@ -12,9 +12,9 @@ import { useAdmin } from "@/components/admin/context";
 import { Button, Callout, Field, FieldError, Modal } from "@/components/admin/ui";
 
 const ERRORS: Record<string, string> = {
-  DATES_UNAVAILABLE: "Esa cabaña ya no está libre en esas fechas. Elige otra.",
-  OVER_CAPACITY: "En esa cabaña no caben todas las personas de la reserva.",
-  INVALID_TRANSITION: "Esta reserva ya no se puede cambiar de cabaña.",
+  DATES_UNAVAILABLE: "Ese alojamiento ya no está libre en esas fechas. Elige otro.",
+  OVER_CAPACITY: "En ese alojamiento no caben todas las personas de la reserva.",
+  INVALID_TRANSITION: "Esta reserva ya no se puede cambiar de alojamiento.",
 };
 
 export function MoveCabinDialog({ r, onClose }: { r: Reservation; onClose: () => void }) {
@@ -52,9 +52,9 @@ export function MoveCabinDialog({ r, onClose }: { r: Reservation; onClose: () =>
       const res = await api.admin.action({ code: r.code, action: "move", cabinTypeId, unit: Number(unit) });
       if (res.status === 401 || res.status === 403) return onAuthError();
       if (res.status !== 200)
-        return setError(ERRORS[(res.data as { error?: string } | null)?.error ?? ""] ?? "No se pudo cambiar la cabaña. Inténtalo de nuevo.");
+        return setError(ERRORS[(res.data as { error?: string } | null)?.error ?? ""] ?? "No se pudo cambiar el alojamiento. Inténtalo de nuevo.");
       await reload();
-      toast("Cabaña cambiada", "ok");
+      toast("Alojamiento cambiado", "ok");
       onClose();
     } catch {
       setError("Sin conexión con el servidor. Inténtalo de nuevo.");
@@ -79,7 +79,7 @@ export function MoveCabinDialog({ r, onClose }: { r: Reservation; onClose: () =>
             </span>
             <div className="min-w-0 pt-1">
               <h2 id="mv-title" className="text-[18px] font-bold tracking-[-0.02em] text-ink">
-                Cambiar de cabaña
+                Cambiar de alojamiento
               </h2>
               <p className="text-[13.5px] text-ink-muted">{`${r.code} · ${r.guest.fullName} · ${fmtDate(r.checkIn)} → ${fmtDate(r.checkOut)}`}</p>
             </div>
@@ -88,7 +88,7 @@ export function MoveCabinDialog({ r, onClose }: { r: Reservation; onClose: () =>
             {`Ahora está en ${cabinLabel(r.cabinTypeId, r.unit)}. Las fechas, el valor y lo pagado no cambian, y el huésped no recibe ningún correo.`}
           </p>
           {options.length > 0 ? (
-            <Field label="Nueva cabaña" error={tried && !pick ? "Elige la cabaña." : undefined}>
+            <Field label="Nuevo alojamiento" error={tried && !pick ? "Elige el alojamiento." : undefined}>
               {(p) => (
                 <Combobox
                   id={p.id}
@@ -97,21 +97,21 @@ export function MoveCabinDialog({ r, onClose }: { r: Reservation; onClose: () =>
                   value={pick}
                   onChange={setPick}
                   options={options}
-                  placeholder="Elegir cabaña libre"
-                  searchPlaceholder="Número o tipo de cabaña…"
+                  placeholder="Elegir alojamiento libre"
+                  searchPlaceholder="Número o tipo de alojamiento…"
                 />
               )}
             </Field>
           ) : (
-            <Callout tone="warning">{`No hay otra cabaña libre esas noches donde quepan ${plural(people, "persona", "personas")}.`}</Callout>
+            <Callout tone="warning">{`No hay otro alojamiento libre esas noches donde quepan ${plural(people, "persona", "personas")}.`}</Callout>
           )}
-          {linked && <Callout tone="warning">Esta reserva viene de Booking: muévela también en el extranet a la misma cabaña.</Callout>}
+          {linked && <Callout tone="warning">Esta reserva viene de Booking: muévela también en el extranet al mismo alojamiento.</Callout>}
           {error && <FieldError>{error}</FieldError>}
         </div>
         <div className="sticky bottom-0 z-10 flex flex-col-reverse gap-2 rounded-b-[26px] border-t border-line bg-[color-mix(in_srgb,var(--color-canvas)_70%,var(--color-paper))] px-5 py-3.5 sm:flex-row sm:justify-end sm:px-6">
           <Button onClick={onClose}>Cancelar</Button>
           <Button type="submit" variant="primary" loading={busy} disabled={!options.length} icon={<CheckIcon size={14} />}>
-            Cambiar de cabaña
+            Cambiar de alojamiento
           </Button>
         </div>
       </form>

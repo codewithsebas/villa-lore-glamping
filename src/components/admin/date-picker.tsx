@@ -18,9 +18,9 @@ const addMonths = (m: string, n: number) => {
 const MARK_LABEL: Record<DayMark, string> = { busy: "ocupado", blocked: "bloqueado", partial: "poca disponibilidad" };
 // Lo que dice el tooltip de cada día marcado.
 const MARK_TIP: Record<DayMark, string> = {
-  busy: "Ocupado: no hay cabaña libre esa noche",
+  busy: "Ocupado: no hay alojamiento libre esa noche",
   blocked: "Bloqueado: esa noche está cerrada",
-  partial: "Poca disponibilidad: queda 1 cabaña",
+  partial: "Poca disponibilidad: queda 1 alojamiento",
 };
 
 type GridProps = {

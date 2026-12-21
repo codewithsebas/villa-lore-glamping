@@ -121,6 +121,6 @@ export const config = {
 export const fallbackCabins = Object.values(config.cabins);
 
 // "Cabaña Bungalow" → "Bungalow"
-export const shortCabinName = (full: string) => full.replace(/^Cabaña\s+/i, "");
+export const shortCabinName = (full: string) => full.replace(/^Alojamiento\s+/i, "");
 
 export const isMockApi = process.env.NEXT_PUBLIC_USE_MOCK_API === "1";

@@ -28,8 +28,8 @@ import { useAdmin } from "@/components/admin/context";
 import { Button, Callout, Field, FieldError, Modal, MoneyInput } from "@/components/admin/ui";
 
 const ERRORS: Record<string, string> = {
-  OVER_CAPACITY: "En esta cabaña no caben tantas personas.",
-  TOO_MANY_COMPANIONS: "En esta cabaña no caben tantas personas.",
+  OVER_CAPACITY: "En este alojamiento no caben tantas personas.",
+  TOO_MANY_COMPANIONS: "En este alojamiento no caben tantas personas.",
   DUPLICATE_COMPANION: "Esa persona ya está registrada en la reserva.",
   FEWER_GUESTS: "Alguien cambió esta reserva mientras tanto. Ciérrala y vuelve a abrirla.",
   VERSION_CONFLICT: "Alguien cambió esta reserva mientras tanto. Ciérrala y vuelve a abrirla.",
@@ -130,12 +130,12 @@ export function AddGuestsDialog({ r, onClose }: { r: Reservation; onClose: () =>
               <h2 id="addg-title" className="text-[18px] font-bold tracking-[-0.02em] text-ink">
                 {`Personas que vienen con ${r.guest.fullName}`}
               </h2>
-              <p className="text-[13.5px] text-ink-muted">{`${r.code} · ${fmtDate(r.checkIn)} → ${fmtDate(r.checkOut)} · ${type?.nombre ?? "Cabaña"} (hasta ${people(capacity)})`}</p>
+              <p className="text-[13.5px] text-ink-muted">{`${r.code} · ${fmtDate(r.checkIn)} → ${fmtDate(r.checkOut)} · ${type?.nombre ?? "Alojamiento"} (hasta ${people(capacity)})`}</p>
             </div>
           </div>
 
           {room === 0 ? (
-            <Callout tone="info">{`La cabaña ya está llena: ${people(capacity)} con el titular y ${plural(existing.length, "acompañante registrado", "acompañantes registrados")}.`}</Callout>
+            <Callout tone="info">{`El alojamiento ya está lleno: ${people(capacity)} con el titular y ${plural(existing.length, "acompañante registrado", "acompañantes registrados")}.`}</Callout>
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <CompanionFields
@@ -150,7 +150,7 @@ export function AddGuestsDialog({ r, onClose }: { r: Reservation; onClose: () =>
                 err={err}
                 note={
                   list.length >= room
-                    ? "Con estas personas la cabaña queda llena."
+                    ? "Con estas personas el alojamiento queda lleno."
                     : `Caben ${plural(room - list.length, "persona más", "personas más")}. Primer nombre y primer apellido obligatorios; lo demás, opcional.`
                 }
               />

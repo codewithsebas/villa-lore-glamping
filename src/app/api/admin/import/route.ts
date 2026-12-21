@@ -9,7 +9,7 @@ import type { ImportResult, ImportRow } from "@/lib/types";
 
 const MAX_ROWS = 500;
 
-const ERRORS = { DATES_UNAVAILABLE: "Las fechas ya están ocupadas en esa cabaña.", DUPLICATE: "Ya se había importado.", FAILED: "No se pudo crear." };
+const ERRORS = { DATES_UNAVAILABLE: "Las fechas ya están ocupadas en ese alojamiento.", DUPLICATE: "Ya se había importado.", FAILED: "No se pudo crear." };
 
 // POST /api/admin/import { rows: ImportRow[] } → crea las reservas de un archivo, una por fila. Cada fila responde por
 // separado: creada (con su código), ya importada (misma referencia), fechas ocupadas en esa cabaña o datos no válidos.

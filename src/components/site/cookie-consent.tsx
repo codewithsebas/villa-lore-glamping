@@ -25,7 +25,7 @@ const GROUPS = [
   {
     id: "thirdParty",
     title: "Servicios de terceros",
-    text: "Muestran el mapa de Google Maps con la ubicación de las cabañas. Google puede usar sus propias cookies.",
+    text: "Muestran el mapa de Google Maps con la ubicación de los alojamientos. Google puede usar sus propias cookies.",
   },
 ] as const;
 
@@ -96,7 +96,7 @@ export function CookieConsent() {
         </div>
         <div className="flex flex-col gap-3 px-6 py-5 text-[.93rem] leading-relaxed">
           <p id="ck-text">
-            Usamos cookies y el almacenamiento de tu navegador para que puedas reservar tu cabaña, recordar tus reservas si así lo quieres y mostrarte cómo
+            Usamos cookies y el almacenamiento de tu navegador para que puedas reservar tu alojamiento, recordar tus reservas si así lo quieres y mostrarte cómo
             llegar. No usamos publicidad ni rastreadores. Tú decides qué aceptas, y puedes cambiarlo cuando quieras desde el pie de página.
           </p>
           {custom && (

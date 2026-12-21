@@ -58,7 +58,7 @@ const initial = (): AdminData =>
       {
         id: "c1",
         version: 1,
-        nombre: "Cabaña",
+        nombre: "Alojamiento",
         precioPareja: 500,
         personaAdicional: 100,
         maxPersonas: 4,
@@ -474,7 +474,7 @@ describe("reservas sin conexión", () => {
     expect((await engine.mutate("reservation.action", { code: made.code, action: "confirm", amount: 1 })).queued).toBe(true);
   });
 
-  it("aparta desde que se crea: cada reserva en su cabaña y, sin cabañas libres, no deja crear otra", async () => {
+  it("aparta desde que se crea: cada reserva en su alojamiento y, sin alojamientos libres, no deja crear otra", async () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
     const create = () => engine.mutate<{ reservation: Reservation }>("reservation.create", input);
@@ -510,8 +510,8 @@ describe("reservas sin conexión", () => {
   });
 });
 
-describe("cambiar de cabaña sin conexión", () => {
-  it("cambia la cabaña y conserva las fechas y el valor", async () => {
+describe("cambiar de alojamiento sin conexión", () => {
+  it("cambia el alojamiento y conserva las fechas y el valor", async () => {
     const { engine } = await start(fakeServer(), false);
     const res = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "move", cabinTypeId: "c1", unit: 2 });
     expect(res.queued).toBe(true);
@@ -519,7 +519,7 @@ describe("cambiar de cabaña sin conexión", () => {
     expect([r.cabinTypeId, r.unit, r.checkIn, r.checkOut, r.quote.total]).toEqual(["c1", 2, "2099-02-01", "2099-02-03", 1000]);
   });
 
-  it("no deja pasar a una cabaña que no existe", async () => {
+  it("no deja pasar a un alojamiento que no existe", async () => {
     const { engine } = await start(fakeServer(), false);
     const taken = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "move", cabinTypeId: "c1", unit: 3 });
     expect(taken.status).toBe(400);
@@ -529,7 +529,7 @@ describe("cambiar de cabaña sin conexión", () => {
 });
 
 describe("editar personas y valor sin conexión", () => {
-  it("cambia las personas y el valor, y conserva fechas y cabaña", async () => {
+  it("cambia las personas y el valor, y conserva fechas y alojamiento", async () => {
     const { engine } = await start(fakeServer(), false);
     const res = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "adjust", adults: 3, children: 1, total: 1500 });
     expect(res.queued).toBe(true);
@@ -537,7 +537,7 @@ describe("editar personas y valor sin conexión", () => {
     expect([r.adults, r.children, r.quote.total, r.checkIn, r.unit]).toEqual([3, 1, 1500, "2099-02-01", 1]);
   });
 
-  it("no deja pasar de la capacidad de la cabaña", async () => {
+  it("no deja pasar de la capacidad del alojamiento", async () => {
     const { engine } = await start(fakeServer(), false);
     const res = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "adjust", adults: 4, children: 1, total: 1500 });
     expect(res.status).toBe(422);
@@ -609,7 +609,7 @@ describe("importar", () => {
       data: {
         results: [
           { ref: "A", ok: true, code: "VLG-1" },
-          { ref: "B", ok: false, error: "Las fechas ya están ocupadas en esa cabaña." },
+          { ref: "B", ok: false, error: "Las fechas ya están ocupadas en ese alojamiento." },
         ],
       },
     });

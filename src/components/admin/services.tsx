@@ -241,7 +241,7 @@ function ServiceEditor({
                 value={d.title}
                 onChange={(e) => set({ title: e.target.value })}
                 className={adminInput}
-                placeholder="Ej. Wifi en la cabaña"
+                placeholder="Ej. Wifi en el alojamiento"
               />
             )}
           </Field>

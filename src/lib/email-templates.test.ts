@@ -7,7 +7,7 @@ const site = mergeSite(defaultContent.settings, defaultContent.policies, default
 const stay = {
   nombre: "Laura Gómez",
   codigo: "VLG-7W9DX",
-  cabana: "Cabaña Doble",
+  cabana: "Alojamiento Doble",
   checkIn: "2026-12-10",
   checkOut: "2026-12-12",
   adultos: 2,

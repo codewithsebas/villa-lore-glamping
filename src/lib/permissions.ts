@@ -33,9 +33,9 @@ export const canManageRole = (actor: PanelRole | null | undefined, target: Panel
 export const ROLE_LABEL: Record<PanelRole, string> = { superadmin: "Superadministrador", admin: "Administrador", recepcion: "Recepción" };
 export const ROLE_HINT: Record<PanelRole, string> = {
   superadmin: "Todo lo del administrador, más el registro de actividad del equipo y las cuentas de otros superadministradores.",
-  admin: "Todo el panel, incluidos empleados, tarifas, cabañas, contenido del sitio y finanzas.",
+  admin: "Todo el panel, incluidos empleados, tarifas, alojamientos, contenido del sitio y finanzas.",
   recepcion:
-    "Reservas, calendario, pagos, check-in y check-out, clientes, bloqueos y baños. Sin finanzas, tarifas, cabañas, contenido del sitio, cancelaciones ni eliminaciones.",
+    "Reservas, calendario, pagos, check-in y check-out, clientes, bloqueos y baños. Sin finanzas, tarifas, alojamientos, contenido del sitio, cancelaciones ni eliminaciones.",
 };
 export const isRole = (v: unknown): v is PanelRole => v === "superadmin" || v === "admin" || v === "recepcion";
 
@@ -48,7 +48,7 @@ export const CAPABILITIES: { label: string; perm?: Permission }[] = [
   { label: "Eliminar bloqueos, baños y registros", perm: "delete" },
   { label: "Finanzas e ingresos", perm: "finance" },
   { label: "Tarifas, temporadas y condiciones de pago", perm: "rates" },
-  { label: "Crear y editar cabañas", perm: "cabins" },
+  { label: "Crear y editar alojamientos", perm: "cabins" },
   { label: "Contenido del sitio", perm: "content" },
   { label: "Importar reservas desde Excel", perm: "import" },
   { label: "Empleados y roles", perm: "employees" },

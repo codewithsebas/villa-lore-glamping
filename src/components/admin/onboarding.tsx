@@ -172,7 +172,7 @@ const STEPS: Step[] = [
     points: [
       "Quién llega, quién sale y quién está en estadía.",
       "Cuánto falta por cobrar entre abonos y saldos.",
-      "La ocupación de hoy: cuántas cabañas están ocupadas.",
+      "La ocupación de hoy: cuántos alojamientos están ocupados.",
     ],
   },
   {
@@ -183,14 +183,14 @@ const STEPS: Step[] = [
     text: "Toca «Nueva reserva» (también está en el calendario y en Reservas).",
     points: [
       <>
-        <b>Estadía:</b> la cabaña, las fechas y cuántas personas.
+        <b>Estadía:</b> el alojamiento, las fechas y cuántas personas.
       </>,
       <>
         <b>Huésped:</b> nombre, celular, documento y notas.
       </>,
       <>
-        <b>Pago:</b> si ya pagó, actívalo y registra el abono. Sin pago, la reserva aparta la cabaña 24 horas; si no llega el abono, vence y la cabaña queda
-        libre.
+        <b>Pago:</b> si ya pagó, actívalo y registra el abono. Sin pago, la reserva aparta el alojamiento 24 horas; si no llega el abono, vence y el alojamiento
+        queda libre.
       </>,
     ],
   },
@@ -199,22 +199,22 @@ const STEPS: Step[] = [
     href: paths.calendario(),
     target: "calendar-bar",
     title: "Ver el calendario",
-    text: "La ocupación de cada cabaña, día por día.",
+    text: "La ocupación de cada alojamiento, día por día.",
     points: [
-      "Cambia entre fin de semana, semana o mes, y filtra por cabaña.",
+      "Cambia entre fin de semana, semana o mes, y filtra por alojamiento.",
       "Cada barra es una reserva: tócala para ver el detalle. Las rayadas están sin abono.",
-      "Arriba de cada tipo ves cuántas cabañas quedan libres y el precio de la noche.",
+      "Arriba de cada tipo ves cuántos alojamientos quedan libres y el precio de la noche.",
     ],
   },
   {
     module: "cabanas",
     href: paths.cabanas,
     target: "new-cabin",
-    title: "Crear o actualizar cabañas",
+    title: "Crear o actualizar alojamientos",
     text: "Lo que ves aquí es lo que se ofrece en el sitio, en el mismo orden.",
     points: [
-      "«Nueva cabaña» agrega un tipo con sus fotos, capacidad y características.",
-      "«Editar» cambia los datos de una cabaña; «Desactivar» la saca del sitio sin borrarla.",
+      "«Nuevo alojamiento» agrega un tipo con sus fotos, capacidad y características.",
+      "«Editar» cambia los datos de un alojamiento; «Desactivar» lo saca del sitio sin borrarlo.",
       "Las flechas cambian el orden en que aparecen en el sitio.",
     ],
   },
@@ -223,13 +223,13 @@ const STEPS: Step[] = [
     href: paths.nuevaCabana,
     target: "cabin-capacity",
     title: "Capacidad y precio base",
-    text: "Al crear o editar una cabaña, aquí defines cuántos caben y cuánto cuesta.",
+    text: "Al crear o editar un alojamiento, aquí defines cuántos caben y cuánto cuesta.",
     points: [
       <>
-        <b>Capacidad máxima:</b> personas por cabaña, incluidos los niños.
+        <b>Capacidad máxima:</b> personas por alojamiento, incluidos los niños.
       </>,
       <>
-        <b>Cabañas de este tipo:</b> cuántas hay y el número de cada una, el mismo de la finca y de Booking.
+        <b>Alojamientos de este tipo:</b> cuántos hay y el número de cada una, el mismo de la finca y de Booking.
       </>,
       <>
         <b>Noche para 2 y persona adicional:</b> el precio base. Las temporadas con otro precio se configuran en Tarifas.
@@ -242,10 +242,10 @@ const STEPS: Step[] = [
     target: "booking-ical",
     adminOnly: true,
     title: "Conexión con Booking",
-    text: "Booking y el panel se conectan por calendario (iCal), uno por cabaña y en los dos sentidos.",
+    text: "Booking y el panel se conectan por calendario (iCal), uno por alojamiento y en los dos sentidos.",
     points: [
       <>
-        <b>De Booking al panel:</b> pega el enlace de exportación de Booking en su cabaña. El panel lo lee cada 5 minutos y esas noches quedan ocupadas.
+        <b>De Booking al panel:</b> pega el enlace de exportación de Booking en su alojamiento. El panel lo lee cada 5 minutos y esas noches quedan ocupadas.
       </>,
       <>
         <b>Del panel a Booking:</b> copia el enlace del panel e impórtalo en Booking, para que cierre las noches ya reservadas aquí.
@@ -261,7 +261,7 @@ const STEPS: Step[] = [
     text: "Lo que cuesta cada noche, en tres secciones.",
     points: [
       <>
-        <b>Tarifas:</b> el precio base por noche de cada cabaña.
+        <b>Tarifas:</b> el precio base por noche de cada alojamiento.
       </>,
       <>
         <b>Temporadas:</b> precios para fechas especiales; reemplazan la tarifa base en esas fechas.

@@ -166,8 +166,8 @@ export function invalidImportRow(r: ImportRow, units: Partial<Record<string, num
   if (!isISO(r.checkIn) || !isISO(r.checkOut) || r.checkOut <= r.checkIn) return "Las fechas no son válidas.";
   if (nightsBetween(r.checkIn, r.checkOut) > 60) return "La estadía supera 60 noches.";
   const max = units[r.cabinTypeId];
-  if (!max) return "La cabaña no existe en el panel.";
-  if (!Number.isInteger(r.unit) || r.unit < 1 || r.unit > max) return "Esa unidad no existe en la cabaña.";
+  if (!max) return "El alojamiento no existe en el panel.";
+  if (!Number.isInteger(r.unit) || r.unit < 1 || r.unit > max) return "Esa unidad no existe en el alojamiento.";
   if (!Number.isFinite(r.total) || r.total < 0 || r.total > 100_000_000) return "El valor no es válido.";
   if (!Number.isFinite(r.commission) || r.commission < 0) return "La comisión no es válida.";
   if (!IMPORT_STATUSES.includes(r.status)) return "El estado no es válido.";
@@ -201,7 +201,7 @@ export const unitName = (c: { unitNames?: string[] } | null | undefined, unit: n
 // Nombre de una cabaña física: el propio si lo tiene («El Mirador»); si no, como en Booking, «Cabaña 3». El tipo (Doble,
 // Familiar…) se muestra aparte cuando hace falta.
 export const cabinName = (c: { unitLabels?: string[]; unitNames?: string[] } | null | undefined, unit: number) =>
-  unitName(c, unit) || `Cabaña ${unitLabel(c, unit)}`;
+  unitName(c, unit) || `Alojamiento ${unitLabel(c, unit)}`;
 
 // Nombres de unidad limpios: uno por unidad, sin espacios de más (al reducir unidades se descartan los que sobran).
 export const cleanUnitNames = (names: unknown, units: number): string[] =>
@@ -218,7 +218,7 @@ export function invalidUnitNames(names: unknown, units: number): string | null {
   if (clean.some((x) => x && !/^[\p{L}\p{N}][\p{L}\p{N} .,'&()-]*$/u.test(x))) return "Usa letras, números y espacios en los nombres.";
   const keys = clean.map((x) => x.toLocaleLowerCase("es"));
   const repeated = clean.find((x, i) => x && keys.indexOf(keys[i]) !== i);
-  return repeated ? `El nombre «${repeated}» está repetido en esta cabaña.` : null;
+  return repeated ? `El nombre «${repeated}» está repetido en este alojamiento.` : null;
 }
 
 // Unidades que no se reservan por la web, limpias: posiciones válidas, sin repetir y en orden (al reducir unidades se
@@ -241,7 +241,7 @@ export function invalidUnitLabels(labels: unknown, units: number): string | null
   if (clean.some((x) => x && !/^[\p{L}\p{N}-]{1,6}$/u.test(x))) return "Cada número de unidad admite hasta 6 letras o números.";
   const shown = clean.map((x, i) => x || String(i + 1));
   const repeated = shown.find((x, i) => shown.indexOf(x) !== i);
-  return repeated ? `El número ${repeated} está repetido en esta cabaña.` : null;
+  return repeated ? `El número ${repeated} está repetido en este alojamiento.` : null;
 }
 
 // Cantidades de personas con precio propio, de menor a mayor. Sin tabla: vacío.
@@ -677,12 +677,12 @@ export function validateManualReservation(b: ManualReservationInput, types: Cabi
   else if (b.checkIn < today) f.checkIn = "La fecha de llegada ya pasó.";
   else if (nightsBetween(b.checkIn, b.checkOut) > 30) f.checkIn = "La estadía máxima es de 30 noches.";
   const t = types.find((x) => x.id === b.cabinTypeId);
-  if (!t) f.cabinTypeId = "Elige la cabaña.";
+  if (!t) f.cabinTypeId = "Elige el alojamiento.";
   else if (b.unit !== null && (!Number.isInteger(b.unit) || b.unit < 1 || b.unit > (units[t.id] ?? 0))) f.cabinTypeId = "Esa unidad no existe.";
   const adults = Number(b.adults);
   const children = Number(b.children);
   if (!Number.isInteger(adults) || adults < 1 || !Number.isInteger(children) || children < 0) f.adults = "Número de huéspedes no válido.";
-  else if (t && adults + children > t.maxPersonas) f.adults = `Máximo ${t.maxPersonas} personas en esta cabaña.`;
+  else if (t && adults + children > t.maxPersonas) f.adults = `Máximo ${t.maxPersonas} personas en este alojamiento.`;
   if (!g.fullName || g.fullName.trim().length < 3 || g.fullName.length > 120) f["guest.fullName"] = "Escribe el nombre completo.";
   if (!["CC", "CE", "Pasaporte", "PPT"].includes(g.docType)) f["guest.docType"] = "Elige el tipo de documento.";
   if (!g.docNumber || !/^[A-Za-z0-9]{5,15}$/.test(g.docNumber.trim())) f["guest.docNumber"] = "Escribe el número de documento (sin puntos).";
@@ -774,7 +774,7 @@ export function validateReservation(b: ReservationInput, types: CabinType[], tod
   const t = types.find((x) => x.id === b.cabinTypeId);
   const adults = Number(b.adults);
   const children = Number(b.children);
-  if (!t) f.cabinTypeId = "Tipo de cabaña no válido.";
+  if (!t) f.cabinTypeId = "Tipo de alojamiento no válido.";
   if (!Number.isInteger(adults) || adults < 1 || !Number.isInteger(children) || children < 0) f.adults = "Número de huéspedes no válido.";
   else if (t && adults + children > t.maxPersonas) f.adults = `Máximo ${t.maxPersonas} personas.`;
   if (!g.fullName || g.fullName.trim().length < 3 || g.fullName.length > 120) f["guest.fullName"] = "Escribe tu nombre completo.";
@@ -808,15 +808,15 @@ export const MAX_GROUP_CABINS = 12;
 export function validateExtraCabins(more: unknown, types: CabinType[], units?: Partial<Record<string, number>>): FieldErrors {
   const f: FieldErrors = {};
   if (more === undefined || more === null) return f;
-  if (!Array.isArray(more) || more.length > MAX_GROUP_CABINS - 1) return { more: `Una reserva admite hasta ${MAX_GROUP_CABINS} cabañas.` };
+  if (!Array.isArray(more) || more.length > MAX_GROUP_CABINS - 1) return { more: `Una reserva admite hasta ${MAX_GROUP_CABINS} alojamientos.` };
   more.forEach((m: Partial<ExtraCabin> | null, i) => {
     const t = types.find((x) => x.id === m?.cabinTypeId && x.activa !== false);
     const adults = Number(m?.adults);
     const children = Number(m?.children ?? 0);
-    if (!t) f[`more.${i}`] = "Elige el tipo de cabaña.";
+    if (!t) f[`more.${i}`] = "Elige el tipo de alojamiento.";
     else if (!Number.isInteger(adults) || adults < 1 || !Number.isInteger(children) || children < 0) f[`more.${i}`] = "Número de huéspedes no válido.";
     else if (adults + children > t.maxPersonas) f[`more.${i}`] = `${t.nombre}: máximo ${t.maxPersonas} personas.`;
-    else if (m?.unit != null && (!Number.isInteger(m.unit) || m.unit < 1 || m.unit > (units?.[t.id] ?? 0))) f[`more.${i}`] = "Número de cabaña no válido.";
+    else if (m?.unit != null && (!Number.isInteger(m.unit) || m.unit < 1 || m.unit > (units?.[t.id] ?? 0))) f[`more.${i}`] = "Número de alojamiento no válido.";
   });
   return f;
 }
@@ -898,7 +898,7 @@ export function validateStayCompletion(b: ChannelStayCompletion, type: Pick<Cabi
   const adults = Number(b.adults);
   const children = Number(b.children);
   if (!Number.isInteger(adults) || adults < 1 || !Number.isInteger(children) || children < 0) f.adults = "Número de huéspedes no válido.";
-  else if (type && adults + children > type.maxPersonas) f.adults = `Máximo ${type.maxPersonas} personas en esta cabaña.`;
+  else if (type && adults + children > type.maxPersonas) f.adults = `Máximo ${type.maxPersonas} personas en este alojamiento.`;
   else Object.assign(f, validateCompanions(b.companions, adults + children));
   if (!Number.isInteger(b.total) || b.total <= 0 || b.total > 100_000_000) f.total = "Escribe el valor total que muestra Booking.";
   if ((b.ref ?? "").length > 60) f.ref = "El número de reserva es demasiado largo.";

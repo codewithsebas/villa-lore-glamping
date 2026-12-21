@@ -232,7 +232,7 @@ describe("agregados públicos", () => {
     expect(s).toEqual({ average: 4.3, total: 3, distribution: { 1: 0, 2: 0, 3: 0, 4: 2, 5: 1 } });
     expect(summarize([])).toEqual({ average: 0, total: 0, distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } });
   });
-  it("por cabaña", () => {
+  it("por alojamiento", () => {
     const by = summariesByCabin([
       review({ rating: 5 }),
       review({ rating: 3, cabinTypeId: "premium" }),
@@ -262,7 +262,7 @@ describe("correo de invitación", async () => {
   const d = {
     nombre: "Laura <b>Gómez</b>",
     codigo: "VLG-7W9DX",
-    cabana: "Cabaña Doble",
+    cabana: "Alojamiento Doble",
     checkIn: "2030-12-10",
     checkOut: "2030-12-12",
     adultos: 2,
@@ -282,7 +282,7 @@ describe("correo de invitación", async () => {
   it("cada etapa tiene su texto y respeta los textos cambiados en Correos", () => {
     expect(reviewInvitationEmail(c, { ...d, etapa: "during_stay" }).subject).toContain("VLG-7W9DX");
     const custom = { ...c, emailTexts: { review_during_stay: { subject: "Hola {nombre}, ¿todo bien en {cabana}?" } } };
-    expect(reviewInvitationEmail(custom, { ...d, etapa: "during_stay" }).subject).toBe("Hola Laura, ¿todo bien en Cabaña Doble?");
+    expect(reviewInvitationEmail(custom, { ...d, etapa: "during_stay" }).subject).toBe("Hola Laura, ¿todo bien en Alojamiento Doble?");
     expect(sampleEmail(c, "review_after_checkout").subject).toBeTruthy();
   });
 });

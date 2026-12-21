@@ -192,7 +192,7 @@ export function RatesTable({ toolbar }: { toolbar?: ReactNode }) {
           <thead className="border-b border-line bg-canvas/70 text-left text-[12px] font-semibold text-ink-muted">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-semibold">
-                Cabaña
+                Alojamiento
               </th>
               <th scope="col" className="px-3 py-2.5 font-semibold">
                 Días
@@ -317,9 +317,9 @@ export function RatesTable({ toolbar }: { toolbar?: ReactNode }) {
       </ul>
 
       <p className="text-[12.5px] text-ink-muted">
-        Los días de fin de semana son los mismos para todas las cabañas.
+        Los días de fin de semana son los mismos para todos los alojamientos.
         {rows.some(({ d }) => d.byPeople && d.from > columns[0]) && (
-          <span className="hidden lg:inline"> En gris: con menos personas se paga el mínimo de esa cabaña.</span>
+          <span className="hidden lg:inline"> En gris: con menos personas se paga el mínimo de ese alojamiento.</span>
         )}
       </p>
 
@@ -361,7 +361,7 @@ export function RatesTable({ toolbar }: { toolbar?: ReactNode }) {
 const range = (a: number, b: number) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
 
 const unitsOf = (c: CabinType) =>
-  `${c.units === 1 ? "Cabaña" : "Cabañas"} ${c.units ? Array.from({ length: c.units }, (_, i) => unitLabel(c, i + 1)).join(", ") : "sin unidades"}`;
+  `${c.units === 1 ? "Alojamiento" : "Alojamientos"} ${c.units ? Array.from({ length: c.units }, (_, i) => unitLabel(c, i + 1)).join(", ") : "sin unidades"}`;
 
 // Una fila por cada grupo de días con precio propio.
 function bandsOf(d: Draft, weekdays: number[], weekend: number[]): { label: string; weekend: boolean; prices: Prices }[] {

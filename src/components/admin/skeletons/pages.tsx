@@ -338,7 +338,7 @@ export function DashboardSkeleton() {
               </ul>
             </div>
           </Box>
-          <Box title="Cobrado por cabaña este mes" className="flex-1">
+          <Box title="Cobrado por alojamiento este mes" className="flex-1">
             <ul className="flex flex-col gap-3">
               {[90, 64, 40].map((w, i) => (
                 <li key={i} className="flex flex-col gap-1.5">
@@ -693,7 +693,7 @@ export function BookingRowSkeleton() {
 export function BookingSkeleton() {
   return (
     <div className="flex flex-col gap-5">
-      <ModHead eyebrow="Conexión con Booking.com por calendario (iCal), una por cabaña y en los dos sentidos" title={MODULES.booking.label} />
+      <ModHead eyebrow="Conexión con Booking.com por calendario (iCal), una por alojamiento y en los dos sentidos" title={MODULES.booking.label} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <Dark label="Estadías de Booking por llegar" icon={<BookingIcon size={16} />} className="xl:col-span-5">
           <DarkBig w="2ch" />
@@ -708,12 +708,12 @@ export function BookingSkeleton() {
       <CardSk title="Calendarios de Booking.com" subtitle={null} icon={<RefreshIcon size={16} />} accent="bg-blue">
         <ol className="ml-5 list-decimal text-[13px] leading-relaxed text-ink-muted">
           <li>
-            <strong className="text-ink">Booking → panel:</strong> en Booking, <em>Sincronizar calendarios → Exportar</em>, copia el enlace de cada cabaña y
-            pégalo aquí. Sus noches ocupan esa cabaña en el panel.
+            <strong className="text-ink">Booking → panel:</strong> en Booking, <em>Sincronizar calendarios → Exportar</em>, copia el enlace de cada alojamiento
+            y pégalo aquí. Sus noches ocupan ese alojamiento en el panel.
           </li>
           <li>
-            <strong className="text-ink">Panel → Booking:</strong> copia el enlace del panel de cada cabaña y pégalo en Booking, en <em>Importar calendario</em>
-            . Booking cierra las noches ocupadas aquí.
+            <strong className="text-ink">Panel → Booking:</strong> copia el enlace del panel de cada alojamiento y pégalo en Booking, en{" "}
+            <em>Importar calendario</em>. Booking cierra las noches ocupadas aquí.
           </li>
         </ol>
         <ul className="divide-y divide-line">

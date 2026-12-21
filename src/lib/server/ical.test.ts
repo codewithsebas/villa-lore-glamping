@@ -41,7 +41,7 @@ describe("calendario de Booking", () => {
 
   it("publica un calendario que se vuelve a leer igual", () => {
     const ics = buildIcs([{ uid: "cerrado-1@x", checkIn: "2026-12-24", checkOut: "2026-12-26", summary: "No disponible" }], {
-      name: "Cabaña 1",
+      name: "Alojamiento 1",
       prodId: "-//x//ES",
     });
     expect(ics).toContain("DTSTART;VALUE=DATE:20261224");

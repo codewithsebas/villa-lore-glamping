@@ -12,14 +12,14 @@ const panel: Occupancy = {
 };
 const web = (t: CabinType): Occupancy => ({ ...panel, blocks: [...panel.blocks, ...offWebBlocks([t], CI, CO)] });
 
-describe("cabañas que no se reservan por la web", () => {
+describe("alojamientos que no se reservan por la web", () => {
   it("la web solo ofrece y asigna las demás", () => {
     const t = type([3, 4]);
     const [op] = availability(web(t), [t], { estandar: 4 }, CI, CO, 2).options;
     expect(op).toMatchObject({ available: true, unitsLeft: 1, unitsFree: 1 });
     expect(findUnit(web(t), 4, "estandar", CI, CO)).toBe(2);
   });
-  it("sin cabañas para la web, sale sin disponibilidad", () => {
+  it("sin alojamientos para la web, sale sin disponibilidad", () => {
     const t = type([2, 3, 4]);
     expect(availability(web(t), [t], { estandar: 4 }, CI, CO, 2).options[0]).toMatchObject({ available: false, reason: "dates" });
     expect(findUnit(web(t), 4, "estandar", CI, CO)).toBe(0);
@@ -29,7 +29,7 @@ describe("cabañas que no se reservan por la web", () => {
     expect(unitFree(panel, 4, "estandar", 3, CI, CO)).toBe(true);
     expect(unitFree(panel, 4, "estandar", 4, CI, CO)).toBe(true);
   });
-  it("limpia las posiciones y descarta las que sobran al reducir cabañas", () => {
+  it("limpia las posiciones y descarta las que sobran al reducir alojamientos", () => {
     expect(cleanUnitsOffWeb([4, 3, 3, 0, 1.5, "2", 9], 4)).toEqual([2, 3, 4]);
     expect(cleanUnitsOffWeb([3, 4], 3)).toEqual([3]);
     expect(cleanUnitsOffWeb(undefined, 4)).toEqual([]);

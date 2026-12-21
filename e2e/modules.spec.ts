@@ -6,7 +6,7 @@ import { ADMIN, TAG, api, chip, cleanup, db, login, seedBlock, seedReservation, 
 test.describe.configure({ mode: "serial" });
 
 const MAIL = "delivered@resend.dev"; // dirección de prueba de Resend: nadie real recibe nada
-const NAME = `${TAG} Cabaña`;
+const NAME = `${TAG} Alojamiento`;
 const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEBgIApD5fRAAAAABJRU5ErkJggg==";
 
 let context: BrowserContext;

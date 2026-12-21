@@ -56,7 +56,7 @@ describe("ocupación con las noches de Booking", () => {
   it("un cierre de más de 30 noches es un bloqueo: baja las disponibles", () => {
     expect(fin([stay({ checkIn: "2030-01-01", checkOut: "2030-03-01" })])).toMatchObject({ occupied: 0, available: 20 });
   });
-  it("respeta el filtro de cabaña", () => {
+  it("respeta el filtro de alojamiento", () => {
     expect(fin([stay()], [], "familiar")).toMatchObject({ occupied: 0, available: 10 });
   });
 });

@@ -192,7 +192,7 @@ export function RatesView() {
                 <Combobox
                   value={cabinId}
                   onChange={setCabinId}
-                  options={[{ value: "", label: "Todas las cabañas" }, ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre }))]}
+                  options={[{ value: "", label: "Todos los alojamientos" }, ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre }))]}
                   icon={<HomeIcon size={14} className="text-ink-muted" />}
                 />
               </div>
@@ -206,7 +206,7 @@ export function RatesView() {
                   { value: "todas", label: "Todas", count: counts.todas },
                 ]}
               />
-              <p className="text-[12.5px] text-ink-muted sm:ml-auto">Dos temporadas activas de la misma cabaña no pueden cruzarse.</p>
+              <p className="text-[12.5px] text-ink-muted sm:ml-auto">Dos temporadas activas del mismo alojamiento no pueden cruzarse.</p>
             </div>
           )}
           {shown.length ? (
@@ -331,7 +331,7 @@ function NextTwoWeeks() {
           <thead>
             <tr>
               <th scope="col" className="w-[150px] text-left font-medium text-ink-muted">
-                <span className="sr-only">Cabaña</span>
+                <span className="sr-only">Alojamiento</span>
               </th>
               {days.map((d, i) => {
                 const date = parseISO(d);
@@ -594,7 +594,7 @@ function SeasonEditor({ initial, onClose }: { initial: SeasonInput; onClose: () 
       : [];
   const errs = {
     nombre: !s.nombre.trim() ? "Escribe un nombre, por ejemplo «Temporada alta de diciembre»." : "",
-    cabins: !cabins.length ? "Elige al menos una cabaña." : "",
+    cabins: !cabins.length ? "Elige al menos un alojamiento." : "",
     dates: !s.from || !s.to ? "Elige la primera y la última noche." : "",
     price: !hasTiers && s.precioPareja <= 0 ? "La tarifa debe ser mayor que cero." : "",
     tiers: invalidPersonRates(s.preciosPersonas) ?? "",
@@ -628,7 +628,13 @@ function SeasonEditor({ initial, onClose }: { initial: SeasonInput; onClose: () 
         last = r.data;
       }
       if (last) setData((d) => ({ ...d, seasons: last! }));
-      toast(s.id ? "Temporada actualizada" : cabins.length > 1 ? `Temporada creada para ${plural(cabins.length, "cabaña", "cabañas")}` : "Temporada creada");
+      toast(
+        s.id
+          ? "Temporada actualizada"
+          : cabins.length > 1
+            ? `Temporada creada para ${plural(cabins.length, "alojamiento", "alojamientos")}`
+            : "Temporada creada",
+      );
       onClose();
     } catch {
       setError("Error de conexión. Inténtalo de nuevo.");
@@ -663,7 +669,7 @@ function SeasonEditor({ initial, onClose }: { initial: SeasonInput; onClose: () 
           )}
         </Field>
         {s.id ? (
-          <Field label="Cabaña">
+          <Field label="Alojamiento">
             {(p) => (
               <Combobox
                 id={p.id}
@@ -747,7 +753,7 @@ function SeasonEditor({ initial, onClose }: { initial: SeasonInput; onClose: () 
         />
         {capacityNote && (
           <p className="-mt-1 text-[12.5px] text-ink-muted">
-            Cada cabaña guarda solo las filas de su capacidad: {chosen.map((c) => `${c.nombre} hasta ${c.maxPersonas}`).join(", ")}.
+            Cada alojamiento guarda solo las filas de su capacidad: {chosen.map((c) => `${c.nombre} hasta ${c.maxPersonas}`).join(", ")}.
           </p>
         )}
         <DayRatesEditor
@@ -768,8 +774,8 @@ function SeasonEditor({ initial, onClose }: { initial: SeasonInput; onClose: () 
         />
         {clash.length > 0 && (
           <Callout tone="error" role="alert">
-            Se cruza a medias con {clash.map((x) => `«${x.nombre}» (${fmtDate(x.from)} → ${fmtDate(x.to)})`).join(", ")} de la misma cabaña. Puede ir completa
-            dentro de ella o fuera de sus fechas; si no, ajusta las fechas o pausa una de las dos.
+            Se cruza a medias con {clash.map((x) => `«${x.nombre}» (${fmtDate(x.from)} → ${fmtDate(x.to)})`).join(", ")} del mismo alojamiento. Puede ir
+            completa dentro de ella o fuera de sus fechas; si no, ajusta las fechas o pausa una de las dos.
           </Callout>
         )}
         {nested.length > 0 && (
@@ -1177,7 +1183,7 @@ function Simulator() {
   return (
     <Card aria-label="Simulador de precio" className="flex flex-col gap-4 p-4 sm:p-5">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_1.4fr_auto]">
-        <Field label="Cabaña">
+        <Field label="Alojamiento">
           {(p) => <Combobox id={p.id} value={cabinId} onChange={setCabinId} options={active.map((x) => ({ value: x.id, label: x.nombre }))} />}
         </Field>
         <Field label="Fechas">
@@ -1212,7 +1218,7 @@ function Simulator() {
           </div>
         </div>
       ) : (
-        <p className="text-[13px] text-ink-muted">Elige una cabaña y las fechas de llegada y salida.</p>
+        <p className="text-[13px] text-ink-muted">Elige un alojamiento y las fechas de llegada y salida.</p>
       )}
     </Card>
   );

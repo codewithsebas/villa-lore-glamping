@@ -227,7 +227,7 @@ function Pulse({ arr, dep }: { arr: Reservation[]; dep: Reservation[] }) {
         >
           <span className="block h-full rounded-full" style={{ width: `${fill}%`, background: "var(--color-chart-a)" }} />
         </div>
-        <p className="text-[11.5px] text-ink-subtle">{`${tonight.busy} de ${plural(tonight.total, "cabaña ocupada", "cabañas ocupadas")}`}</p>
+        <p className="text-[11.5px] text-ink-subtle">{`${tonight.busy} de ${plural(tonight.total, "alojamiento ocupado", "alojamientos ocupados")}`}</p>
       </div>
     </section>
   );
@@ -508,7 +508,7 @@ function Occupancy() {
         <Figure
           label="Esta noche"
           value={<Count value={tonight.pc} format={(n) => `${n} %`} delay={DELAY} />}
-          hint={`${tonight.busy} de ${tonight.total} cabañas`}
+          hint={`${tonight.busy} de ${tonight.total} alojamientos`}
         />
         <Figure label="Promedio 7 días" value={<Count value={avg7} format={(n) => `${n} %`} delay={DELAY} />} hint="desde hoy" />
         <Figure label="Máximo 15 días" value={`${peak.pc} %`} hint={peak.day === today ? "hoy" : fmtDate(peak.day)} />
@@ -556,7 +556,7 @@ function Occupancy() {
                 {...tip(
                   () => (
                     <span>
-                      <strong>{i === SPAN ? "Hoy" : fmtDate(d.day)}</strong> · {d.pc} % · {d.busy} de {d.total} cabañas
+                      <strong>{i === SPAN ? "Hoy" : fmtDate(d.day)}</strong> · {d.pc} % · {d.busy} de {d.total} alojamientos
                       {i >= SPAN ? ` · ${plural(d.arrivals, "llegada", "llegadas")}` : ""}
                     </span>
                   ),
@@ -681,7 +681,7 @@ function Sources() {
         )}
       </Panel>
 
-      <Panel id="d-cab" title="Cobrado por cabaña este mes" className="flex-1">
+      <Panel id="d-cab" title="Cobrado por alojamiento este mes" className="flex-1">
         {byCabin.some((c) => c.value) ? (
           <ul className="flex flex-col gap-3">
             {byCabin.map((c, i) => (

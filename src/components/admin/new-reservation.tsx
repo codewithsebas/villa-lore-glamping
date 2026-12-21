@@ -98,8 +98,8 @@ function peopleText(c: { maxPersonas: number; preciosPersonas?: Record<string, n
 }
 
 const ERRORS: Record<string, string> = {
-  DATES_UNAVAILABLE: "Esas fechas ya no están libres en esa cabaña. Elige otras o deja que el sistema asigne una unidad.",
-  NEEDS_CONNECTION: "Una reserva con varias cabañas se crea con conexión. Vuelve a intentarlo cuando haya internet.",
+  DATES_UNAVAILABLE: "Esas fechas ya no están libres en ese alojamiento. Elige otras o deja que el sistema asigne una unidad.",
+  NEEDS_CONNECTION: "Una reserva con varios alojamientos se crea con conexión. Vuelve a intentarlo cuando haya internet.",
 };
 
 export function NewReservationDialog({ draft, onClose }: { draft: NewReservationDraft; onClose: () => void }) {
@@ -203,19 +203,20 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
           : "";
 
   const errs: Record<string, string> = {};
-  if (!type) errs.cabinTypeId = "Elige la cabaña.";
+  if (!type) errs.cabinTypeId = "Elige el alojamiento.";
   if (!range) errs.checkIn = "Elige la llegada y la salida.";
-  else if (!free) errs.checkIn = unit ? `${cabinLabel(type!.id, unit)} no está libre en esas fechas.` : "No hay unidades libres de esta cabaña en esas fechas.";
+  else if (!free)
+    errs.checkIn = unit ? `${cabinLabel(type!.id, unit)} no está libre en esas fechas.` : "No hay unidades libres de este alojamiento en esas fechas.";
   else if (nightsBetween(range.ci, range.co) > 30) errs.checkIn = "La estadía máxima es de 30 noches.";
-  if (type && guests > type.maxPersonas) errs.adults = `Máximo ${type.maxPersonas} personas en esta cabaña.`;
+  if (type && guests > type.maxPersonas) errs.adults = `Máximo ${type.maxPersonas} personas en este alojamiento.`;
   extra.forEach((c, i) => {
     const t = typeOf(c.type);
-    if (!t) errs[`more.${i}`] = "Elige la cabaña.";
-    else if (c.adults + c.children > t.maxPersonas) errs[`more.${i}`] = `Máximo ${t.maxPersonas} personas en esta cabaña.`;
+    if (!t) errs[`more.${i}`] = "Elige el alojamiento.";
+    else if (c.adults + c.children > t.maxPersonas) errs[`more.${i}`] = `Máximo ${t.maxPersonas} personas en este alojamiento.`;
     else if (range && !alloc[i + 1])
       errs[`more.${i}`] = c.unit
         ? `${cabinLabel(t.id, Number(c.unit))} no está libre en esas fechas.`
-        : "No quedan unidades libres de esta cabaña en esas fechas.";
+        : "No quedan unidades libres de este alojamiento en esas fechas.";
   });
   for (const [k, v] of Object.entries(nameErrors(f))) errs[`guest.${k}`] = v;
   if (!/^\+\d{8,15}$/.test(normalizePhone(f.phone))) errs["guest.phone"] = "Escribe el celular con WhatsApp.";
@@ -352,7 +353,7 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
     const t = typeOf(typeId);
     const from = personSteps(t?.preciosPersonas)[0];
     return t && from && people < from
-      ? `Esta cabaña cobra desde ${plural(from, "persona", "personas")}: con ${people} se cobra la tarifa de ${from}.`
+      ? `Este alojamiento cobra desde ${plural(from, "persona", "personas")}: con ${people} se cobra la tarifa de ${from}.`
       : undefined;
   };
 
@@ -375,7 +376,7 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
               Nueva reserva
             </h2>
             <p className="text-[13.5px] text-ink-muted">
-              Si ya pagó, registra el pago aquí mismo. Si no, la cabaña queda apartada 24 horas mientras llega el abono.
+              Si ya pagó, registra el pago aquí mismo. Si no, el alojamiento queda apartado 24 horas mientras llega el abono.
             </p>
           </div>
           <IconButton label="Cerrar" onClick={onClose} className="flex-none">
@@ -394,7 +395,7 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
                 Estadía
               </h3>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Cabaña" className="col-span-2" error={err("cabinTypeId")} hint={minNote(f.type, guests)}>
+                <Field label="Alojamiento" className="col-span-2" error={err("cabinTypeId")} hint={minNote(f.type, guests)}>
                   {(p) => (
                     <div data-autofocus className="contents">
                       <Combobox
@@ -403,7 +404,7 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
                         value={picked(f.type, f.unit)}
                         onChange={(v) => set(pick(v))}
                         options={cabinOptions}
-                        searchPlaceholder="Número o tipo de cabaña…"
+                        searchPlaceholder="Número o tipo de alojamiento…"
                       />
                     </div>
                   )}
@@ -441,13 +442,13 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
                   const t = typeOf(c.type);
                   return (
                     <fieldset key={i} className="col-span-2 grid grid-cols-2 gap-3 rounded-[18px] border border-line p-3">
-                      <legend className="flex w-full items-center justify-between gap-2 px-1 text-[13px] font-semibold text-ink">{`Cabaña ${i + 2}`}</legend>
+                      <legend className="flex w-full items-center justify-between gap-2 px-1 text-[13px] font-semibold text-ink">{`Alojamiento ${i + 2}`}</legend>
                       <div className="col-span-2 -mt-2 flex items-start justify-end">
                         <Button size="sm" variant="ghost" icon={<CloseIcon size={14} />} onClick={() => setExtra((xs) => xs.filter((_, j) => j !== i))}>
                           Quitar
                         </Button>
                       </div>
-                      <Field label="Cabaña" className="col-span-2" error={err(`more.${i}`)} hint={minNote(c.type, c.adults + c.children)}>
+                      <Field label="Alojamiento" className="col-span-2" error={err(`more.${i}`)} hint={minNote(c.type, c.adults + c.children)}>
                         {(p) => (
                           <Combobox
                             id={p.id}
@@ -455,7 +456,7 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
                             value={picked(c.type, c.unit)}
                             onChange={(v) => setX(i, pick(v))}
                             options={cabinOptions}
-                            searchPlaceholder="Número o tipo de cabaña…"
+                            searchPlaceholder="Número o tipo de alojamiento…"
                           />
                         )}
                       </Field>
@@ -483,7 +484,7 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
                       icon={<PlusIcon size={14} />}
                       onClick={() => setExtra((xs) => [...xs, { type: f.type, unit: "", adults: 2, children: 0 }])}
                     >
-                      Agregar otra cabaña
+                      Agregar otro alojamiento
                     </Button>
                     {extra.length > 0 && (
                       <p className="mt-1.5 text-[12.5px] text-ink-muted">Mismas fechas y huésped. Se crea con un solo código, un solo pago y un solo correo.</p>
@@ -709,15 +710,15 @@ export function NewReservationDialog({ draft, onClose }: { draft: NewReservation
               />
             ) : (
               <p className="rounded-[14px] bg-warning-soft px-3 py-2.5 text-[12.5px] leading-relaxed text-warning">
-                Sin pago, la cabaña queda <strong>apartada 24 horas</strong> (como máximo, hasta el final del día de llegada). Si el abono no llega en ese
-                plazo, la reserva vence, la cabaña queda libre y le avisamos al huésped. Desde su ficha puedes darle otras 24 horas.
+                Sin pago, el alojamiento queda <strong>apartado 24 horas</strong> (como máximo, hasta el final del día de llegada). Si el abono no llega en ese
+                plazo, la reserva vence, el alojamiento queda libre y le avisamos al huésped. Desde su ficha puedes darle otras 24 horas.
               </p>
             )}
             {quote && quotes && range && alloc.every(Boolean) && (
               <Callout tone="success">
                 {extra.length > 0 ? (
                   <>
-                    <span className="font-semibold">{plural(all.length, "cabaña", "cabañas")}</span> · {fmtDate(range.ci)} → {fmtDate(range.co)} ·{" "}
+                    <span className="font-semibold">{plural(all.length, "alojamiento", "alojamientos")}</span> · {fmtDate(range.ci)} → {fmtDate(range.co)} ·{" "}
                     {plural(nightsBetween(range.ci, range.co), "noche", "noches")}
                     <span className="mt-1 block">
                       {all.map((c, i) => (
@@ -809,8 +810,8 @@ function Created({ result, payFailed, onClose, onOpen }: { result: ManualReserva
         ) : (
           <p className="text-[14px] text-ink">
             Queda <strong>sin confirmar</strong> hasta que pague el abono de <strong>{cop(r.quote.deposit)}</strong> (o el total de{" "}
-            <strong>{cop(r.quote.total)}</strong>). La cabaña está apartada hasta el <strong>{period(fmtHold(r.depositDueAt))}</strong> Cuando el huésped pague,
-            regístralo en la reserva: se confirma y le llega el correo.
+            <strong>{cop(r.quote.total)}</strong>). El alojamiento está apartado hasta el <strong>{period(fmtHold(r.depositDueAt))}</strong> Cuando el huésped
+            pague, regístralo en la reserva: se confirma y le llega el correo.
           </p>
         )}
       </div>

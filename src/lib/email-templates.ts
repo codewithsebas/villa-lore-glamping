@@ -34,7 +34,7 @@ export const VARIABLES: Record<string, string> = {
   nombre: "Primer nombre del huésped",
   nombre_completo: "Nombre completo",
   codigo: "Código de la reserva",
-  cabana: "Cabaña (o cabañas)",
+  cabana: "Alojamiento (o alojamientos)",
   llegada: "Día de llegada",
   salida: "Día de salida",
   noches: "Noches («2 noches»)",
@@ -116,7 +116,7 @@ export const EMAIL_CATALOG: {
     name: "Reseña durante la estadía",
     when: "Durante la estadía, las horas configuradas en Reseñas después del check-in (de 9:00 a 20:00).",
     state: "En estadía",
-    warn: "Los huéspedes no recibirán la invitación a calificar su estadía mientras están en la cabaña.",
+    warn: "Los huéspedes no recibirán la invitación a calificar su estadía mientras están en el alojamiento.",
     vars: ["nombre", "nombre_completo", "codigo", "cabana", "llegada", "salida", "noches"],
   },
   {

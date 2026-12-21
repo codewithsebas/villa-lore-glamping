@@ -35,7 +35,7 @@ export const THEME_GROUPS: { label: string; fields: { key: ThemeKey; label: stri
   {
     label: "Tarjetas claras",
     fields: [
-      { key: "card", label: "Tarjeta", hint: "Cabañas, formulario de reserva y botones claros." },
+      { key: "card", label: "Tarjeta", hint: "Alojamientos, formulario de reserva y botones claros." },
       { key: "cardMuted", label: "Tarjeta secundaria", hint: "Etiquetas, bordes de los campos y zonas suaves." },
     ],
   },

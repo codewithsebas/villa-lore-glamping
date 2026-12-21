@@ -157,14 +157,14 @@ export function Timeline({ days, rows, today, width, onDay, onNew, onStay, onOpe
   return (
     <div className={`isolate flex flex-col overflow-clip rounded-[22px] bg-panel ${className}`}>
       <div ref={scroller} className={`relative ${overflows ? "overflow-x-auto overscroll-x-contain" : ""} ${sel ? "cursor-col-resize select-none" : ""}`}>
-        <div role="grid" aria-label="Ocupación por cabaña" aria-rowcount={lines.length + 1} className="grid" style={gridStyle}>
+        <div role="grid" aria-label="Ocupación por alojamiento" aria-rowcount={lines.length + 1} className="grid" style={gridStyle}>
           {/* Encabezado de días */}
           <div role="row" className="contents">
             <div
               role="columnheader"
               className="sticky left-0 z-30 flex items-center border-r border-b border-line bg-panel px-3 text-[13px] font-semibold text-ink-muted"
             >
-              Cabañas
+              Alojamientos
             </div>
             {days.map((d, i) => {
               const dt = parseISO(d);
@@ -209,7 +209,7 @@ export function Timeline({ days, rows, today, width, onDay, onNew, onStay, onOpe
                     className="sticky left-0 z-10 flex min-w-0 items-center gap-2 border-r border-b border-line bg-canvas px-3"
                     style={{ gridRow }}
                   >
-                    <span className="truncate text-[13.5px] font-bold tracking-[.02em] text-ink">{line.cabin.nombre.replace(/^Cabaña\s+/i, "")}</span>
+                    <span className="truncate text-[13.5px] font-bold tracking-[.02em] text-ink">{line.cabin.nombre.replace(/^Alojamiento\s+/i, "")}</span>
                     {!line.cabin.activa && <span className="flex-none rounded-full bg-ink/8 px-1.5 text-[10.5px] font-semibold text-ink-muted">Inactivo</span>}
                   </div>
                   {days.map((d, i) => {
@@ -270,7 +270,7 @@ export function Timeline({ days, rows, today, width, onDay, onNew, onStay, onOpe
                           {bath.map((x, k) => (
                             <span key={k}>{x.text}</span>
                           ))}
-                          <span className="opacity-70">La cabaña sigue disponible.</span>
+                          <span className="opacity-70">El alojamiento sigue disponible.</span>
                         </span>
                       ))}
                       className="ml-auto grid size-6 flex-none place-items-center rounded-full bg-yellow text-ink ring-2 ring-panel"
@@ -387,7 +387,7 @@ export function Timeline({ days, rows, today, width, onDay, onNew, onStay, onOpe
                         <span className="flex flex-col gap-1">
                           <strong className="text-[13px]">Aviso de baño</strong>
                           <span>{text}</span>
-                          <span className="opacity-70">La cabaña sigue disponible.</span>
+                          <span className="opacity-70">El alojamiento sigue disponible.</span>
                         </span>
                       ))}
                       className="relative z-3 mx-1 mb-[3px] h-[5px] self-end rounded-full bg-[repeating-linear-gradient(90deg,var(--color-yellow-deep)_0_7px,transparent_7px_10px)]"
@@ -462,7 +462,7 @@ export function Timeline({ days, rows, today, width, onDay, onNew, onStay, onOpe
             <CalendarLegend />
           </div>
           <p
-            title="Arrastra sobre los días libres de una cabaña para crear una reserva con esas fechas, o haz clic en un día libre para reservar o bloquear."
+            title="Arrastra sobre los días libres de un alojamiento para crear una reserva con esas fechas, o haz clic en un día libre para reservar o bloquear."
             className="hidden min-w-0 truncate text-[12px] text-ink-subtle pointer-fine:block"
           >
             Arrastra sobre días libres para crear una reserva · clic en un día libre para reservar o bloquear

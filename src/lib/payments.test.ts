@@ -11,7 +11,7 @@ describe("pago dividido entre efectivo y transferencia", () => {
     expect(paymentParts(undefined, undefined, 50)).toEqual([{ method: "", amount: 50 }]);
   });
 
-  it("reparte las partes entre las cabañas en orden, como apply_payment", () => {
+  it("reparte las partes entre los alojamientos en orden, como apply_payment", () => {
     const parts = paymentParts("both", 150, 400);
     expect(splitByMethod([100, 300], parts)).toEqual([
       [{ method: "cash", amount: 100 }],

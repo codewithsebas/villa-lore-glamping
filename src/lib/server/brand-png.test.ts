@@ -43,7 +43,7 @@ describe("logo de los correos en el color del sitio", () => {
     const d = {
       nombre: "Ana",
       codigo: "VLG-1",
-      cabana: "Cabaña",
+      cabana: "Alojamiento",
       checkIn: "2026-12-10",
       checkOut: "2026-12-12",
       adultos: 2,

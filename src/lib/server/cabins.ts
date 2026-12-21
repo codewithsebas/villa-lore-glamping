@@ -12,7 +12,7 @@ export const getSiteCabins = cache(async (): Promise<Cabin[]> => {
     const { types } = await loadCabinTypes(createServiceClient(), { activeOnly: true });
     return publicCabins(types);
   } catch (e) {
-    console.error("No se pudieron leer las cabañas de Supabase:", e);
+    console.error("No se pudieron leer los alojamientos de Supabase:", e);
     return fallbackCabins;
   }
 });
