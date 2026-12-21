@@ -134,7 +134,7 @@ function validate({ s, policies, t }: Form) {
   if (!phones.length) e.phones = { msg: "Escribe al menos un teléfono.", tab: "contacto" };
   else if (phones.some((p) => !/^[\d\s()+-]{7,20}$/.test(p)))
     e.phones = { msg: "Los teléfonos solo pueden tener números, espacios y los signos + ( ) -.", tab: "contacto" };
-  if (!/^\d{10,15}$/.test(s.whatsapp.replace(/\D/g, ""))) e.whatsapp = { msg: "Incluye el indicativo del país, por ejemplo 573144001279.", tab: "contacto" };
+  if (!/^\d{10,15}$/.test(s.whatsapp.replace(/\D/g, ""))) e.whatsapp = { msg: "Incluye el indicativo del país, por ejemplo 573112375454.", tab: "contacto" };
   if (!policies.length) e.policies = { msg: "Debe haber al menos una política.", tab: "politicas" };
   else if (policies.some((p) => !p.q.trim() || !p.a.trim())) e.policies = { msg: "Cada política necesita título y texto.", tab: "politicas" };
   for (const k of ["instagram", "facebook", "tiktok"] as const)
@@ -512,7 +512,7 @@ export function ContentSection({ id }: { id: ContentSectionId }) {
               title="Contacto"
               subtitle="WhatsApp y teléfonos con los que escriben o llaman los huéspedes."
             />
-            <Field label="WhatsApp" hint="Solo números, con el indicativo del país. Ej. 573144001279" error={err("whatsapp")}>
+            <Field label="WhatsApp" hint="Solo números, con el indicativo del país. Ej. 573112375454" error={err("whatsapp")}>
               {(p) => (
                 <div className="flex gap-2">
                   <input
@@ -521,7 +521,7 @@ export function ContentSection({ id }: { id: ContentSectionId }) {
                     inputMode="numeric"
                     value={f.s.whatsapp}
                     onChange={(e) => setS({ whatsapp: e.target.value.replace(/\D/g, "") })}
-                    placeholder="573144001279"
+                    placeholder="573112375454"
                     className={`${adminInput} min-w-0 flex-1`}
                   />
                   {/^\d{10,15}$/.test(f.s.whatsapp) && <TestLink href={wa(f.s.whatsapp)} label="Probar el WhatsApp" />}

@@ -28,7 +28,7 @@ export const PUT = syncRoute(async (req: NextRequest) => {
   if (!TIME.test(s.checkOutTime)) errors.checkOut = "Hora de check-out no válida.";
   if (!phones.length || phones.length > 5 || phones.some((p) => !/^[\d\s()+-]{7,20}$/.test(p)))
     errors.phones = "Escribe entre 1 y 5 teléfonos (solo números y espacios).";
-  if (!/^\d{10,15}$/.test(whatsapp)) errors.whatsapp = "El WhatsApp debe incluir el indicativo del país, por ejemplo 573144001279.";
+  if (!/^\d{10,15}$/.test(whatsapp)) errors.whatsapp = "El WhatsApp debe incluir el indicativo del país, por ejemplo 573112375454.";
   if (String(s.rnt ?? "").length > 30) errors.rnt = "El RNT es demasiado largo.";
 
   const policies = b.policies.map((p, i) => ({ id: String(p.id ?? ""), question: String(p.q ?? "").trim(), answer: String(p.a ?? "").trim(), sort: i + 1 }));

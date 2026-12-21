@@ -124,7 +124,7 @@ Tomados de su ficha en Booking.com (diciembre de 2026):
 
 Llegada de 3:00 a 6:00 p. m.; salida de 8:00 a. m. a 1:00 p. m. No se admiten mascotas ni se puede fumar; en la finca solo se recibe efectivo; se admiten niños de cualquier edad, sin cunas ni camas supletorias. RNT 89618.
 
-Pendiente de completar con el cliente (en `src/lib/config.ts`, en el panel y en la política de privacidad): `{WHATSAPP}`, `{TELEFONO}`, `{VEREDA}`, el dominio (`siteUrl`), `{CORREO_RESERVAS}`, `{DATOS_DE_PAGO}`, `{RAZON_SOCIAL}`, `{NIT}` y `{FECHA_DE_VIGENCIA}`. Por confirmar: capacidades y tarifas por alojamiento, número de unidades de cada tipo (`units`) y el % de abono. Las reservas se identifican con códigos `VLG-XXXXX`.
+Pendiente de completar con el cliente (en `src/lib/config.ts`, en el panel y en la política de privacidad): `{VEREDA}`, el dominio (`siteUrl`), `{CORREO_RESERVAS}`, `{DATOS_DE_PAGO}`, `{RAZON_SOCIAL}`, `{NIT}` y `{FECHA_DE_VIGENCIA}`. Por confirmar: capacidades y tarifas por alojamiento, número de unidades de cada tipo (`units`) y el % de abono. Las reservas se identifican con códigos `VLG-XXXXX`.
 
 ## Backend (Next.js + Supabase)
 

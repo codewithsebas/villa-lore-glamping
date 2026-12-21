@@ -9,7 +9,7 @@ export type SiteSettings = {
   checkOutTime: string;
   depositPct: number; // abono para confirmar una reserva (% del total); lo cambian solo los administradores
   phones: string[];
-  whatsapp: string; // con indicativo, solo dígitos: 573144001279
+  whatsapp: string; // con indicativo, solo dígitos: 573112375454
   rnt: string;
 };
 
