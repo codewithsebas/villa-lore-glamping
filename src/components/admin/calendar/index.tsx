@@ -127,7 +127,7 @@ export function CalendarView() {
   const freeNights = Math.max(0, capacity - busyNights);
 
   const cabinOptions = [
-    { value: "", label: "Todas las cabañas" },
+    { value: "", label: "Todos los alojamientos" },
     ...data.cabinTypes.filter((c) => c.units > 0).map((c) => ({ value: c.id, label: c.nombre, description: plural(c.units, "unidad", "unidades") })),
   ];
   const months = useMemo(() => monthOptions(today, anchor), [today, anchor]);
@@ -220,11 +220,11 @@ export function CalendarView() {
         <div className="rounded-[22px] bg-paper p-4 ring-1 ring-line ring-inset">
           <EmptyState
             icon={<HomeIcon size={18} />}
-            title="No hay cabañas para mostrar"
-            text="Crea una cabaña (o asígnale unidades) para ver su ocupación aquí."
+            title="No hay alojamientos para mostrar"
+            text="Crea un alojamiento (o asígnale unidades) para ver su ocupación aquí."
             action={
               <Link href={paths.cabanas} className={buttonClass()}>
-                Ir a Cabañas
+                Ir a Alojamientos
               </Link>
             }
           />

@@ -123,8 +123,8 @@ export function BookingCalendars({ offline }: { offline: boolean }) {
         title="Calendarios de Booking.com"
         subtitle={
           state
-            ? `${linked} de ${state.calendars.length} cabañas conectadas. El panel lee Booking cada 5 minutos.`
-            : "Una conexión por cabaña, en los dos sentidos."
+            ? `${linked} de ${state.calendars.length} alojamientos conectados. El panel lee Booking cada 5 minutos.`
+            : "Una conexión por alojamiento, en los dos sentidos."
         }
         icon={<RefreshIcon size={16} />}
         accent="blue"
@@ -139,12 +139,12 @@ export function BookingCalendars({ offline }: { offline: boolean }) {
       />
       <ol className="ml-5 list-decimal text-[13px] leading-relaxed text-ink-muted">
         <li>
-          <strong className="text-ink">Booking → panel:</strong> en Booking, <em>Sincronizar calendarios → Exportar</em>, copia el enlace de cada cabaña y
-          pégalo aquí. Sus noches ocupan esa cabaña en el panel.
+          <strong className="text-ink">Booking → panel:</strong> en Booking, <em>Sincronizar calendarios → Exportar</em>, copia el enlace de cada alojamiento y
+          pégalo aquí. Sus noches ocupan ese alojamiento en el panel.
         </li>
         <li>
-          <strong className="text-ink">Panel → Booking:</strong> copia el enlace del panel de cada cabaña y pégalo en Booking, en <em>Importar calendario</em>.
-          Booking cierra las noches ocupadas aquí.
+          <strong className="text-ink">Panel → Booking:</strong> copia el enlace del panel de cada alojamiento y pégalo en Booking, en{" "}
+          <em>Importar calendario</em>. Booking cierra las noches ocupadas aquí.
         </li>
       </ol>
 
@@ -205,7 +205,7 @@ function CalendarRow({
       setEditing(false);
       const result = (r.data as Channels).results?.[0];
       if (value && result && !result.ok) toast(`${cal.label}: ${result.error ?? "no se pudo leer el enlace"}`, "error");
-      else toast(value ? `${cal.label} conectada con Booking.` : `${cal.label} desconectada de Booking.`, "ok");
+      else toast(value ? `${cal.label} conectado con Booking.` : `${cal.label} desconectado de Booking.`, "ok");
     } catch {
       setError("Sin conexión con el servidor. Inténtalo de nuevo.");
     } finally {
@@ -257,7 +257,7 @@ function CalendarRow({
             save(url.trim());
           }}
         >
-          <Field label="Enlace de exportación de Booking" hint="Booking → Sincronizar calendarios → Exportar calendario de esta cabaña." error={error}>
+          <Field label="Enlace de exportación de Booking" hint="Booking → Sincronizar calendarios → Exportar calendario de este alojamiento." error={error}>
             {(p) => (
               <input
                 {...p}
@@ -290,7 +290,7 @@ function CalendarRow({
         <dt className="font-semibold text-ink">Booking → panel</dt>
         <dd className="text-ink-muted">
           {!cal.importUrl
-            ? "Sin conectar: las reservas de Booking no bloquean esta cabaña."
+            ? "Sin conectar: las reservas de Booking no bloquean este alojamiento."
             : cal.lastStatus === "error"
               ? cal.lastError
               : cal.lastSyncedAt
@@ -302,7 +302,7 @@ function CalendarRow({
           <span className="min-w-0 truncate">
             {cal.lastFetchedAt ? `Booking leyó el panel ${timeAgo(cal.lastFetchedAt, now)}` : "Booking aún no ha leído el panel"}
           </span>
-          <CopyButton value={cal.exportUrl} label={`Copiar el enlace del panel de la ${cal.label}`} />
+          <CopyButton value={cal.exportUrl} label={`Copiar el enlace del panel de ${cal.label}`} />
         </dd>
       </dl>
 

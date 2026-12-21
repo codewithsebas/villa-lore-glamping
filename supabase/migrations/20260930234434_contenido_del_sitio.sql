@@ -79,7 +79,7 @@ create policy "Administradores borran imágenes del sitio" on storage.objects
 
 -- Valores iniciales (los que traía el diseño).
 insert into public.site_settings (check_in_start, check_in_end, check_out_time, phones, whatsapp, rnt)
-values ('15:00', '19:00', '12:00', array['314 400 1279', '311 530 1206', '310 794 4849'], '573144001279', '');
+values ('15:00', '19:00', '12:00', array['311 237 5454'], '573112375454', '');
 
 insert into public.site_policies (question, answer, sort) values
   ('Confirmación de la reserva', 'Para confirmar tu reserva se requiere un abono del 30 % del valor total. Este abono no es reembolsable.', 1),

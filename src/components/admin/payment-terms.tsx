@@ -499,13 +499,13 @@ function ByCabin({ pct }: { pct: number }) {
   if (!cabins.length) return null;
   const split = (total: number) => ({ deposit: Math.round((total * pct) / 100), balance: total - Math.round((total * pct) / 100) });
   return (
-    <Panel id="pt-cabins" title="Con este abono, en cada cabaña" subtitle="Precio base en pareja (sin temporadas ni personas adicionales)">
+    <Panel id="pt-cabins" title="Con este abono, en cada alojamiento" subtitle="Precio base en pareja (sin temporadas ni personas adicionales)">
       <div className="-mx-5 overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
           <thead>
             <tr className="border-y border-line text-[11.5px] text-ink-muted">
               <th scope="col" className="py-2 pl-5 font-medium">
-                Cabaña
+                Alojamiento
               </th>
               <th scope="col" className="py-2 text-right font-medium">
                 1 noche

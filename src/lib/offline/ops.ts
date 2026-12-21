@@ -249,7 +249,7 @@ const ACTION_LABEL: Record<string, string> = {
   checkout: "Check-out",
   cancel: "Cancelación",
   reschedule: "Reprogramación",
-  move: "Cambio de cabaña",
+  move: "Cambio de alojamiento",
   add_guests: "Personas agregadas",
   extend_hold: "Plazo de pago",
   note: "Nota",
@@ -929,7 +929,7 @@ function seasonErrors(p: SeasonInput, d: AdminData) {
   }
   if (!fields.dates && p.activa) {
     const hit = d.seasons.find((s) => s.id !== p.id && s.activa && s.cabinTypeId === p.cabinTypeId && seasonsClash(s, p));
-    if (hit) fields.dates = `Se cruza a medias con la temporada activa "${hit.nombre}" de la misma cabaña. Puede ir completa dentro de ella o fuera.`;
+    if (hit) fields.dates = `Se cruza a medias con la temporada activa "${hit.nombre}" del mismo alojamiento. Puede ir completa dentro de ella o fuera.`;
   }
   return Object.keys(fields).length ? fieldErr(fields) : null;
 }
@@ -939,7 +939,7 @@ const cabinErrors = (b: CabinInput) => {
   const nombre = String(b.nombre ?? "").trim();
   if (nombre.length < 3 || nombre.length > 60) fields.nombre = "El nombre debe tener entre 3 y 60 caracteres.";
   if (!Number.isInteger(b.maxPersonas) || b.maxPersonas < 1 || b.maxPersonas > 12) fields.maxPersonas = "La capacidad debe estar entre 1 y 12 personas.";
-  if (!Number.isInteger(b.units) || b.units < 0 || b.units > 20) fields.units = "El número de cabañas debe estar entre 0 y 20.";
+  if (!Number.isInteger(b.units) || b.units < 0 || b.units > 20) fields.units = "El número de alojamientos debe estar entre 0 y 20.";
   const badLabels = Number.isInteger(b.units) ? invalidUnitLabels(b.unitLabels, b.units) : null;
   if (badLabels) fields.unitLabels = badLabels;
   const badNames = Number.isInteger(b.units) ? invalidUnitNames(b.unitNames, b.units) : null;
@@ -1055,7 +1055,7 @@ const cabinOps = {
 
   "cabin.create": {
     perm: "cabins",
-    label: (p) => `Cabaña ${p.nombre}`,
+    label: (p) => `Alojamiento ${p.nombre}`,
     entities: (p) => [`cabinTypes:${p.id}`],
     prepare: (b, d) => {
       const bad = cabinErrors(b);
@@ -1076,7 +1076,7 @@ const cabinOps = {
   } satisfies OpDef<CabinInput>,
   "cabin.update": {
     perm: "cabins",
-    label: (p) => `Cabaña ${p.nombre}`,
+    label: (p) => `Alojamiento ${p.nombre}`,
     entities: (p) => [`cabinTypes:${p.id}`],
     validate: (b, d) => {
       const bad = cabinErrors(b);
@@ -1112,7 +1112,7 @@ const cabinOps = {
   } satisfies OpDef<CabinInput>,
   "cabin.reorder": {
     perm: "cabins",
-    label: () => "Orden de las cabañas",
+    label: () => "Orden de los alojamientos",
     entities: () => ["cabinOrder"],
     request: (body) => ({ method: "PATCH", path: "/admin/cabins", body }),
     apply: (d, p) =>
@@ -1125,7 +1125,7 @@ const cabinOps = {
   } satisfies OpDef<{ order: string[] }>,
   "cabin.delete": {
     perm: "cabins",
-    label: (p, d) => `Eliminar cabaña ${cabinOf(d, p.id)?.nombre ?? p.id}`,
+    label: (p, d) => `Eliminar alojamiento ${cabinOf(d, p.id)?.nombre ?? p.id}`,
     entities: (p) => [`cabinTypes:${p.id}`],
     validate: (p, d) => {
       const count = d.reservations.filter((r) => r.cabinTypeId === p.id).length;
@@ -1441,7 +1441,7 @@ export const CONFLICT_TEXT: Record<string, string> = {
   PAID_CHANGED: "Se registró otro pago de esta reserva mientras tanto. Comprueba que no sea el mismo dinero antes de registrarlo otra vez.",
   QUOTE_CHANGED: "Las tarifas cambiaron y el valor de esta reserva ya no es el que viste.",
   DATES_UNAVAILABLE: "Esas fechas ya no están libres.",
-  OVER_CAPACITY: "En esa cabaña no caben todas las personas de la reserva.",
+  OVER_CAPACITY: "En ese alojamiento no caben todas las personas de la reserva.",
   RESERVATION_CONFLICT: "Hay reservas activas en esas fechas.",
   BLOCK_OVERLAP: "Ya existe un bloqueo que se cruza con estas fechas.",
   NOT_FOUND: "Este registro ya no existe: otra persona lo borró.",
@@ -1452,7 +1452,7 @@ export const CONFLICT_TEXT: Record<string, string> = {
   INVALID_SPLIT: "La parte en efectivo debe ser menor al valor recibido.",
   NOT_APPLICABLE: "En su estado actual, esta reserva no admite pagos.",
   BALANCE_PENDING: "Falta pagar el saldo: no se puede hacer el check-out.",
-  HAS_RESERVATIONS: "Esta cabaña ya tiene reservas: no se puede eliminar.",
+  HAS_RESERVATIONS: "Este alojamiento ya tiene reservas: no se puede eliminar.",
   ID_TAKEN: "Ya existe un registro con este identificador.",
   NO_AVAILABILITY: "Esas fechas ya no están libres.",
   HOLD_TOO_SHORT: "Ya no queda tiempo para pagar antes de la llegada.",

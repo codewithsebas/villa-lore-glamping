@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { cabinName, cleanUnitNames, invalidUnitNames, unitName } from "@/lib/booking";
 
-describe("nombres de cabaña", () => {
+describe("nombres de alojamiento", () => {
   const c = { unitLabels: ["9", ""], unitNames: ["El Mirador", " "] };
 
-  it("con nombre se muestra el nombre; sin nombre, «Cabaña N» con su número o su posición", () => {
+  it("con nombre se muestra el nombre; sin nombre, «Alojamiento N» con su número o su posición", () => {
     expect(cabinName(c, 1)).toBe("El Mirador");
-    expect(cabinName(c, 2)).toBe("Cabaña 2");
-    expect(cabinName({ unitLabels: ["9"] }, 1)).toBe("Cabaña 9");
+    expect(cabinName(c, 2)).toBe("Alojamiento 2");
+    expect(cabinName({ unitLabels: ["9"] }, 1)).toBe("Alojamiento 9");
     expect(unitName(c, 2)).toBe("");
   });
 

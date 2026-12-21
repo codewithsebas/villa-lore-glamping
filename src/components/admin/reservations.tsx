@@ -182,7 +182,7 @@ export function ReservationsView() {
           </div>
           <div className="min-w-0">
             <label htmlFor="res-cabana" className="sr-only">
-              Cabaña
+              Alojamiento
             </label>
             <Combobox
               id="res-cabana"
@@ -190,7 +190,7 @@ export function ReservationsView() {
               onChange={setCabin}
               icon={<HomeIcon size={14} className="text-ink-muted" />}
               options={[
-                { value: "", label: "Todas las cabañas" },
+                { value: "", label: "Todos los alojamientos" },
                 ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre, description: c.activa ? undefined : "Inactiva" })),
               ]}
             />

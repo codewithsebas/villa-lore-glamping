@@ -144,7 +144,7 @@ export function BlocksView() {
         <div className="min-w-0">
           <p className="text-[13px] font-medium text-ink-muted">
             {view === "banos"
-              ? "Estado de cada baño y fechas en que no se puede usar; la cabaña se sigue pudiendo reservar"
+              ? "Estado de cada baño y fechas en que no se puede usar; el alojamiento se sigue pudiendo reservar"
               : "Fechas cerradas por mantenimiento, uso propio u otros motivos; no se pueden reservar en el sitio"}
           </p>
           <h1 className="mt-1 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.025em] text-ink">{MODULES.bloqueos.label}</h1>
@@ -155,7 +155,7 @@ export function BlocksView() {
             value={view === "banos" ? "banos" : "cabanas"}
             onChange={setView}
             options={[
-              { value: "cabanas", label: "Cabañas", icon: <HomeIcon size={14} />, count: inCourse },
+              { value: "cabanas", label: "Alojamientos", icon: <HomeIcon size={14} />, count: inCourse },
               { value: "banos", label: "Baños", icon: <BathIcon size={14} />, count: bathsOut + bathBlocksToday.length },
             ]}
           />
@@ -180,13 +180,13 @@ export function BlocksView() {
                   !baths.length
                     ? "Aún no hay baños registrados"
                     : bathsOut
-                      ? plural(bathsOut, "baño con aviso en su cabaña", "baños con aviso en sus cabañas")
+                      ? plural(bathsOut, "baño con aviso en su alojamiento", "baños con aviso en sus alojamientos")
                       : "Todos los baños están disponibles"
                 }
               />
             </div>
             <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-7">
-              <Tile order={1.5} icon={<WrenchIcon size={15} />} label="En mantenimiento o fuera" value={bathsOut} hint="con aviso en sus cabañas" />
+              <Tile order={1.5} icon={<WrenchIcon size={15} />} label="En mantenimiento o fuera" value={bathsOut} hint="con aviso en sus alojamientos" />
               <Tile order={2} icon={<BanIcon size={15} />} label="Bloqueados hoy" value={bathBlocksToday.length} hint="por fechas" />
             </div>
           </div>
@@ -200,8 +200,8 @@ export function BlocksView() {
                 icon={<BanIcon size={16} />}
                 label="Cerradas hoy"
                 value={String(inCourse)}
-                of={`de ${plural(units, "cabaña", "cabañas")}`}
-                note={inCourse ? "No se pueden reservar mientras dure el bloqueo" : "Todas las cabañas están abiertas"}
+                of={`de ${plural(units, "alojamiento", "alojamientos")}`}
+                note={inCourse ? "No se pueden reservar mientras dure el bloqueo" : "Todos los alojamientos están abiertos"}
               >
                 {closedNow.length > 0 && (
                   <ul className="flex flex-wrap gap-1.5">
@@ -240,13 +240,13 @@ export function BlocksView() {
 
           <div role="search" aria-label="Filtrar bloqueos" className="flex flex-wrap items-center gap-2">
             <div className="w-full sm:max-w-[320px] sm:flex-1">
-              <ListSearch id="bl-q" label="Buscar bloqueos" value={q} onChange={setQ} placeholder="Cabaña, motivo o nota" />
+              <ListSearch id="bl-q" label="Buscar bloqueos" value={q} onChange={setQ} placeholder="Alojamiento, motivo o nota" />
             </div>
             <div className="w-full sm:w-[210px]">
               <Combobox
                 value={cabinId}
                 onChange={setCabinId}
-                options={[{ value: "", label: "Todas las cabañas" }, ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre }))]}
+                options={[{ value: "", label: "Todos los alojamientos" }, ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre }))]}
                 icon={<HomeIcon size={14} className="text-ink-muted" />}
               />
             </div>
@@ -493,7 +493,9 @@ function Timeline({ onEdit }: { onEdit: (b: Block) => void }) {
               </div>
             ))}
           </div>
-          {!any && <p className="mt-3 text-[12.5px] text-ink-muted">No hay fechas bloqueadas en los próximos 30 días: todas las cabañas están abiertas.</p>}
+          {!any && (
+            <p className="mt-3 text-[12.5px] text-ink-muted">No hay fechas bloqueadas en los próximos 30 días: todos los alojamientos están abiertos.</p>
+          )}
         </div>
       </div>
     </Panel>
@@ -589,7 +591,7 @@ function BlockEditor({ initial, onClose, onDelete }: { initial: Draft; onClose: 
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Cabaña" className="col-span-2 sm:col-span-1">
+          <Field label="Alojamiento" className="col-span-2 sm:col-span-1">
             {(p) => (
               <Combobox
                 id={p.id}
@@ -607,7 +609,7 @@ function BlockEditor({ initial, onClose, onDelete }: { initial: Draft; onClose: 
                 onChange={(v) => set({ unit: v })}
                 options={[
                   ...Array.from({ length: units }, (_, i) => ({ value: String(i + 1), label: cabinName(cabin, i + 1) })),
-                  ...(!d.id && units > 1 ? [{ value: "all", label: "Todas las unidades", description: "Cierra este tipo de cabaña completo" }] : []),
+                  ...(!d.id && units > 1 ? [{ value: "all", label: "Todas las unidades", description: "Cierra este tipo de alojamiento completo" }] : []),
                 ]}
               />
             )}

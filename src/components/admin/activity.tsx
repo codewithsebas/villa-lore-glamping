@@ -29,10 +29,10 @@ export const ENTITY_LABEL: Record<string, string> = {
   reservation_notes: "Nota de reserva",
   payments: "Pago",
   payment_proofs: "Comprobante de pago",
-  blocks: "Bloqueo de cabaña",
+  blocks: "Bloqueo de alojamiento",
   bathrooms: "Baño",
   bathroom_blocks: "Bloqueo de baño",
-  cabin_types: "Cabaña",
+  cabin_types: "Alojamiento",
   rate_seasons: "Temporada",
   client_profiles: "Cliente",
   client_entries: "Registro de cliente",
@@ -71,7 +71,7 @@ const FIELD: Record<string, string> = {
   status: "Estado",
   check_in: "Llegada",
   check_out: "Salida",
-  cabin_type_id: "Cabaña",
+  cabin_type_id: "Alojamiento",
   unit: "Unidad",
   adults: "Adultos",
   children: "Niños",
@@ -131,7 +131,9 @@ function linkOf(e: ActivityEntry): { href: string; label: string } | null {
   if (r.client) return { href: paths.cliente(r.client), label: "Ver cliente" };
   switch (e.entity) {
     case "cabin_types":
-      return e.action !== "delete" && e.entityId ? { href: paths.cabana(e.entityId), label: "Ver cabaña" } : { href: paths.cabanas, label: "Cabañas" };
+      return e.action !== "delete" && e.entityId
+        ? { href: paths.cabana(e.entityId), label: "Ver alojamiento" }
+        : { href: paths.cabanas, label: "Alojamientos" };
     case "rate_seasons":
       return { href: paths.tarifas(), label: "Tarifas" };
     case "decorations":

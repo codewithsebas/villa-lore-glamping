@@ -13,7 +13,7 @@ import { Button, Callout, Field, FieldError, Modal, MoneyInput, Stepper } from "
 
 const MIN_TOTAL = 10_000;
 const ERRORS: Record<string, string> = {
-  OVER_CAPACITY: "En esta cabaña no caben tantas personas.",
+  OVER_CAPACITY: "En este alojamiento no caben tantas personas.",
   INVALID_TRANSITION: "Esta reserva ya no se puede editar.",
 };
 
@@ -79,7 +79,7 @@ export function AdjustReservationDialog({ r, onClose }: { r: Reservation; onClos
             </div>
           </div>
           <p className="text-[13.5px] text-ink">
-            {`${r.groupCode ? `Cambias solo ${cabinLabel(r.cabinTypeId, r.unit)}. ` : ""}Las fechas y la cabaña no cambian, y el huésped no recibe ningún correo.`}
+            {`${r.groupCode ? `Cambias solo ${cabinLabel(r.cabinTypeId, r.unit)}. ` : ""}Las fechas y el alojamiento no cambian, y el huésped no recibe ningún correo.`}
           </p>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Adultos">{(p) => <Stepper id={p.id} value={adults} onChange={setAdults} min={1} max={Math.max(1, capacity - children)} />}</Field>

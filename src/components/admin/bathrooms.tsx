@@ -102,7 +102,7 @@ export function BathroomWarning({
           <li key={n}>{i.text}</li>
         ))}
       </ul>
-      <p className="mt-1.5 text-[12.5px] opacity-85">La cabaña sigue disponible. Avisa al huésped o cambia el estado en Bloqueos y baños.</p>
+      <p className="mt-1.5 text-[12.5px] opacity-85">El alojamiento sigue disponible. Avisa al huésped o cambia el estado en Bloqueos y baños.</p>
     </Callout>
   );
 }
@@ -247,7 +247,7 @@ export function BathroomsPanel() {
               Baños
             </h2>
             <p className="text-[13.5px] text-ink-muted">
-              Un baño fuera de servicio no cierra la cabaña: aparece como aviso en el calendario, la cabaña y la reserva.
+              Un baño fuera de servicio no cierra el alojamiento: aparece como aviso en el calendario, el alojamiento y la reserva.
             </p>
           </div>
           {can(role, "bathrooms") && (
@@ -353,7 +353,9 @@ export function BathroomsPanel() {
               compact
               icon={<BathIcon size={18} />}
               title="Aún no hay baños"
-              text={can(role, "bathrooms") ? "Crea los baños y, si quieres, asígnalos a una cabaña para ver sus avisos." : "Un administrador puede crearlos."}
+              text={
+                can(role, "bathrooms") ? "Crea los baños y, si quieres, asígnalos a un alojamiento para ver sus avisos." : "Un administrador puede crearlos."
+              }
             />
           </Card>
         )}
@@ -587,7 +589,7 @@ function BathroomEditor({ initial, onClose, onDelete }: { initial: BathDraft; on
               <h2 id="bt-title" className="text-[18px] font-bold tracking-[-0.02em] text-ink">
                 {initial.id ? `Editar ${initial.name}` : "Nuevo baño"}
               </h2>
-              <p className="text-[13.5px] text-ink-muted">Asignarlo a una cabaña es opcional: sirve para avisar cuando no está disponible.</p>
+              <p className="text-[13.5px] text-ink-muted">Asignarlo a un alojamiento es opcional: sirve para avisar cuando no está disponible.</p>
             </div>
           </div>
 
@@ -599,20 +601,20 @@ function BathroomEditor({ initial, onClose, onDelete }: { initial: BathDraft; on
                     {...p}
                     value={d.name}
                     maxLength={60}
-                    placeholder="Ej. Baño Cabaña 1"
+                    placeholder="Ej. Baño Alojamiento 1"
                     onChange={(e) => set({ name: e.target.value })}
                     className={adminInput}
                   />
                 )}
               </Field>
-              <Field label="Cabaña (opcional)" className="col-span-2 sm:col-span-1">
+              <Field label="Alojamiento (opcional)" className="col-span-2 sm:col-span-1">
                 {(p) => (
                   <Combobox
                     id={p.id}
                     value={d.cabinTypeId}
                     onChange={(v) => set({ cabinTypeId: v, unit: "" })}
                     options={[
-                      { value: "", label: "Sin cabaña", description: "Baño compartido" },
+                      { value: "", label: "Sin alojamiento", description: "Baño compartido" },
                       ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre })),
                     ]}
                   />
@@ -723,7 +725,7 @@ function BathroomBlockEditor({ initial, onClose, onDelete }: { initial: BlockDra
             <h2 id="bb-title" className="text-[18px] font-bold tracking-[-0.02em] text-ink">
               {d.id ? "Editar bloqueo del baño" : "Bloquear un baño"}
             </h2>
-            <p className="text-[13.5px] text-ink-muted">La cabaña se puede seguir reservando; el bloqueo queda como aviso.</p>
+            <p className="text-[13.5px] text-ink-muted">El alojamiento se puede seguir reservando; el bloqueo queda como aviso.</p>
           </div>
         </div>
         <Field label="Baño" error={tried ? errs.bathroom || undefined : undefined}>
@@ -811,7 +813,7 @@ export function CabinBathrooms({ cabinTypeId }: { cabinTypeId: string }) {
         icon={<BathIcon size={18} />}
         accent="blue"
         title="Baños"
-        subtitle="Si un baño no está disponible, la cabaña se sigue ofreciendo y el equipo ve el aviso."
+        subtitle="Si un baño no está disponible, el alojamiento se sigue ofreciendo y el equipo ve el aviso."
         actions={
           <Link href={paths.bloqueos({ ver: "banos" })} className="text-[13px] font-semibold text-ink underline-offset-2 hover:underline">
             Gestionar baños
@@ -845,7 +847,7 @@ export function CabinBathrooms({ cabinTypeId }: { cabinTypeId: string }) {
           ))}
         </ul>
       ) : (
-        <EmptyState compact icon={<BathIcon size={18} />} title="Sin baños asignados" text="Asigna un baño a esta cabaña desde Bloqueos y baños." />
+        <EmptyState compact icon={<BathIcon size={18} />} title="Sin baños asignados" text="Asigna un baño a este alojamiento desde Bloqueos y baños." />
       )}
     </Card>
   );

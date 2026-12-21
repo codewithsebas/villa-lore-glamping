@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { config } from "@/lib/config";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, SparkleIcon } from "@/components/brand/icons";
 
-const TITLE = `Galería de ${config.name.replace(/^Cabañas\s+/i, "")}`;
+const TITLE = `Galería de ${config.name.replace(/^Alojamientos\s+/i, "")}`;
 const CLOSE_MS = 320;
 const pad = (n: number) => String(n).padStart(2, "0");
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -282,7 +282,7 @@ function seed(): Db {
         rating: 5,
         trust: "alta",
         tags: ["Paga puntual", "Celebra aniversario"],
-        preferences: "Prefiere la Cabaña Familiar con Vista.",
+        preferences: "Prefiere el Alojamiento Familiar con Vista.",
         summary: "Huésped frecuente, muy cuidadosa.",
         updatedAt: new Date().toISOString(),
         entries: [],
@@ -303,7 +303,7 @@ function seed(): Db {
   });
   // Las retenciones de la demo vencen en unas horas.
   rs.filter((r) => r.status === "pending_deposit").forEach((r, i) => (r.depositDueAt = new Date(now + (5 - i * 2) * 36e5).toISOString()));
-  notify(db, "reservation_confirmed", "Nueva reserva confirmada · Ana Gómez", "Cabaña Doble · VLG-D0105", "VLG-D0105");
+  notify(db, "reservation_confirmed", "Nueva reserva confirmada · Ana Gómez", "Alojamiento Doble · VLG-D0105", "VLG-D0105");
   return db;
 }
 
@@ -465,7 +465,7 @@ function bathroomsOf(d: Db): { bathrooms: Bathroom[]; blocks: BathroomBlock[] } 
     d.bathrooms = [
       ...d.cabins.map((c) => ({
         id: crypto.randomUUID(),
-        name: `Baño ${c.nombre.replace(/^Cabaña\s+/i, "")}`,
+        name: `Baño ${c.nombre.replace(/^Alojamiento\s+/i, "")}`,
         status: "available" as const,
         cabinTypeId: c.id,
         unit: 1,
@@ -1356,7 +1356,7 @@ async function handle(method: string, path: string, opts: MockRequest): Promise<
     if (body.action === "cancel" && r.groupCode) {
       if ((opts.body as { group?: boolean }).group) {
         group.forEach((x) => (x.status = "cancelled"));
-        notify(db, "reservation_cancelled", `Reserva cancelada · ${r.groupCode}`, `${r.guest.fullName} · ${group.length} cabañas`, r.groupCode, true);
+        notify(db, "reservation_cancelled", `Reserva cancelada · ${r.groupCode}`, `${r.guest.fullName} · ${group.length} alojamientos`, r.groupCode, true);
       } else {
         if (r.code === r.groupCode) return { status: 422, data: { error: "GROUP_LEAD" } };
         Object.assign(r, { status: "cancelled", groupCode: null });
@@ -1580,7 +1580,9 @@ async function handle(method: string, path: string, opts: MockRequest): Promise<
       const b = opts.body as SeasonInput;
       const clash = b.activa && db.seasons.find((s) => s.id !== b.id && s.activa && s.cabinTypeId === b.cabinTypeId && seasonsClash(s, b));
       if (clash)
-        return invalid({ dates: `Se cruza a medias con la temporada activa "${clash.nombre}" de la misma cabaña. Puede ir completa dentro de ella o fuera.` });
+        return invalid({
+          dates: `Se cruza a medias con la temporada activa "${clash.nombre}" del mismo alojamiento. Puede ir completa dentro de ella o fuera.`,
+        });
       const bad = invalidDayRates(b.dayRates ?? [], b.from, b.to);
       if (bad) return invalid({ dayRates: bad });
       const badTiers = invalidPersonRates(b.preciosPersonas);
@@ -1942,7 +1944,7 @@ async function handle(method: string, path: string, opts: MockRequest): Promise<
       }
       const active = r.status !== "cancelled";
       if (active && !unitFree(occ(db), units, r.cabinTypeId, r.unit, r.checkIn, r.checkOut)) {
-        results.push({ ref: r.ref, ok: false, error: "Las fechas ya están ocupadas en esa cabaña." });
+        results.push({ ref: r.ref, ok: false, error: "Las fechas ya están ocupadas en ese alojamiento." });
         continue;
       }
       const total = Math.round(r.total);

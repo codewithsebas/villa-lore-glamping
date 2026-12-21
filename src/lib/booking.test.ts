@@ -47,7 +47,7 @@ describe("computeQuote", () => {
     expect(q).toMatchObject({ nights: 3, seasonNights: 1, base: 160_000 + 200_000 + 160_000 });
   });
 
-  it("ignora temporadas inactivas o de otra cabaña", () => {
+  it("ignora temporadas inactivas o de otro alojamiento", () => {
     const seasons = [
       season({ from: "2026-11-01", to: "2026-11-30", activa: false }),
       season({ from: "2026-11-01", to: "2026-11-30", cabinTypeId: "familiar" }),
@@ -251,7 +251,7 @@ describe("validateReservation", () => {
     expect(validateReservation({ ...base, checkOut: "2026-12-20" }, types, "2026-11-01").checkIn).toBeDefined();
   });
 
-  it("rechaza más huéspedes que la capacidad de la cabaña", () => {
+  it("rechaza más huéspedes que la capacidad del alojamiento", () => {
     expect(validateReservation({ ...base, adults: 3 }, types, "2026-11-01").adults).toBe("Máximo 2 personas.");
   });
 });

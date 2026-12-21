@@ -24,7 +24,7 @@ const DOCS: { value: DocType; label: string }[] = [
 
 const ERRORS: Record<string, string> = {
   STAY_UNAVAILABLE: "Esa noche de Booking ya tiene datos o ya no existe. Actualiza el calendario.",
-  DATES_UNAVAILABLE: "Ya hay una reserva confirmada en esa cabaña y esas fechas. Revísala antes de completar esta.",
+  DATES_UNAVAILABLE: "Ya hay una reserva confirmada en ese alojamiento y esas fechas. Revísala antes de completar esta.",
   DUPLICATE: "Ya existe una reserva con ese número de Booking.",
   NEEDS_CONNECTION: "Necesitas conexión para enlazar con Booking.",
   NOT_FOUND: "Esa noche de Booking ya no existe. Actualiza el calendario.",

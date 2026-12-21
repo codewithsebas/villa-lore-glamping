@@ -31,7 +31,7 @@ export function BookingView() {
   return (
     <div className="flex flex-col gap-5">
       <header {...enter(0)} className="min-w-0">
-        <p className="text-[13px] font-medium text-ink-muted">Conexión con Booking.com por calendario (iCal), una por cabaña y en los dos sentidos</p>
+        <p className="text-[13px] font-medium text-ink-muted">Conexión con Booking.com por calendario (iCal), una por alojamiento y en los dos sentidos</p>
         <h1 className="mt-1 text-[clamp(1.5rem,2.4vw,2rem)] leading-tight font-semibold tracking-[-0.025em] text-ink">{MODULES.booking.label}</h1>
       </header>
 

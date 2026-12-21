@@ -71,7 +71,7 @@ export function FinanceView() {
             <Combobox
               value={cabinId}
               onChange={setCabinId}
-              options={[{ value: "", label: "Todas las cabañas" }, ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre }))]}
+              options={[{ value: "", label: "Todos los alojamientos" }, ...data.cabinTypes.map((c) => ({ value: c.id, label: c.nombre }))]}
               icon={<HomeIcon size={14} className="text-ink-muted" />}
             />
           </div>
@@ -138,7 +138,7 @@ export function FinanceView() {
           <StaysMeter stays={now.stays} />
         </div>
         <div {...enter(5)} className="min-w-0 xl:col-span-4">
-          <Ranking id="fi-cabin" title="¿Qué cabaña genera más?" subtitle="Dinero recibido en el periodo" rows={now.byCabin} total={now.received} />
+          <Ranking id="fi-cabin" title="¿Qué alojamiento genera más?" subtitle="Dinero recibido en el periodo" rows={now.byCabin} total={now.received} />
         </div>
         <div {...enter(5.5)} className="min-w-0 xl:col-span-4">
           <Ranking

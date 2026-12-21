@@ -100,7 +100,7 @@ test("crear y luego editar un bloqueo sin enviar se compacta en una sola creaciÃ
   expect(data).toEqual([{ id, to_date: "2097-05-03", notes: `${TAG}-v2` }]);
 });
 
-test("cabaÃ±a: editar, ordenar, fotos", async () => {
+test("alojamiento: editar, ordenar, fotos", async () => {
   await offline();
   await run("cabin.update", {
     id: cabin,

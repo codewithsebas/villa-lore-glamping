@@ -32,7 +32,7 @@ async function columns(sb: Db, b: BathroomInput) {
     const unit = type && b.unit ? Number(b.unit) : null;
     if (type) {
       const { units } = await loadCabinTypes(sb);
-      if (!(type in units)) fields.cabinTypeId = "Esa cabaña no existe.";
+      if (!(type in units)) fields.cabinTypeId = "Ese alojamiento no existe.";
       else if (unit !== null && (!Number.isInteger(unit) || unit < 1 || unit > (units[type] ?? 0))) fields.unit = "Esa unidad no existe.";
     }
     row.cabin_type_id = type;

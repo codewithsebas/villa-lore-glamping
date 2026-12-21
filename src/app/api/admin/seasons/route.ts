@@ -29,7 +29,7 @@ async function clean(sb: Db, b: SeasonInput | null) {
     .eq("id", String(b.cabinTypeId ?? ""))
     .maybeSingle()
     .throwOnError();
-  if (!cabin) errors.cabinTypeId = "Elige una cabaña.";
+  if (!cabin) errors.cabinTypeId = "Elige un alojamiento.";
   if (Object.keys(errors).length) return { errors };
   return {
     row: {
@@ -60,7 +60,7 @@ async function overlapping(sb: Db, b: SeasonInput) {
   const { data } = await q.throwOnError();
   return data.find((s) => seasonsClash({ from: s.from_date, to: s.to_date }, b))?.nombre ?? null;
 }
-const clashText = (nombre: string) => `Se cruza a medias con la temporada activa "${nombre}" de la misma cabaña. Puede ir completa dentro de ella o fuera.`;
+const clashText = (nombre: string) => `Se cruza a medias con la temporada activa "${nombre}" del mismo alojamiento. Puede ir completa dentro de ella o fuera.`;
 
 const done = async (sb: Db) => {
   revalidatePath("/", "layout");

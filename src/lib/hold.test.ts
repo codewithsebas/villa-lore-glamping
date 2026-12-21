@@ -25,14 +25,14 @@ const res = (code: string, unit: number, status: ReservationStatus = "pending_de
 const web = (reservations: Occupancy["reservations"]): Occupancy => ({ reservations, blocks: offWebBlocks([type], CI, CO) });
 const next = (rs: Occupancy["reservations"]) => findUnit(web(rs), 4, "estandar", CI, CO);
 
-describe("sin sobreventa: una reserva aparta su cabaña desde que se crea", () => {
-  it("tres reservas seguidas por la web para las mismas noches: dos cabañas distintas y la tercera no cabe", () => {
+describe("sin sobreventa: una reserva aparta su alojamiento desde que se crea", () => {
+  it("tres reservas seguidas por la web para las mismas noches: dos alojamientos distintos y la tercera no cabe", () => {
     expect(next([])).toBe(1);
     expect(next([res("A", 1)])).toBe(2);
     expect(next([res("A", 1), res("B", 2)])).toBe(0);
     expect(availability(web([res("A", 1), res("B", 2)]), [type], { estandar: 4 }, CI, CO, 2).options[0]).toMatchObject({ available: false, unitsLeft: 0 });
   });
-  it("al vencer o cancelarse, la cabaña vuelve a quedar libre", () => {
+  it("al vencer o cancelarse, el alojamiento vuelve a quedar libre", () => {
     expect(next([res("A", 1, "expired"), res("B", 2)])).toBe(1);
     expect(next([res("A", 1), res("B", 2, "cancelled")])).toBe(2);
   });

@@ -270,7 +270,7 @@ function ReservationView({ r, modal = false }: { r: Reservation; modal?: boolean
     <div className="flex flex-wrap items-center gap-2">
       <StatusPill status={r.status} size="sm" />
       <SyncMark entity={`reservations:${r.code}`} />
-      {inGroup && <Badge tone="info">{`Grupo ${r.groupCode} · ${plural(group.length, "cabaña", "cabañas")}`}</Badge>}
+      {inGroup && <Badge tone="info">{`Grupo ${r.groupCode} · ${plural(group.length, "alojamiento", "alojamientos")}`}</Badge>}
       <Badge tone="neutral">{createdShort(r, now)}</Badge>
       {isFromBooking(r) ? (
         <Badge tone="neutral" icon={<BookingIcon size={12} />}>
@@ -359,7 +359,7 @@ function ReservationView({ r, modal = false }: { r: Reservation; modal?: boolean
               action: cardAction("reschedule", "Cambiar fechas"),
             },
             {
-              label: "Cabaña",
+              label: "Alojamiento",
               value: unitName(cabinType, r.unit) || unitLabel(cabinType, r.unit),
               hint: cabinType?.nombre ?? "",
               icon: <HomeIcon size={16} />,
@@ -998,7 +998,7 @@ function GroupCard({ r, group }: { r: Reservation; group: Reservation[] }) {
   return (
     <Panel
       id="dt-group"
-      title={`Reserva de ${plural(group.length, "cabaña", "cabañas")}`}
+      title={`Reserva de ${plural(group.length, "alojamiento", "alojamientos")}`}
       subtitle={`Código del huésped: ${r.groupCode}. El pago, el plazo y los correos son de todo el grupo.`}
     >
       <ul className="flex flex-col gap-1.5">
@@ -1059,7 +1059,7 @@ function HoldCard({ r }: { r: Reservation }) {
             : code === "NO_AVAILABILITY" || code === "DATES_UNAVAILABLE"
               ? "Esas fechas ya no están libres: reprográmala o crea una reserva nueva."
               : code === "NEEDS_CONNECTION"
-                ? "En una reserva con varias cabañas, se cambia con conexión."
+                ? "En una reserva con varios alojamientos, se cambia con conexión."
                 : "No se pudo guardar. Inténtalo de nuevo.",
         );
         return;
@@ -1083,8 +1083,8 @@ function HoldCard({ r }: { r: Reservation }) {
         title={expired ? "Venció sin abono" : "Apartada, sin confirmar"}
         subtitle={
           expired
-            ? "No llegó el abono a tiempo y la cabaña quedó libre. Si el huésped todavía quiere venir, reactívala: si hay cabaña libre, queda apartada otras 24 horas."
-            : `La cabaña está apartada hasta el ${period(fmtHold(r.depositDueAt))} Si para entonces no hay abono, la reserva vence y la cabaña queda libre. Con un comprobante por revisar no vence antes de la llegada.`
+            ? "No llegó el abono a tiempo y el alojamiento quedó libre. Si el huésped todavía quiere venir, reactívala: si hay alojamiento libre, queda apartada otras 24 horas."
+            : `El alojamiento está apartado hasta el ${period(fmtHold(r.depositDueAt))} Si para entonces no hay abono, la reserva vence y el alojamiento queda libre. Con un comprobante por revisar no vence antes de la llegada.`
         }
         actions={
           !late && !maxed ? (
@@ -1109,7 +1109,7 @@ const PAY_ERRORS: Record<string, string> = {
   DATES_UNAVAILABLE: "Esas fechas ya no están libres: la reserva no se puede reactivar.",
   NOT_APPLICABLE: "En su estado actual la reserva no admite pagos.",
   INVALID_TRANSITION: "La reserva cambió mientras tanto. Ciérralo y vuelve a intentarlo.",
-  NEEDS_CONNECTION: "Los pagos de una reserva con varias cabañas se registran con conexión.",
+  NEEDS_CONNECTION: "Los pagos de una reserva con varios alojamientos se registran con conexión.",
 };
 
 // Pago recibido en persona: todo lo que falta, el abono del 30 % o un valor a elección, con el medio (efectivo o
@@ -1189,7 +1189,7 @@ export function useReservationActions(r: Reservation) {
   }
   const move: Action = {
     id: "move",
-    label: "Cambiar de cabaña",
+    label: "Cambiar de alojamiento",
     hint: "Mismas fechas y mismo valor",
     primary: false,
     danger: false,
@@ -1213,7 +1213,7 @@ export function useReservationActions(r: Reservation) {
     hint: priceFromChannel(r) ? "Nombre de quienes vienen; lo adicional se cobra en la finca" : "Nombre de quienes vienen con el titular",
     primary: false,
     danger: false,
-    disabled: full ? `La cabaña está llena: admite hasta ${plural(capacity, "persona", "personas")}` : undefined,
+    disabled: full ? `El alojamiento está lleno: admite hasta ${plural(capacity, "persona", "personas")}` : undefined,
     run: () => setAddingGuests(true),
   };
   if (r.status === "checked_in") actions.push(move, addGuests, adjust);
@@ -1226,7 +1226,7 @@ export function useReservationActions(r: Reservation) {
         ci: r.checkIn,
         co: r.checkOut,
         marks: typeMarks(data.reservations, busyBlocks(data), r.cabinTypeId, units, today, addDays(today, 365), r.code),
-        text: "Elige las nuevas fechas. Se valida la disponibilidad de la misma cabaña y se recalcula el total con las tarifas vigentes (lo ya pagado se conserva).",
+        text: "Elige las nuevas fechas. Se valida la disponibilidad del mismo alojamiento y se recalcula el total con las tarifas vigentes (lo ya pagado se conserva).",
       }),
     );
     const refund = m.depositPaidAt ? "El abono recibido no es reembolsable según las políticas." : "Las fechas quedarán libres.";
@@ -1236,18 +1236,18 @@ export function useReservationActions(r: Reservation) {
       // La principal lleva el código del grupo: se cancela con todas. Las demás pueden salir solas.
       if (r.code !== r.groupCode)
         actions.push(
-          act("Cancelar esta cabaña", "cancel", {
+          act("Cancelar este alojamiento", "cancel", {
             hint: "Sale del grupo y libera sus fechas",
             danger: true,
-            text: `${r.code} · ${cabin} sale de la reserva ${r.groupCode} y sus fechas quedan libres. Lo pagado por esta cabaña se queda con ella. El huésped recibe un correo.`,
+            text: `${r.code} · ${cabin} sale de la reserva ${r.groupCode} y sus fechas quedan libres. Lo pagado por este alojamiento se queda con ella. El huésped recibe un correo.`,
           }),
         );
       actions.push(
         act("Cancelar todo el grupo", "cancel", {
-          hint: "Cancela todas las cabañas del grupo",
+          hint: "Cancela todos los alojamientos del grupo",
           danger: true,
           group: true,
-          text: `${r.groupCode} · ${plural(group.length, "cabaña", "cabañas")}. ${refund}`,
+          text: `${r.groupCode} · ${plural(group.length, "alojamiento", "alojamientos")}. ${refund}`,
         }),
       );
     }

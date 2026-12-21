@@ -63,7 +63,7 @@ const LG = "hidden lg:table-cell";
 const ACTIONS: Column = { label: "Acciones", right: true };
 export const RESERVATION_COLUMNS: Column[] = [
   { label: "Huésped" },
-  { label: "Cabaña", show: LG },
+  { label: "Alojamiento", show: LG },
   { label: "Estadía", show: MD },
   { label: "Estado" },
   { label: "Pago", show: SM },
@@ -73,14 +73,14 @@ export const RESERVATION_COLUMNS: Column[] = [
 ];
 export const RECEIVED_COLUMNS: Column[] = [
   { label: "Huésped" },
-  { label: "Cabaña", show: LG },
+  { label: "Alojamiento", show: LG },
   { label: "Fecha", show: MD },
   { label: "Concepto", show: SM },
   { label: "Valor", right: true },
 ];
 export const DUE_COLUMNS: Column[] = [
   { label: "Huésped" },
-  { label: "Cabaña", show: LG },
+  { label: "Alojamiento", show: LG },
   { label: "Llegada", show: MD },
   { label: "Estado", show: SM },
   { label: "Por cobrar", right: true },

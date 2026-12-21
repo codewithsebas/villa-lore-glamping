@@ -51,7 +51,7 @@ export function MonthGrid({ month, rows, today, onPick }: { month: string; rows:
           const states = rows.map((u) => ({ u, s: stateOf(u, d) }));
           const freeCount = states.filter((x) => x.s.kind === "free").length;
           const arrivals = data.reservations.filter((r) => r.checkIn === d && rows.some((u) => occupies(r, u))).length;
-          const summary = `${fmtDate(d, true)}: ${freeCount === 0 ? "sin cabañas libres" : `${freeCount} de ${rows.length} libres`}${arrivals ? `, ${plural(arrivals, "llegada", "llegadas")}` : ""}`;
+          const summary = `${fmtDate(d, true)}: ${freeCount === 0 ? "sin alojamientos libres" : `${freeCount} de ${rows.length} libres`}${arrivals ? `, ${plural(arrivals, "llegada", "llegadas")}` : ""}`;
           return (
             <button
               key={d}

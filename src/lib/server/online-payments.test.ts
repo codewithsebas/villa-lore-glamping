@@ -30,7 +30,7 @@ describe("opciones de pago en línea", () => {
     expect(op.payOptions([row({ status: "cancelled", total: 400000, deposit: 120000 })])).toEqual([]);
   });
 
-  it("abono del 100 %: solo el total; un grupo suma sus cabañas (sin las canceladas)", () => {
+  it("abono del 100 %: solo el total; un grupo suma sus alojamientos (sin los cancelados)", () => {
     expect(op.payOptions([row({ status: "pending_deposit", total: 300000, deposit: 300000 })])).toEqual([{ kind: "full", amount: 300000 }]);
     expect(
       op.payOptions([

@@ -140,12 +140,12 @@ export function CabinsSkeleton() {
         title={MODULES.cabanas.label}
         actions={
           <Btn variant="primary" icon={<PlusIcon size={14} />}>
-            Nueva cabaña
+            Nuevo alojamiento
           </Btn>
         }
       />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <Dark label="Cabañas para reservar" icon={<HomeIcon size={16} />} className="xl:col-span-5">
+        <Dark label="Alojamientos para reservar" icon={<HomeIcon size={16} />} className="xl:col-span-5">
           <p className="flex items-baseline gap-2">
             <DarkBig w="1.5ch" />
             <Line w="7ch" tone="dark" className="text-[15px]" />
@@ -156,7 +156,7 @@ export function CabinsSkeleton() {
         </Dark>
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:col-span-7">
           <Tile icon={<TagIcon size={15} />} label="Precio base por noche" value="text-[24px] leading-tight" w="12ch" />
-          <Tile icon={<UsersIcon size={15} />} label="Reservas en todas las cabañas" value="text-[24px] leading-tight" w="3ch" />
+          <Tile icon={<UsersIcon size={15} />} label="Reservas en todos los alojamientos" value="text-[24px] leading-tight" w="3ch" />
         </div>
       </div>
       <ol className="flex flex-col gap-3">
@@ -175,7 +175,7 @@ export function CabinEditorSkeleton() {
         title=""
         actions={
           <Btn variant="ghost" icon={<ArrowLeftIcon size={15} />}>
-            Volver a cabañas
+            Volver a alojamientos
           </Btn>
         }
       />
@@ -191,12 +191,12 @@ export function CabinEditorSkeleton() {
           <CardSk title="Capacidad y precio base" subtitle="Las temporadas con precio especial se configuran en Tarifas." icon={<UsersIcon size={18} />}>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FieldSk label="Capacidad máxima" hint />
-              <FieldSk label="Cabañas de este tipo" hint />
+              <FieldSk label="Alojamientos de este tipo" hint />
               <FieldSk label="Noche para 2" />
               <FieldSk label="Persona adicional por noche" hint />
             </div>
           </CardSk>
-          <CardSk title="Características" subtitle="Aparecen como etiquetas en la tarjeta de la cabaña." icon={<TagIcon size={18} />}>
+          <CardSk title="Características" subtitle="Aparecen como etiquetas en la tarjeta del alojamiento." icon={<TagIcon size={18} />}>
             <span className="flex flex-wrap gap-1.5">
               {[90, 120, 80, 110, 96].map((w, i) => (
                 <Pill key={i} w={`${w}px`} className="h-[28px]" />
@@ -315,7 +315,7 @@ export function RatesSkeleton() {
         </div>
         <div className="hidden overflow-hidden rounded-[20px] bg-paper ring-1 ring-line lg:block">
           <div className="grid grid-cols-[1.4fr_1fr_repeat(4,minmax(0,1fr))_120px] border-b border-line bg-canvas/70 text-[12px] font-semibold text-ink-muted">
-            {["Cabaña", "Días", "1 persona", "2 personas", "3 personas", "4 personas", ""].map((h, i) => (
+            {["Alojamiento", "Días", "1 persona", "2 personas", "3 personas", "4 personas", ""].map((h, i) => (
               <span key={i} className={`px-3 py-2.5 first:px-4 ${i > 1 ? "text-right" : ""}`}>
                 {h}
               </span>
@@ -411,7 +411,7 @@ export function BlocksSkeleton() {
           <div className="flex flex-wrap items-center gap-2">
             <Seg
               options={[
-                { label: "Cabañas", icon: <HomeIcon size={14} /> },
+                { label: "Alojamientos", icon: <HomeIcon size={14} /> },
                 { label: "Baños", icon: <BathIcon size={14} /> },
               ]}
             />
@@ -466,7 +466,7 @@ export function BlocksSkeleton() {
       </Box>
       <div className="flex flex-wrap items-center gap-2">
         <div className="w-full sm:max-w-[320px] sm:flex-1">
-          <Search placeholder="Cabaña, motivo o nota" />
+          <Search placeholder="Alojamiento, motivo o nota" />
         </div>
         <div className="w-full sm:w-[210px]">{cabinCombo}</div>
         <Seg className="sm:ml-auto" options={["Vigentes", "Finalizados", "Todos"]} />
@@ -574,7 +574,7 @@ export function FinanceSkeleton() {
           </div>
         </Box>
         {[
-          { title: "¿Qué cabaña genera más?", subtitle: "Dinero recibido en el periodo" },
+          { title: "¿Qué alojamiento genera más?", subtitle: "Dinero recibido en el periodo" },
           { title: "¿Quién reserva?", subtitle: "Pareja, familia (con niños), grupo (3 o más adultos) o individual" },
         ].map((r) => (
           <Box key={r.title} title={r.title} subtitle={r.subtitle} className="xl:col-span-4">
@@ -661,7 +661,7 @@ export function TermsSkeleton() {
           <Block className="h-2 rounded-full" />
           <Line w="70%" className="text-[12.5px]" />
         </Box>
-        <Box title="Con este abono, en cada cabaña" subtitle="Precio base en pareja (sin temporadas ni personas adicionales)" className="xl:col-span-12">
+        <Box title="Con este abono, en cada alojamiento" subtitle="Precio base en pareja (sin temporadas ni personas adicionales)" className="xl:col-span-12">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {[0, 1, 2].map((i) => (
               <Block key={i} className="h-[92px] rounded-[16px]" />
@@ -1145,7 +1145,7 @@ export function ReservationDetailSkeleton() {
             {(
               [
                 ["Estadía", <CalendarIcon key="i" size={16} />, "11ch"],
-                ["Cabaña", <HomeIcon key="i" size={16} />, "8ch"],
+                ["Alojamiento", <HomeIcon key="i" size={16} />, "8ch"],
                 ["Pagado", <WalletIcon key="i" size={16} />, "8ch"],
                 ["Huéspedes", <UsersIcon key="i" size={16} />, "2ch"],
                 ["Siguiente paso", <ClockIcon key="i" size={16} />, "10ch"],

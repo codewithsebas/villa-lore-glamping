@@ -78,7 +78,7 @@ export const MODULES: Record<ModuleId, Module> = {
     group: "Principal",
     description: "Lo que pasa hoy, lo que falta por cobrar y las próximas llegadas.",
   },
-  calendario: { label: "Calendario", href: "/admin/calendario", icon: CalendarIcon, group: "Reservas", description: "Ocupación por cabaña y por día." },
+  calendario: { label: "Calendario", href: "/admin/calendario", icon: CalendarIcon, group: "Reservas", description: "Ocupación por alojamiento y por día." },
   notificaciones: {
     label: "Notificaciones",
     href: "/admin/notificaciones",
@@ -114,7 +114,7 @@ export const MODULES: Record<ModuleId, Module> = {
     href: "/admin/booking",
     icon: BookingIcon,
     group: "Principal",
-    description: "Conexión con Booking.com por calendario (iCal): una por cabaña, en los dos sentidos.",
+    description: "Conexión con Booking.com por calendario (iCal): una por alojamiento, en los dos sentidos.",
   },
   importar: {
     label: "Importar reservas",
@@ -126,11 +126,11 @@ export const MODULES: Record<ModuleId, Module> = {
     off: true,
   },
   cabanas: {
-    label: "Cabañas",
+    label: "Alojamientos",
     href: "/admin/cabanas",
     icon: HomeIcon,
     group: "Alojamiento",
-    description: "Cabañas que se ofrecen en el sitio: información, capacidad, fotos y baños.",
+    description: "Alojamientos que se ofrecen en el sitio: información, capacidad, fotos y baños.",
     perm: "cabins",
   },
   tarifas: {
@@ -138,7 +138,7 @@ export const MODULES: Record<ModuleId, Module> = {
     href: "/admin/tarifas",
     icon: TagIcon,
     group: "Alojamiento",
-    description: "Precio base por cabaña y temporadas con precio especial.",
+    description: "Precio base por alojamiento y temporadas con precio especial.",
     perm: "rates",
   },
   decoraciones: {
@@ -154,7 +154,7 @@ export const MODULES: Record<ModuleId, Module> = {
     href: "/admin/bloqueos",
     icon: BanIcon,
     group: "Alojamiento",
-    description: "Fechas cerradas de las cabañas, baños y su estado.",
+    description: "Fechas cerradas de los alojamientos, baños y su estado.",
   },
   finanzas: {
     label: "Finanzas",

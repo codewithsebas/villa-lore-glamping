@@ -13,7 +13,7 @@ const c = mergeSite(defaultContent.settings, defaultContent.policies, defaultCon
 const stay = {
   nombre: "Laura <b>Gómez</b>",
   codigo: "VLG-7W9DX",
-  cabana: "Cabaña Doble",
+  cabana: "Alojamiento Doble",
   checkIn: "2026-12-10",
   checkOut: "2026-12-12",
   adultos: 2,
@@ -177,9 +177,9 @@ describe("colores del sitio en los correos", async () => {
     for (const t of THEME_PRESETS) for (const v of Object.values(emailPalette(t.theme))) expect(v).toMatch(/^#[0-9a-f]{6}$/i);
   });
   it("un dato del huésped no puede formar un marcador de color", () => {
-    const html = ended(c, { ...d, cabana: "Cabaña %%bg%%" }).html;
-    expect(html).toContain("Cabaña &#37;&#37;bg&#37;&#37;");
-    expect(html).not.toContain(`Cabaña ${THEME_PRESETS[0].theme.bg}`);
+    const html = ended(c, { ...d, cabana: "Alojamiento %%bg%%" }).html;
+    expect(html).toContain("Alojamiento &#37;&#37;bg&#37;&#37;");
+    expect(html).not.toContain(`Alojamiento ${THEME_PRESETS[0].theme.bg}`);
   });
   it("la vista previa clara quita el bloque oscuro aunque cambien los colores", () => {
     const html = ended({ ...c, theme: bosque }, d).html;

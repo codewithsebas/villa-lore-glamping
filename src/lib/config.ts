@@ -28,8 +28,8 @@ export const config = {
   siteUrl: "https://villaloreglamping.com",
   tagline: "Finca agroturística frente al Nevado del Ruiz",
   // Pendientes: los da el cliente (Booking solo los muestra después de reservar).
-  whatsapp: "{WHATSAPP}",
-  phones: ["{TELEFONO}"],
+  whatsapp: "573112375454",
+  phones: ["311 237 5454"],
   // Finca a unos 20 minutos de Murillo (coordenadas del mapa de Booking).
   address: "Vereda {VEREDA}, Murillo, Tolima, Colombia",
   street: "Vereda {VEREDA}",
@@ -121,6 +121,6 @@ export const config = {
 export const fallbackCabins = Object.values(config.cabins);
 
 // "Cabaña Bungalow" → "Bungalow"
-export const shortCabinName = (full: string) => full.replace(/^Cabaña\s+/i, "");
+export const shortCabinName = (full: string) => full.replace(/^Alojamiento\s+/i, "");
 
 export const isMockApi = process.env.NEXT_PUBLIC_USE_MOCK_API === "1";

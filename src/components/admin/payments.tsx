@@ -211,7 +211,7 @@ function Tile({ order, icon, label, value, hint, tone = "" }: { order: number; i
 }
 
 const cabinOptions = (cabins: { id: string; nombre: string }[]) => [
-  { value: "", label: "Todas las cabañas" },
+  { value: "", label: "Todos los alojamientos" },
   ...cabins.map((c) => ({ value: c.id, label: c.nombre })),
 ];
 
@@ -286,7 +286,7 @@ function ReceivedTab() {
     download(
       `pagos-${period.range.from}-a-${period.range.to}.csv`,
       csv([
-        ["Fecha", "Reserva", "Huésped", "Cabaña", "Concepto", "Valor"],
+        ["Fecha", "Reserva", "Huésped", "Alojamiento", "Concepto", "Valor"],
         ...rows.map((p) => [
           p.date,
           p.r.code,

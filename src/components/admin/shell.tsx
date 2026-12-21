@@ -246,7 +246,7 @@ function ConfirmDialog({
           </dl>
         )}
         {cf.reschedule && (
-          <Field label="Nuevas fechas" hint="Los días con punto rojo ya no tienen cabañas libres de este tipo.">
+          <Field label="Nuevas fechas" hint="Los días con punto rojo ya no tienen alojamientos libres de este tipo.">
             {(p) => (
               <DateRangePicker
                 id="cf-first"
@@ -491,8 +491,8 @@ function crumbsFor(pathname: string, data: AdminData): Crumb[] {
         ? (data.reservations.find((r) => r.clientKey === clientKeyOf(seg))?.guest.fullName ?? "Cliente")
         : mod === "cabanas"
           ? seg === "nueva"
-            ? "Nueva cabaña"
-            : `Editar ${data.cabinTypes.find((c) => c.id === seg)?.nombre ?? "cabaña"}`
+            ? "Nuevo alojamiento"
+            : `Editar ${data.cabinTypes.find((c) => c.id === seg)?.nombre ?? "alojamiento"}`
           : mod === "contenido"
             ? (CONTENT_SECTIONS.find((s) => s.id === seg)?.label ?? "Sección")
             : mod === "configuracion"

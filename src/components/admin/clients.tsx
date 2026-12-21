@@ -709,7 +709,7 @@ function ClientFile({ c }: { c: ClientSummary }) {
           </Panel>
 
           <Panel id="cl-notes" title="Preferencias y observaciones">
-            <Field label="Preferencias" hint="Útil para su próxima visita: cabaña favorita, horarios, alergias, ocasiones especiales.">
+            <Field label="Preferencias" hint="Útil para su próxima visita: alojamiento favorito, horarios, alergias, ocasiones especiales.">
               {(fp) => (
                 <textarea
                   {...fp}
@@ -834,7 +834,7 @@ function ClientData({ c, money }: { c: ClientSummary; money: boolean }) {
         <Facts
           rows={[
             { k: "Llegó por", v: sourceLabel(first) },
-            { k: "Cabaña preferida", v: favorite ? cabinLabel(favorite) : "—" },
+            { k: "Alojamiento preferido", v: favorite ? cabinLabel(favorite) : "—" },
             { k: "Mascota", v: c.reservations.some((r) => r.pet?.hasPet) ? "Ha venido con mascota" : "Sin mascota" },
             { k: "Canceladas o vencidas", v: dropped },
             ...(money
