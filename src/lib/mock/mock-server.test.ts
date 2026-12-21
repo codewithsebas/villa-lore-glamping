@@ -28,22 +28,22 @@ describe("modo simulado: superadministrador y registro de actividad", () => {
   });
 
   it("un administrador no crea superadministradores ni ve el registro", async () => {
-    await login("jefe@condor.test");
+    await login("jefe@villalore.test");
     const created = await mockRequest("POST", "/admin/employees", {
-      body: { email: "s@condor.test", name: "Súper", role: "superadmin", password: "12345678" },
+      body: { email: "s@villalore.test", name: "Súper", role: "superadmin", password: "12345678" },
     });
     expect(created.status).toBe(403);
     expect((await mockRequest("GET", "/admin/activity", {})).status).toBe(403);
   });
 
   it("un superadministrador crea uno y el administrador no puede cambiarlo", async () => {
-    await login("super@condor.test");
-    const r = await mockRequest("POST", "/admin/employees", { body: { email: "s2@condor.test", name: "Otra", role: "superadmin", password: "12345678" } });
+    await login("super@villalore.test");
+    const r = await mockRequest("POST", "/admin/employees", { body: { email: "s2@villalore.test", name: "Otra", role: "superadmin", password: "12345678" } });
     expect(r.status).toBe(201);
-    const target = (r.data as Employee[]).find((e) => e.email === "s2@condor.test")!;
+    const target = (r.data as Employee[]).find((e) => e.email === "s2@villalore.test")!;
 
     await mockRequest("POST", "/admin/logout", {});
-    await login("jefe@condor.test");
+    await login("jefe@villalore.test");
     // El administrador entra con otra cuenta del mismo navegador: la lista simulada se conserva.
     expect((await mockRequest("PUT", "/admin/employees", { body: { id: target.id, active: false } })).status).toBe(403);
     expect((await mockRequest("PUT", "/admin/employees", { body: { id: target.id, role: "admin" } })).status).toBe(403);
@@ -51,9 +51,9 @@ describe("modo simulado: superadministrador y registro de actividad", () => {
   });
 
   it("registra inicios de sesión y cambios, y los filtra", async () => {
-    await login("super@condor.test");
-    await mockRequest("POST", "/admin/login", { body: { email: "nadie@condor.test", password: "" } }); // fallido
-    await mockRequest("POST", "/admin/employees", { body: { email: "r@condor.test", name: "Recep", role: "recepcion", password: "12345678" } });
+    await login("super@villalore.test");
+    await mockRequest("POST", "/admin/login", { body: { email: "nadie@villalore.test", password: "" } }); // fallido
+    await mockRequest("POST", "/admin/employees", { body: { email: "r@villalore.test", name: "Recep", role: "recepcion", password: "12345678" } });
 
     const sessions = (await mockRequest("GET", "/admin/activity", { query: { view: "sessions" } })).data as ActivityPage;
     expect(sessions.items.map((e) => e.action)).toEqual(["login_failed", "login"]);
@@ -95,7 +95,7 @@ describe("sin sobreventa por la API", () => {
   };
 
   it("cada reserva toma una cabaña distinta y, sin cabañas libres, la siguiente se rechaza; al cancelar una, se libera", async () => {
-    await login("super@condor.test");
+    await login("super@villalore.test");
     expect([(await book()).status, (await book()).status]).toEqual([201, 201]);
     expect((await units()).sort()).toEqual([1, 2]);
     const third = await book();

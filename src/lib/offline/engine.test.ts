@@ -10,7 +10,7 @@ const quote = { base: 1000, extraGuests: 0, extraAmount: 0, total: 1000, deposit
 
 const reservation = (over: Partial<Reservation> = {}): Reservation =>
   ({
-    code: "ECR-AAAAA",
+    code: "VLG-AAAAA",
     version: 1,
     status: "confirmed",
     cabinTypeId: "c1",
@@ -185,7 +185,7 @@ describe("escribir sin conexión", () => {
       reason: "Mantenimiento",
       notes: "",
     });
-    expect((withReservation.data as { error: string; conflicts: string[] }).conflicts).toEqual(["ECR-AAAAA"]);
+    expect((withReservation.data as { error: string; conflicts: string[] }).conflicts).toEqual(["VLG-AAAAA"]);
     expect(engine.status.pending).toBe(0);
   });
 
@@ -194,7 +194,7 @@ describe("escribir sin conexión", () => {
     const store = await openStore(me.id);
     const engine = (await SyncEngine.open({ store, transport: srv.transport, me: { ...me, role: "recepcion" }, initial: initial(), online: false }))!;
     expect((await engine.mutate("block.delete", { id: "b1" })).status).toBe(403);
-    expect((await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "cancel" })).status).toBe(403);
+    expect((await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "cancel" })).status).toBe(403);
     expect(engine.status.pending).toBe(0);
   });
 });
@@ -229,8 +229,8 @@ describe("compactar", () => {
   it("los pagos nunca se compactan", async () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "balance", amount: 100 });
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "balance", amount: 200 });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "balance", amount: 100 });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "balance", amount: 200 });
     expect(engine.status.pending).toBe(2);
     expect(engine.data.reservations[0].paid).toBe(300);
     expect(engine.data.payments).toHaveLength(2);
@@ -240,7 +240,7 @@ describe("compactar", () => {
 describe("sincronizar", () => {
   it("con conexión responde lo del servidor y el rechazo llega al formulario sin quedar en la cola", async () => {
     const srv = fakeServer();
-    srv.state.respond = () => ({ status: 409, data: { error: "RESERVATION_CONFLICT", conflicts: ["ECR-Z"] } });
+    srv.state.respond = () => ({ status: 409, data: { error: "RESERVATION_CONFLICT", conflicts: ["VLG-Z"] } });
     const { engine } = await start(srv);
     const r = await engine.mutate("block.update", {
       id: "b1",
@@ -260,8 +260,8 @@ describe("sincronizar", () => {
   it("envía en orden, con la misma clave en cada intento", async () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "note", text: "primera" });
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "note", text: "segunda" });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "note", text: "primera" });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "note", text: "segunda" });
     srv.state.respond = (_c, n) => (n === 1 ? { status: 500, data: null } : { status: 200, data: {} });
     await engine.probe();
     expect(srv.calls).toHaveLength(1);
@@ -279,7 +279,7 @@ describe("sincronizar", () => {
   it("una falla de red a mitad de la cola no pierde nada y continúa después", async () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "note", text: "a" });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "note", text: "a" });
     await engine.mutate("block.delete", { id: "b1" });
     let n = 0;
     srv.state.respond = () => {
@@ -314,7 +314,7 @@ describe("sincronizar", () => {
   it("aplica tombstones del servidor sin tocar lo pendiente", async () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "note", text: "mía" });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "note", text: "mía" });
     srv.state.pullRows = { upserts: {}, deletes: { blocks: ["b1"] } };
     await engine.probe();
     expect(engine.data.blocks).toHaveLength(0);
@@ -325,7 +325,7 @@ describe("sincronizar", () => {
     const { engine } = await start(srv, false);
     let lost = false;
     engine.onAuthLost = () => (lost = true);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "note", text: "a" });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "note", text: "a" });
     srv.state.respond = () => ({ status: 401, data: null });
     await engine.probe();
     expect(lost).toBe(true);
@@ -406,7 +406,7 @@ describe("conflictos", () => {
   it("dos personas hacen la misma transición: cuenta como hecha", async () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "checkin" });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "checkin" });
     srv.state.respond = () => ({ status: 422, data: { error: "INVALID_TRANSITION", status: "checked_in" } });
     await engine.probe();
     expect(engine.list()).toHaveLength(0);
@@ -415,8 +415,8 @@ describe("conflictos", () => {
   it("pago con otro pago de por medio: nunca se descarta solo y no se envía dos veces", async () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "balance", amount: 300 });
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "note", text: "depende" });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "balance", amount: 300 });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "note", text: "depende" });
     expect((engine.list()[0].payload as { basePaid: number }).basePaid).toBe(0);
     srv.state.respond = () => ({ status: 409, data: { error: "PAID_CHANGED", paid: 300 } });
     await engine.probe();
@@ -467,7 +467,7 @@ describe("reservas sin conexión", () => {
     const r = await engine.mutate<{ reservation: Reservation }>("reservation.create", input);
     expect(r.status).toBe(201);
     const made = r.data!.reservation;
-    expect(made.code).toMatch(/^ECR-[A-Z0-9]{5}$/);
+    expect(made.code).toMatch(/^VLG-[A-Z0-9]{5}$/);
     expect(made.unit).toBe(1);
     expect(made.quote.total).toBeGreaterThan(0);
     expect(engine.markOf(`reservations:${made.code}`)).toBe("pending");
@@ -497,10 +497,10 @@ describe("reservas sin conexión", () => {
     const srv = fakeServer();
     const { engine } = await start(srv, false);
     const g = reservation().guest;
-    await engine.mutate("reservation.guest", { code: "ECR-AAAAA", ...g, city: "Murillo" });
+    await engine.mutate("reservation.guest", { code: "VLG-AAAAA", ...g, city: "Murillo" });
     srv.state.respond = (_c, n) => (n === 1 ? { status: 409, data: { error: "VERSION_CONFLICT" } } : { status: 200, data: {} });
     srv.state.pullRows = {
-      upserts: { reservations: [{ key: "ECR-AAAAA", row: reservation({ version: 2, guest: { ...g, email: "nuevo@x.co" } }) }] },
+      upserts: { reservations: [{ key: "VLG-AAAAA", row: reservation({ version: 2, guest: { ...g, email: "nuevo@x.co" } }) }] },
       deletes: {},
     };
     await engine.probe();
@@ -513,7 +513,7 @@ describe("reservas sin conexión", () => {
 describe("cambiar de cabaña sin conexión", () => {
   it("cambia la cabaña y conserva las fechas y el valor", async () => {
     const { engine } = await start(fakeServer(), false);
-    const res = await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "move", cabinTypeId: "c1", unit: 2 });
+    const res = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "move", cabinTypeId: "c1", unit: 2 });
     expect(res.queued).toBe(true);
     const r = engine.data.reservations[0];
     expect([r.cabinTypeId, r.unit, r.checkIn, r.checkOut, r.quote.total]).toEqual(["c1", 2, "2099-02-01", "2099-02-03", 1000]);
@@ -521,9 +521,9 @@ describe("cambiar de cabaña sin conexión", () => {
 
   it("no deja pasar a una cabaña que no existe", async () => {
     const { engine } = await start(fakeServer(), false);
-    const taken = await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "move", cabinTypeId: "c1", unit: 3 });
+    const taken = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "move", cabinTypeId: "c1", unit: 3 });
     expect(taken.status).toBe(400);
-    await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "move", cabinTypeId: "c1", unit: 2 });
+    await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "move", cabinTypeId: "c1", unit: 2 });
     expect(engine.data.reservations[0].unit).toBe(2);
   });
 });
@@ -531,7 +531,7 @@ describe("cambiar de cabaña sin conexión", () => {
 describe("editar personas y valor sin conexión", () => {
   it("cambia las personas y el valor, y conserva fechas y cabaña", async () => {
     const { engine } = await start(fakeServer(), false);
-    const res = await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "adjust", adults: 3, children: 1, total: 1500 });
+    const res = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "adjust", adults: 3, children: 1, total: 1500 });
     expect(res.queued).toBe(true);
     const r = engine.data.reservations[0];
     expect([r.adults, r.children, r.quote.total, r.checkIn, r.unit]).toEqual([3, 1, 1500, "2099-02-01", 1]);
@@ -539,7 +539,7 @@ describe("editar personas y valor sin conexión", () => {
 
   it("no deja pasar de la capacidad de la cabaña", async () => {
     const { engine } = await start(fakeServer(), false);
-    const res = await engine.mutate("reservation.action", { code: "ECR-AAAAA", action: "adjust", adults: 4, children: 1, total: 1500 });
+    const res = await engine.mutate("reservation.action", { code: "VLG-AAAAA", action: "adjust", adults: 4, children: 1, total: 1500 });
     expect(res.status).toBe(422);
     expect(engine.data.reservations[0].adults).toBe(2);
   });
@@ -552,7 +552,7 @@ describe("agregar personas sin conexión", () => {
     const { engine } = await start(fakeServer(), false);
     const before = engine.data.reservations[0];
     await engine.mutate("reservation.action", {
-      code: "ECR-AAAAA",
+      code: "VLG-AAAAA",
       action: "add_guests",
       adults: 2,
       children: 0,
@@ -562,7 +562,7 @@ describe("agregar personas sin conexión", () => {
     let r = engine.data.reservations[0];
     expect([r.adults, r.quote.total, r.companions?.length]).toEqual([2, before.quote.total, 1]);
     const res = await engine.mutate("reservation.action", {
-      code: "ECR-AAAAA",
+      code: "VLG-AAAAA",
       action: "add_guests",
       adults: 3,
       children: 0,
@@ -578,7 +578,7 @@ describe("agregar personas sin conexión", () => {
   it("no deja pasar del cupo ni guardar un documento no válido", async () => {
     const { engine } = await start(fakeServer(), false);
     const over = await engine.mutate("reservation.action", {
-      code: "ECR-AAAAA",
+      code: "VLG-AAAAA",
       action: "add_guests",
       adults: 4,
       children: 1,
@@ -587,7 +587,7 @@ describe("agregar personas sin conexión", () => {
     });
     expect(over.status).toBe(422);
     const noDoc = await engine.mutate("reservation.action", {
-      code: "ECR-AAAAA",
+      code: "VLG-AAAAA",
       action: "add_guests",
       adults: 2,
       children: 0,
@@ -608,7 +608,7 @@ describe("importar", () => {
       status: 200,
       data: {
         results: [
-          { ref: "A", ok: true, code: "ECR-1" },
+          { ref: "A", ok: true, code: "VLG-1" },
           { ref: "B", ok: false, error: "Las fechas ya están ocupadas en esa cabaña." },
         ],
       },

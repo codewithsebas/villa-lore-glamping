@@ -422,7 +422,7 @@ function TemplateEditor({
           <div className="overflow-hidden rounded-[16px] ring-1 ring-line ring-inset" style={{ background: theme === "oscuro" ? "#0B0F0C" : "#F5F1E4" }}>
             <iframe title={`Vista previa: ${meta.name}`} sandbox="allow-same-origin" srcDoc={preview.html} className="block h-[640px] w-full border-0" />
           </div>
-          <p className="text-[12px] text-ink-subtle">Con datos de ejemplo: Laura Gómez, reserva ECR-7W9DX.</p>
+          <p className="text-[12px] text-ink-subtle">Con datos de ejemplo: Laura Gómez, reserva VLG-7W9DX.</p>
         </div>
       </div>
     </Panel>

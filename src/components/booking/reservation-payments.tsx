@@ -129,8 +129,8 @@ export function PaymentStage({ r, onRefresh, access }: { r: PublicReservation; o
         <Panel t="wait" eyebrow="Pago pendiente · reserva sin confirmar" title="Paga para confirmar tu reserva">
           <p className="font-semibold">
             {reviewing
-              ? "Recibimos tu comprobante y lo estamos revisando. Tu cabaña sigue apartada mientras tanto."
-              : `Tu cabaña está apartada hasta el ${period(fmtDateTime(r.depositDueAt))} Paga el abono antes de esa hora para confirmar tu reserva; si no, la cabaña queda libre para otros huéspedes.`}
+              ? "Recibimos tu comprobante y lo estamos revisando. Tu alojamiento sigue apartado mientras tanto."
+              : `Tu alojamiento está apartado hasta el ${period(fmtDateTime(r.depositDueAt))} Paga el abono antes de esa hora para confirmar tu reserva; si no, el alojamiento queda libre para otros huéspedes.`}
           </p>
           <Amounts rows={[{ k: "Valor total de tu reserva", v: m.total }]} />
           {payFlow}

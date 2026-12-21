@@ -4,30 +4,77 @@ import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// Sección de la portada que sigue al mouse: publica --hx y --hy (de -1 a 1) para que el cóndor y la foto se desplacen
-// un poco en sentidos opuestos (profundidad). Solo con mouse y sin movimiento reducido; en táctil no hace nada.
+// Sección de la portada con profundidad (parallax). Publica, con inercia (cada valor se acerca al real un poco en cada
+// cuadro, así el paisaje se desliza en vez de saltar con la rueda del mouse):
+//   --sp  de 0 a 1: cuánto ha subido el borde inferior de la sección desde el fondo de la pantalla (ahí está el paisaje);
+//   --sy  los píxeles bajados (hasta el alto de la sección), para lo que se mueve con la parte de arriba;
+//   --hx, --hy  de -1 a 1: dónde está el mouse (solo con mouse).
+// Con movimiento reducido no publica nada y todo queda quieto.
+const EASE = 0.1;
+type Motion = { sp: number; sy: number; hx: number; hy: number };
+
 export function HeroParallax({ children, ...rest }: HTMLAttributes<HTMLElement> & { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el || reducedMotion() || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (!el || reducedMotion()) return;
+    const target: Motion = { sp: 0, sy: 0, hx: 0, hy: 0 };
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      target.sp = Math.min(Math.max((innerHeight - r.bottom) / innerHeight, 0), 1);
+      target.sy = Math.min(Math.max(-r.top, 0), r.height);
+    };
+    measure();
+    const now: Motion = { ...target };
+    const paint = () => {
+      el.style.setProperty("--sp", now.sp.toFixed(4));
+      el.style.setProperty("--sy", now.sy.toFixed(1));
+      el.style.setProperty("--hx", now.hx.toFixed(4));
+      el.style.setProperty("--hy", now.hy.toFixed(4));
+    };
+    paint();
     let frame = 0;
-    const set = (x: number, y: number) => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        el.style.setProperty("--hx", x.toFixed(3));
-        el.style.setProperty("--hy", y.toFixed(3));
-      });
+    const tick = () => {
+      let moving = false;
+      for (const k of ["sp", "sy", "hx", "hy"] as const) {
+        const d = target[k] - now[k];
+        if (Math.abs(d) > (k === "sy" ? 0.2 : 0.0004)) {
+          now[k] += d * EASE;
+          moving = true;
+        } else now[k] = target[k];
+      }
+      paint();
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      measure();
+      kick();
     };
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      set(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+      target.hx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      target.hy = ((e.clientY - r.top) / r.height) * 2 - 1;
+      kick();
     };
-    const onLeave = () => set(0, 0);
-    el.addEventListener("pointermove", onMove);
-    el.addEventListener("pointerleave", onLeave);
+    const onLeave = () => {
+      target.hx = 0;
+      target.hy = 0;
+      kick();
+    };
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    if (mouse) {
+      el.addEventListener("pointermove", onMove);
+      el.addEventListener("pointerleave", onLeave);
+    }
     return () => {
       cancelAnimationFrame(frame);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
     };
@@ -36,6 +83,80 @@ export function HeroParallax({ children, ...rest }: HTMLAttributes<HTMLElement> 
     <section ref={ref} {...rest}>
       {children}
     </section>
+  );
+}
+
+// Escena con parallax al final de la página (el paisaje del pie). Publica, con la misma inercia de la portada:
+//   --fp  de 0 a 1: el avance desde que la escena asoma por abajo hasta el final de la página. En 1 (también sin
+//         JavaScript o con movimiento reducido) cada capa está en su lugar; antes las lejanas van más arriba y bajan
+//         despacio mientras se baja, así se mueven más lento que la página (profundidad);
+//   --hx  de -1 a 1: dónde está el mouse (solo con mouse).
+export function ParallaxScene({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion()) return;
+    const target = { fp: 1, hx: 0 };
+    const measure = () => {
+      const start = el.getBoundingClientRect().top + scrollY - innerHeight;
+      const end = document.documentElement.scrollHeight - innerHeight;
+      target.fp = end <= start ? 1 : Math.min(Math.max((scrollY - start) / (end - start), 0), 1);
+    };
+    measure();
+    const now = { ...target };
+    const paint = () => {
+      el.style.setProperty("--fp", now.fp.toFixed(4));
+      el.style.setProperty("--hx", now.hx.toFixed(4));
+    };
+    paint();
+    let frame = 0;
+    const tick = () => {
+      let moving = false;
+      for (const k of ["fp", "hx"] as const) {
+        const d = target[k] - now[k];
+        if (Math.abs(d) > 0.0004) {
+          now[k] += d * EASE;
+          moving = true;
+        } else now[k] = target[k];
+      }
+      paint();
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => {
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      measure();
+      kick();
+    };
+    const area = el.closest("footer") ?? el;
+    const onMove = (e: PointerEvent) => {
+      target.hx = (e.clientX / innerWidth) * 2 - 1;
+      kick();
+    };
+    const onLeave = () => {
+      target.hx = 0;
+      kick();
+    };
+    const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll);
+    if (mouse) {
+      area.addEventListener("pointermove", onMove as EventListener);
+      area.addEventListener("pointerleave", onLeave);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", onScroll);
+      removeEventListener("resize", onScroll);
+      area.removeEventListener("pointermove", onMove as EventListener);
+      area.removeEventListener("pointerleave", onLeave);
+    };
+  }, []);
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
   );
 }
 

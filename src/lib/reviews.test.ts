@@ -33,7 +33,7 @@ const ctx = (over: Partial<EligibilityContext> = {}): EligibilityContext => ({
   ...over,
 });
 const stay = (over: Partial<EligibilityReservation> = {}): EligibilityReservation => ({
-  code: "ECR-A1",
+  code: "VLG-A1",
   status: "checked_in",
   source: "web",
   groupCode: null,
@@ -65,7 +65,7 @@ describe("etapas y elegibilidad de las invitaciones", () => {
     expect(reviewStageDue(stay({ status: "completed", checkOut: "2030-12-11" }), ctx())).toBe("after_checkout");
     expect(reviewStageDue(stay({ status: "completed", checkOut: "2030-12-10" }), ctx())).toBeNull();
     // Si dejó su reseña durante la estadía, no se le vuelve a pedir.
-    expect(reviewStageDue(stay({ status: "completed", checkOut: "2030-12-15" }), ctx({ reviewedDuringStay: new Set(["ECR-A1"]) }))).toBeNull();
+    expect(reviewStageDue(stay({ status: "completed", checkOut: "2030-12-15" }), ctx({ reviewedDuringStay: new Set(["VLG-A1"]) }))).toBeNull();
   });
 
   it("con check-out anticipado cuenta desde el check-out real", () => {
@@ -86,8 +86,8 @@ describe("etapas y elegibilidad de las invitaciones", () => {
     for (const status of ["pending_deposit", "confirmed", "rescheduled", "cancelled", "expired"] as const)
       expect(reviewStageDue(stay({ status }), ctx())).toBeNull();
     expect(reviewStageDue(stay({ source: "import" }), ctx())).toBeNull();
-    expect(reviewStageDue(stay({ groupCode: "ECR-OTRA" }), ctx())).toBeNull();
-    expect(reviewStageDue(stay({ groupCode: "ECR-A1" }), ctx())).toBe("during_stay");
+    expect(reviewStageDue(stay({ groupCode: "VLG-OTRA" }), ctx())).toBeNull();
+    expect(reviewStageDue(stay({ groupCode: "VLG-A1" }), ctx())).toBe("during_stay");
     expect(reviewStageDue(stay({ email: "sin-correo" }), ctx())).toBeNull();
   });
 
@@ -115,12 +115,12 @@ describe("envío manual de la invitación de después de la salida", () => {
 
 describe("deduplicación por reserva y etapa", () => {
   it("una reserva ya invitada en una etapa no se vuelve a invitar en esa etapa", () => {
-    expect(dedupeKey("ECR-A1", "during_stay")).toBe("resena:ECR-A1:during_stay");
-    expect(reviewStageDue(stay(), ctx({ invited: new Set([dedupeKey("ECR-A1", "during_stay")]) }))).toBeNull();
+    expect(dedupeKey("VLG-A1", "during_stay")).toBe("resena:VLG-A1:during_stay");
+    expect(reviewStageDue(stay(), ctx({ invited: new Set([dedupeKey("VLG-A1", "during_stay")]) }))).toBeNull();
     // La otra etapa sigue su propio camino.
     const done = stay({ status: "completed", checkOut: "2030-12-15" });
-    expect(reviewStageDue(done, ctx({ invited: new Set([dedupeKey("ECR-A1", "during_stay")]) }))).toBe("after_checkout");
-    expect(reviewStageDue(done, ctx({ invited: new Set([dedupeKey("ECR-A1", "after_checkout")]) }))).toBeNull();
+    expect(reviewStageDue(done, ctx({ invited: new Set([dedupeKey("VLG-A1", "during_stay")]) }))).toBe("after_checkout");
+    expect(reviewStageDue(done, ctx({ invited: new Set([dedupeKey("VLG-A1", "after_checkout")]) }))).toBeNull();
   });
 
   it("una invitación usada o vencida ya no abre el formulario", () => {
@@ -172,7 +172,7 @@ describe("validación del formulario y de los ajustes", () => {
 
 const review = (over: Partial<GuestReview>): GuestReview => ({
   id: Math.random().toString(36).slice(2),
-  reservationCode: "ECR-A1",
+  reservationCode: "VLG-A1",
   cabinTypeId: "estandar",
   unit: 1,
   stage: "after_checkout",
@@ -261,26 +261,26 @@ describe("correo de invitación", async () => {
   const c = mergeSite(defaultContent.settings, defaultContent.policies, defaultContent.texts);
   const d = {
     nombre: "Laura <b>Gómez</b>",
-    codigo: "ECR-7W9DX",
+    codigo: "VLG-7W9DX",
     cabana: "Cabaña Doble",
     checkIn: "2030-12-10",
     checkOut: "2030-12-12",
     adultos: 2,
     ninos: 0,
     logoUrl: "cid:logo",
-    resenaUrl: "https://condor.test/resena?t=abc.def",
+    resenaUrl: "https://villalore.test/resena?t=abc.def",
     vence: "2031-01-10T15:00:00Z",
     whatsappUrl: "https://wa.me/1",
   };
   it("lleva el enlace personal, las estrellas que preeligen la calificación y escapa el nombre", () => {
     const e = reviewInvitationEmail(c, { ...d, etapa: "after_checkout" });
-    expect(e.html).toContain("https://condor.test/resena?t=abc.def&amp;r=5");
-    expect(e.text).toContain("https://condor.test/resena?t=abc.def");
+    expect(e.html).toContain("https://villalore.test/resena?t=abc.def&amp;r=5");
+    expect(e.text).toContain("https://villalore.test/resena?t=abc.def");
     expect(e.html).not.toContain("<b>Gómez</b>");
     expect(e.subject).toContain("Laura");
   });
   it("cada etapa tiene su texto y respeta los textos cambiados en Correos", () => {
-    expect(reviewInvitationEmail(c, { ...d, etapa: "during_stay" }).subject).toContain("ECR-7W9DX");
+    expect(reviewInvitationEmail(c, { ...d, etapa: "during_stay" }).subject).toContain("VLG-7W9DX");
     const custom = { ...c, emailTexts: { review_during_stay: { subject: "Hola {nombre}, ¿todo bien en {cabana}?" } } };
     expect(reviewInvitationEmail(custom, { ...d, etapa: "during_stay" }).subject).toBe("Hola Laura, ¿todo bien en Cabaña Doble?");
     expect(sampleEmail(c, "review_after_checkout").subject).toBeTruthy();

@@ -437,7 +437,7 @@ function Sidebar({ current, badges, role, mini }: { current: ModuleId | null; ba
       className="sticky top-0 z-40 hidden h-dvh w-(--admin-sidebar) flex-none p-3 transition-[width] duration-200 motion-reduce:transition-none lg:block"
     >
       <div data-tip-edge className="relative flex h-full flex-col text-ink">
-        {/* Solo el nombre «Cabañas / EL CÓNDOR DEL RUIZ», del ancho del contenido del menú (de los iconos al borde derecho); con la barra contraída, pequeño. */}
+        {/* Solo el nombre «VILLA LORE / GLAMPING», del ancho del contenido del menú (de los iconos al borde derecho); con la barra contraída, pequeño. */}
         <Link
           href={paths.dashboard}
           aria-label={`${config.name}: ir al dashboard`}

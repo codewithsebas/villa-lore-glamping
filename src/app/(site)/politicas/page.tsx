@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: { title: `Políticas de reserva · ${config.name}`, description: "Abono del 30 %, horarios, cambios de fecha y mascotas." },
 };
 
-const h2 = "text-[1.15rem] font-extrabold";
+const h2 = "font-title text-[1.35rem] font-semibold text-sky-deep";
 
 export default async function PoliciesPage() {
   const { c } = await getSite();
@@ -23,13 +23,13 @@ export default async function PoliciesPage() {
       <section className="flex flex-col gap-[18px] rounded-lg bg-card p-[clamp(20px,4vw,36px)] text-on-light">
         <h2 className={h2}>Horarios</h2>
         <p>
-          Check-in: {c.checkIn}. Check-out: {c.checkOut}.
+          Llegada: {c.checkIn} · Salida: {c.checkOut}
         </p>
         <h2 className={h2}>Abono, confirmación y saldo</h2>
         <p>
           La reserva se confirma cuando recibimos el abono del {c.depositPct} % del valor total, o el valor total si prefieres pagarlo de una vez. Al reservar
-          apartamos tu cabaña durante 24 horas (como máximo, hasta el final de tu día de llegada). Si el abono no llega en ese plazo, la reserva vence y la
-          cabaña queda libre. Si ya nos enviaste el comprobante, la mantenemos apartada mientras lo revisamos.
+          apartamos tu alojamiento durante 24 horas (como máximo, hasta el final de tu día de llegada). Si el abono no llega en ese plazo, la reserva vence y el
+          alojamiento queda libre. Si ya nos enviaste el comprobante, la mantenemos apartada mientras lo revisamos.
         </p>
         <p>El saldo se puede pagar por transferencia antes de llegar o en recepción el día del check-in. El check-out se realiza con el saldo pagado.</p>
         {c.policies.map((p) => (
@@ -40,8 +40,8 @@ export default async function PoliciesPage() {
         ))}
         <h2 className={h2}>Tarifas</h2>
         <p>
-          El precio por noche depende de la cabaña y de cuántas personas se alojan; cada cabaña muestra el suyo al reservar. Adultos y niños cuentan igual para
-          la capacidad y la tarifa. La decoración para ocasiones especiales tiene un valor adicional que se cotiza aparte.
+          El precio por noche depende del alojamiento y de cuántas personas se alojan; cada alojamiento muestra el suyo al reservar. Adultos y niños cuentan
+          igual para la capacidad y la tarifa. La decoración para ocasiones especiales tiene un valor adicional que se cotiza aparte.
         </p>
       </section>
       <p>

@@ -86,7 +86,7 @@ export function CookieConsent() {
     >
       <div className="flex max-h-[calc(100dvh-24px)] flex-col overflow-y-auto">
         <div className="flex items-center gap-3 border-b border-on-light/12 px-6 pt-5 pb-4">
-          <Marca parte="condor" width={58} className="flex-none bg-accent" />
+          <Marca parte="simbolo" width={58} className="flex-none bg-accent" />
           <div className="min-w-0">
             <h2 id="ck-title" className="text-[1.15rem] leading-tight font-extrabold">
               Antes de empezar: cookies y privacidad

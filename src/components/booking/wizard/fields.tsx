@@ -49,7 +49,7 @@ export function Counter({
   onInc: () => void;
 }) {
   return (
-    <div className="clear-both flex items-center justify-between gap-3 border-b border-on-light/12 py-3">
+    <div className="clear-both flex items-center justify-between gap-3 border-b-2 border-dashed border-navy/10 py-3">
       <div className="flex flex-col">
         <strong className="text-[.95rem]">{label}</strong>
         <span className="text-[.86rem] text-on-light-muted">{sub}</span>
@@ -60,11 +60,11 @@ export function Counter({
           aria-label={`Quitar ${label.toLowerCase()}`}
           disabled={decDisabled}
           onClick={onDec}
-          className="btn-icon size-11 border border-on-light/45 hover:bg-card-muted disabled:opacity-35"
+          className="btn-icon size-11 bg-sky-soft text-sky-deep transition-colors enabled:hover:bg-sky enabled:hover:text-white disabled:opacity-35"
         >
           <MinusIcon />
         </button>
-        <span aria-live="polite" className="min-w-[22px] text-center text-[1.1rem] font-extrabold">
+        <span aria-live="polite" className="min-w-[26px] text-center font-title text-[1.35rem] font-semibold">
           {count}
         </span>
         <button
@@ -72,7 +72,7 @@ export function Counter({
           aria-label={`Añadir ${label.toLowerCase()}`}
           disabled={incDisabled}
           onClick={onInc}
-          className="btn-icon size-11 border border-on-light/45 hover:bg-card-muted disabled:opacity-35"
+          className="btn-icon size-11 bg-sky-soft text-sky-deep transition-colors enabled:hover:bg-sky enabled:hover:text-white disabled:opacity-35"
         >
           <PlusIcon />
         </button>

@@ -12,7 +12,7 @@ import { defaultContent, mergeSite } from "@/lib/site";
 const c = mergeSite(defaultContent.settings, defaultContent.policies, defaultContent.texts);
 const stay = {
   nombre: "Laura <b>Gómez</b>",
-  codigo: "ECR-7W9DX",
+  codigo: "VLG-7W9DX",
   cabana: "Cabaña Doble",
   checkIn: "2026-12-10",
   checkOut: "2026-12-12",
@@ -46,10 +46,10 @@ describe("correos automáticos de la reserva", () => {
       total: 500000,
       abono: 150000,
       plazo: "2026-12-01T20:00:00Z",
-      miReservaUrl: "https://x/mi-reserva?code=ECR-7W9DX",
+      miReservaUrl: "https://x/mi-reserva?code=VLG-7W9DX",
       whatsappUrl: "https://wa.me/573000000000",
     });
-    expect(e.subject).toContain("ECR-7W9DX");
+    expect(e.subject).toContain("VLG-7W9DX");
     expect(e.html).toContain("$150.000");
     expect(e.html).toContain("Ver mi reserva");
     expect(e.text).toContain("$150.000");
@@ -65,13 +65,13 @@ describe("correos automáticos de la reserva", () => {
       miReservaUrl: "",
       whatsappUrl: "https://wa.me/573000000000",
     };
-    const texts = { ...defaultContent.texts, payment: { instructions: "", key: "@condor<x>" } };
+    const texts = { ...defaultContent.texts, payment: { instructions: "", key: "@villalore<x>" } };
     const withPay = mergeSite(defaultContent.settings, defaultContent.policies, texts, { "payment-qr": "https://x/qr.webp" });
     const e = reservationReceivedEmail(withPay, data);
     expect(e.html).toContain("Llave Bre-B");
-    expect(e.html).toContain("@condor&lt;x&gt;");
+    expect(e.html).toContain("@villalore&lt;x&gt;");
     expect(e.html).toContain('src="https://x/qr.webp"');
-    expect(e.text).toContain("Llave Bre-B: @condor<x>");
+    expect(e.text).toContain("Llave Bre-B: @villalore<x>");
     // Sin datos: se pide escribir por WhatsApp y no hay QR.
     const none = reservationReceivedEmail(c, data);
     expect(none.html).not.toContain("Llave Bre-B");
@@ -97,8 +97,8 @@ describe("correos automáticos de la reserva", () => {
 
   it("cancelada y vencida tienen asunto propio", () => {
     const base = { ...stay, pagado: 0, reservarUrl: "https://x/reservar", whatsappUrl: "https://wa.me/1" };
-    expect(reservationEndedEmail(c, { ...base, vencida: false }).subject).toBe("Cancelaste tu reserva ECR-7W9DX en Villa Lore Glamping");
-    expect(reservationEndedEmail(c, { ...base, vencida: true }).subject).toBe("Tu reserva ECR-7W9DX venció");
+    expect(reservationEndedEmail(c, { ...base, vencida: false }).subject).toBe("Cancelaste tu reserva VLG-7W9DX en Villa Lore Glamping");
+    expect(reservationEndedEmail(c, { ...base, vencida: true }).subject).toBe("Tu reserva VLG-7W9DX venció");
   });
 
   it("cancelada: dice que la canceló el huésped y solo menciona el abono si lo pagó", () => {
@@ -112,7 +112,7 @@ describe("correos automáticos de la reserva", () => {
   it("pago total: lo dice y omite la llegada si ya está hospedado", () => {
     const base = { ...stay, total: 500000, pagado: 500000, comoLlegarUrl: "https://maps", miReservaUrl: "", whatsappUrl: "https://wa.me/1" };
     const paid = balancePaidEmail(c, { ...base, enEstadia: false });
-    expect(paid.subject).toBe("Ya hiciste tu pago total · ECR-7W9DX");
+    expect(paid.subject).toBe("Ya hiciste tu pago total · VLG-7W9DX");
     expect(paid.html).toContain("disfrutar tu estadía en Villa Lore Glamping");
     expect(paid.html).toContain("Para tu llegada");
     expect(balancePaidEmail(c, { ...base, enEstadia: true }).html).not.toContain("Para tu llegada");

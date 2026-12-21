@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   openGraph: { title: `Política de privacidad · ${config.name}` },
 };
 
-const h2 = "text-[1.1rem] font-extrabold";
+const h2 = "font-title text-[1.3rem] font-semibold text-sky-deep";
 
 export default async function PrivacyPage() {
   const { c } = await getSite();

@@ -1,28 +1,52 @@
 @import "tailwindcss";
 
-/* Paleta "Madera clara" del diseño. `static` porque varios colores (estados) se usan desde JS.
+/* Paleta «Finca de colores» del diseño (lib/theme.ts, la primera). `static` porque varios colores (estados) se usan desde JS.
    Los colores del sitio (fondos, tarjetas, textos, acentos y botón principal) se guardan en site_settings.theme:
    lib/theme.ts los vuelve a declarar en :root en las páginas públicas (components/site/site-theme.tsx). El panel tiene
    su propio tema (components/admin/panel-theme.ts). */
 @theme static {
-  --color-bg: #dcc39c;
-  --color-surface: #e7d3b2;
-  --color-card: #fbf6ec;
-  --color-card-muted: #efe2c9;
-  --color-on-dark: #3a2817;
-  --color-on-dark-muted: color-mix(in srgb, #3a2817 85%, #dcc39c);
-  --color-on-light: #3a2817;
-  --color-on-light-muted: color-mix(in srgb, #3a2817 75%, #efe2c9);
-  --color-accent: #8a5a2b;
-  --color-highlight: #d4913c;
-  --color-cta: #5b3a21;
-  --color-cta-text: #fbf6ec;
-  --color-error: #9b2c1a;
-  --color-footer: color-mix(in srgb, #dcc39c 72%, #000);
-  /* Profundidad de la misma madera (de claro a oscuro): bg → deep (valles de las secciones) → night (pie de página).
-     Los nombres vienen de la paleta verde original: con madera clara el texto («on-dark») es el oscuro. */
-  --color-deep: #cfb187;
-  --color-night: #c4a274;
+  --color-bg: #fff8ec;
+  --color-surface: #fff1d6;
+  --color-card: #ffffff;
+  --color-card-muted: #eaf3ff;
+  --color-on-dark: #1b2b44;
+  --color-on-dark-muted: color-mix(in srgb, #1b2b44 78%, #fff8ec);
+  --color-on-light: #1b2b44;
+  --color-on-light-muted: color-mix(in srgb, #1b2b44 74%, #ffffff);
+  --color-accent: #1764c9;
+  --color-highlight: #ffc531;
+  --color-cta: #1764c9;
+  --color-cta-text: #ffffff;
+  --color-error: #b3261e;
+  --color-footer: #1f5c34;
+  /* Con fondo claro el texto («on-dark») es el oscuro: los nombres vienen de la paleta verde original. */
+  --color-deep: #e3f0ff;
+  --color-night: #1f5c34;
+
+  /* Villa Lore: los colores de la finca, fijos (no se editan en el panel). Cielo, sol, el rojo de las cercas y el
+     granero, el verde del potrero y el rosa y el lila de las alas y las mariposas. Los «-deep» llevan texto blanco con
+     4.5:1; los demás son de fondo o de detalle. */
+  --color-sky: #2f86f0;
+  --color-sky-deep: #1764c9;
+  --color-sky-soft: #e3f0ff;
+  --color-sun: #ffc531;
+  --color-sun-soft: #fff1c4;
+  --color-barn: #e0402c;
+  --color-barn-deep: #b8301f;
+  --color-barn-soft: #ffe2dc;
+  --color-grass: #3a9a52;
+  --color-grass-deep: #1f5c34;
+  --color-grass-soft: #e0f2df;
+  --color-berry: #ec4f93;
+  --color-berry-deep: #b62d6c;
+  --color-berry-soft: #fde2ee;
+  --color-lilac: #8a63ee;
+  --color-lilac-deep: #5f3fc4;
+  --color-lilac-soft: #ece6ff;
+  --color-tangerine: #ff8a2b;
+  --color-tangerine-soft: #ffe7d2;
+  --color-navy: #1b2b44;
+  --color-cream: #fff8ec;
 
   --color-status-pending: #d9a441;
   --color-status-confirmed: #7fae84;
@@ -35,9 +59,9 @@
   /* Noches ocupadas en Booking.com (calendario del panel). */
   --color-status-booking: #5b7fc0;
 
-  --radius-sm: 10px;
-  --radius-md: 18px;
-  --radius-lg: 28px;
+  --radius-sm: 12px;
+  --radius-md: 22px;
+  --radius-lg: 32px;
 
   --shadow-card: 0 22px 44px -20px rgb(0 0 0 / 0.55);
   --shadow-pop: 0 30px 60px -24px rgb(0 0 0 / 0.6), 0 0 0 1px #e6dcbe;
@@ -120,33 +144,10 @@
       transform: translateY(-12px);
     }
   }
-  --animate-menu-open: ec-menu-open 0.6s cubic-bezier(0.7, 0, 0.2, 1) both;
-  --animate-menu-close: ec-menu-close 0.42s cubic-bezier(0.6, 0, 0.8, 0.3) both;
   --animate-menu-item: ec-menu-item 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 
   /* Menú del sitio: se abre como un círculo que crece desde el botón (--menu-x/--menu-y) y sus enlaces suben en cascada. */
-  @keyframes ec-menu-open {
-    from {
-      clip-path: circle(0 at var(--menu-x, calc(100% - 48px)) var(--menu-y, 48px));
-    }
-    to {
-      clip-path: circle(150% at var(--menu-x, calc(100% - 48px)) var(--menu-y, 48px));
-    }
-  }
-  @keyframes ec-menu-close {
-    from {
-      clip-path: circle(150% at var(--menu-x, calc(100% - 48px)) var(--menu-y, 48px));
-    }
-    to {
-      clip-path: circle(0 at var(--menu-x, calc(100% - 48px)) var(--menu-y, 48px));
-    }
-  }
   /* ── Portada viva ── */
-  --animate-condor-arrive: ec-condor-arrive 3.2s cubic-bezier(0.16, 0.84, 0.3, 1) both;
-  --animate-soar-x: ec-soar-x 13s ease-in-out infinite alternate;
-  --animate-soar-y: ec-soar-y 6.5s ease-in-out infinite alternate;
-  --animate-wing-left: ec-wing-left 7s ease-in-out infinite;
-  --animate-wing-right: ec-wing-right 7s ease-in-out infinite;
   --animate-ken-burns: ec-ken-burns 26s ease-in-out infinite alternate;
   --animate-dash-march: ec-dash-march 2.4s linear infinite;
   --animate-twinkle: ec-twinkle 2.8s ease-in-out infinite;
@@ -157,7 +158,6 @@
   --animate-paw-step: ec-paw-step 4.6s ease-out infinite both;
   --animate-star: ec-star 4.5s ease-in-out infinite;
   --animate-smoke: ec-smoke 9s linear infinite;
-  --animate-steam: ec-steam 3.6s ease-out infinite;
   --animate-lamp-glow: ec-lamp-glow 3.2s ease-in-out infinite;
   --animate-lamp-flicker: ec-lamp-flicker 5.3s linear infinite;
   --animate-window-glow: ec-window-glow 4.7s ease-in-out infinite;
@@ -267,9 +267,7 @@
 
   /* Fumarola del Nevado (pie de página): cada bocanada sale del cráter, sube y se abre hacia la derecha, crece y se
      disuelve. Va en unidades del SVG (footer-cabins.tsx). */
-  /* Vapor del jacuzzi (pie de página): cada voluta sale del agua, sube ondulando, se ensancha y se desvanece. La
-     deriva lateral llega por --steam-x (footer-cabins.tsx). */
-  /* Luces de las cabañas (pie de página): el halo del farolito late, el bombillo titila de vez en cuando y el ventanal
+  /* Luces de los domos (pie de página): el halo del farolito late, el bombillo titila de vez en cuando y el ventanal
      respira un brillo cálido. Los tres ciclos tienen largos distintos para que el conjunto no se vea mecánico. */
   @keyframes ec-lamp-glow {
     0%,
@@ -412,24 +410,6 @@
     }
   }
 
-  @keyframes ec-steam {
-    0% {
-      transform: translate(0, 4px) scale(0.5, 0.6);
-      opacity: 0;
-    }
-    25% {
-      opacity: 0.7;
-    }
-    60% {
-      transform: translate(calc(var(--steam-x, 0px) * -0.4), -14px) scale(1, 1);
-      opacity: 0.5;
-    }
-    100% {
-      transform: translate(var(--steam-x, 0px), -30px) scale(1.5, 1.25);
-      opacity: 0;
-    }
-  }
-
   @keyframes ec-smoke {
     0% {
       transform: translate(0, 0) scale(0.35);
@@ -458,70 +438,6 @@
     }
   }
 
-  /* El cóndor llega planeando desde lo alto y lejos. */
-  @keyframes ec-condor-arrive {
-    from {
-      opacity: 0;
-      transform: translate(240px, -160px) scale(0.35);
-    }
-  }
-  /* Círculos de térmica: dos vaivenes desfasados (horizontal y vertical) dibujan una órbita suave; al alejarse se ve
-     más pequeño y se inclina como al virar. */
-  @keyframes ec-soar-x {
-    from {
-      transform: translateX(-30px) scale(1.04);
-    }
-    to {
-      transform: translateX(120px) scale(0.8);
-    }
-  }
-  @keyframes ec-soar-y {
-    from {
-      transform: translateY(-16px) rotate(-7deg);
-    }
-    to {
-      transform: translateY(20px) rotate(5deg);
-    }
-  }
-  /* Planea casi todo el tiempo y de vez en cuando bate las alas (dos aleteos). */
-  @keyframes ec-wing-left {
-    0%,
-    62%,
-    100% {
-      transform: rotate(0deg) scaleY(1);
-    }
-    68% {
-      transform: rotate(14deg) scaleY(0.92);
-    }
-    75% {
-      transform: rotate(-11deg) scaleY(1.06);
-    }
-    82% {
-      transform: rotate(12deg) scaleY(0.94);
-    }
-    89% {
-      transform: rotate(-7deg) scaleY(1.04);
-    }
-  }
-  @keyframes ec-wing-right {
-    0%,
-    62%,
-    100% {
-      transform: rotate(0deg) scaleY(1);
-    }
-    68% {
-      transform: rotate(-14deg) scaleY(0.92);
-    }
-    75% {
-      transform: rotate(11deg) scaleY(1.06);
-    }
-    82% {
-      transform: rotate(-12deg) scaleY(0.94);
-    }
-    89% {
-      transform: rotate(7deg) scaleY(1.04);
-    }
-  }
   @keyframes ec-ken-burns {
     from {
       transform: scale(1.06) translate(0, 0);
@@ -643,7 +559,7 @@
     }
   }
 
-  /* Pantalla de carga del panel: el cóndor planea y una barra recorre el riel. */
+  /* Pantalla de carga del panel: el símbolo flota y una barra recorre el riel. */
   @keyframes ec-glide {
     0%,
     100% {
@@ -704,10 +620,10 @@
 }
 
 @theme inline {
-  --font-display: var(--font-bebas), Impact, sans-serif;
-  --font-body: var(--font-manrope), system-ui, sans-serif;
-  --font-script: var(--font-caveat), cursive;
-  --font-title: var(--font-marcellus), Georgia, serif;
+  --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-body: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+  --font-script: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
+  --font-title: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
 }
 
 /* Márgenes laterales: el contenido se centra en `n` px con un mínimo de 16 px. */
@@ -980,48 +896,54 @@
       inset 0 0 0 1px color-mix(in srgb, var(--color-on-dark) 9%, transparent),
       0 44px 70px -40px rgb(0 0 0 / 0.6);
   }
-  /* Partes de un SVG que giran sobre su propio punto (alas del cóndor, huellas). */
+  /* Partes de un SVG que giran sobre su propio punto (huellas). */
   .svg-pivot {
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  /* Titulares en Bebas Neue */
+  /* Titulares en Fredoka: redondeada y alegre, como la finca */
   .display {
     font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
   .display-xl {
     font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-size: clamp(2.6rem, 5.6cqi, 5.6rem);
-    line-height: 0.92;
+    line-height: 0.98;
   }
   .page-title {
     font-family: var(--font-display);
-    font-weight: 400;
-    text-transform: uppercase;
-    font-size: clamp(2.6rem, 6vw, 4.4rem);
-    line-height: 0.92;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    font-size: clamp(2.4rem, 5.4vw, 4rem);
+    line-height: 1;
   }
 
   /* Portada: rótulo en mayúsculas espaciadas sobre los títulos con serifa. El tono mezcla el acento con el texto para que
      se lea sobre las tarjetas claras en todas las paletas. */
   .overline-label {
+    display: inline-block;
+    width: fit-content;
     margin: 0;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.22em;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    background: var(--color-sky-soft);
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: color-mix(in srgb, var(--color-accent) 62%, var(--color-on-light));
+    color: var(--color-sky-deep);
   }
   .section-title {
     font-family: var(--font-title);
-    font-weight: 400;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     font-size: clamp(2rem, 4.2cqi, 3.25rem);
-    line-height: 1.1;
+    line-height: 1.05;
     text-wrap: balance;
   }
 
@@ -1032,7 +954,8 @@
     gap: 8px;
     margin: 0;
     font-family: var(--font-script);
-    font-size: 1.6rem;
+    font-weight: 600;
+    font-size: 1.4rem;
     line-height: 1.1;
     transform: rotate(-3deg);
   }
@@ -1244,24 +1167,25 @@
   .site-page {
     --page-accent: var(--color-accent);
     --page-muted: var(--color-card-muted);
-    background: var(--color-card);
+    background: var(--color-cream);
     color: var(--color-on-light);
   }
   .site-light {
     --color-card: #fff;
-    --color-card-muted: color-mix(in srgb, var(--page-muted) 60%, #fff);
+    --color-card-muted: color-mix(in srgb, var(--page-muted) 70%, #fff);
     --color-surface: var(--color-card-muted);
     --color-on-dark: var(--color-on-light);
     --color-on-dark-muted: var(--color-on-light-muted);
-    --color-accent: color-mix(in srgb, var(--page-accent) 62%, var(--color-on-light));
-    --radius-lg: 18px;
-    --radius-md: 12px;
+    --color-accent: var(--color-sky-deep);
+    --radius-lg: 28px;
+    --radius-md: 20px;
+    --radius-sm: 14px;
     color: var(--color-on-light);
   }
   .site-light .display,
   .site-light .page-title {
     font-family: var(--font-title);
-    letter-spacing: 0;
+    letter-spacing: -0.015em;
     text-transform: none;
   }
   .site-light .page-title {
@@ -1269,17 +1193,19 @@
     font-size: clamp(2.1rem, 4.6vw, 3.25rem);
     line-height: 1.1;
   }
+  /* Subrayado a mano en amarillo sol, como los títulos de la portada (components/landing/decor.tsx, Squiggle). */
   .site-light .page-title::after {
     content: "";
     display: block;
-    width: 56px;
-    height: 2px;
-    margin-top: 16px;
-    background: var(--color-highlight);
+    width: 150px;
+    height: 14px;
+    margin-top: 10px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14'%3E%3Cpath d='M3 9c22-6 40-6 58-1s38 5 58-1 42-6 76 1' fill='none' stroke='%23ffc531' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")
+      left center / 100% 100% no-repeat;
   }
   .site-light .btn {
-    border-radius: var(--radius-sm);
-    font-weight: 700;
+    border-radius: 999px;
+    font-weight: 800;
   }
   .site-light :is(.btn-outline-dark, .btn-outline-light) {
     border-width: 1px;
@@ -1295,8 +1221,18 @@
     text-transform: none;
   }
   .site-light .field-input {
-    border: 1px solid color-mix(in srgb, var(--color-on-light) 26%, transparent);
-    border-radius: var(--radius-sm);
+    border: 2px solid color-mix(in srgb, var(--color-sky) 18%, transparent);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--color-sky-soft) 55%, #fff);
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .site-light .field-input:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--color-sky) 45%, transparent);
+  }
+  .site-light .field-input:focus {
+    border-color: var(--color-sky);
     background: #fff;
   }
   .site-light .field-input[aria-invalid="true"],
@@ -1315,8 +1251,8 @@
   /* Las tarjetas blancas se separan del fondo con un filo y una sombra larga, como las de las cabañas en la portada. */
   .site-light :where(.rounded-lg.bg-card) {
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--color-on-light) 8%, transparent),
-      0 24px 44px -36px rgb(0 0 0 / 0.5);
+      0 0 0 1px color-mix(in srgb, var(--color-navy) 7%, transparent),
+      0 30px 50px -38px rgb(27 43 68 / 0.55);
   }
 }
 
@@ -1433,7 +1369,7 @@
     animation: ec-tour-veil-out 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
   }
 }
-/* Mensaje de despedida de la guía: cada pieza baja desde arriba, una tras otra; el cóndor llega planeando; el nombre
+/* Mensaje de despedida de la guía: cada pieza baja desde arriba, una tras otra; el símbolo llega flotando; el nombre
    lleva un degradado ámbar que brilla una vez; detrás, un resplandor cálido. Al irse, todo baja y se desvanece. */
 .tour-farewell-glow {
   background: radial-gradient(closest-side, rgb(243 200 122 / 0.16), rgb(243 200 122 / 0.05) 55%, transparent 75%);
@@ -1450,7 +1386,7 @@
   .tour-farewell [data-f] {
     animation: ec-farewell-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0ms) both;
   }
-  .tour-farewell .tour-farewell-condor {
+  .tour-farewell .tour-farewell-mark {
     animation-name: ec-farewell-glide;
     animation-duration: 0.9s;
   }
@@ -2132,5 +2068,393 @@
     .panel-range::-moz-range-thumb {
       transition: none;
     }
+  }
+}
+
+/* Villa Lore: movimiento de los detalles de la finca (components/landing/decor.tsx). Solo con movimiento permitido
+   (las clases van con motion-safe:). */
+@theme {
+  --animate-pinwheel: vl-spin 7s linear infinite;
+  --animate-menu-down: vl-menu-down 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-menu-up: vl-menu-down 0.3s cubic-bezier(0.6, 0, 0.8, 0.3) reverse both;
+  --animate-flutter: vl-flutter 0.9s ease-in-out infinite alternate;
+  --animate-drift: vl-drift 26s ease-in-out infinite alternate;
+  --animate-bob: vl-bob 4s ease-in-out infinite;
+  --animate-tilt-in: vl-tilt-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes vl-menu-down {
+    from {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes vl-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes vl-flutter {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0.55);
+    }
+  }
+  @keyframes vl-drift {
+    from {
+      translate: -1.5vw 0;
+    }
+    to {
+      translate: 1.5vw 0;
+    }
+  }
+  @keyframes vl-bob {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -10px;
+    }
+  }
+  @keyframes vl-tilt-in {
+    from {
+      opacity: 0;
+      transform: translateY(40px) rotate(var(--tilt-from, 0deg)) scale(0.92);
+    }
+  }
+}
+
+/* Foto tipo polaroid: marco blanco, sombra suave y un trozo de cinta de color arriba. */
+@layer components {
+  .polaroid {
+    position: relative;
+    background: #fff;
+    padding: 10px 10px 38px;
+    border-radius: 6px;
+    box-shadow:
+      0 1px 2px rgb(27 43 68 / 0.08),
+      0 26px 40px -24px rgb(27 43 68 / 0.55);
+  }
+  .polaroid::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -12px;
+    left: 50%;
+    width: 84px;
+    height: 24px;
+    translate: -50% 0;
+    rotate: var(--tape-tilt, -4deg);
+    background: color-mix(in srgb, var(--tape, var(--color-sun)) 78%, transparent);
+    border-radius: 3px;
+  }
+  /* Rotación de cada tarjeta torcida (--tilt); al pasar el mouse se endereza un poco. */
+  .tilt {
+    rotate: var(--tilt, 0deg);
+    transition:
+      rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+      translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tilt:hover {
+    rotate: calc(var(--tilt, 0deg) * 0.3);
+    translate: 0 -6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tilt {
+      transition: none;
+    }
+  }
+}
+
+/* Ponis del paisaje de la portada (components/landing/decor.tsx). Sin movimiento reducido: el que camina va y vuelve
+   por la hondonada siguiendo la curva de la loma, da la vuelta en cada punta y mueve las patas en diagonal; los que
+   pastan bajan la cabeza al pasto, mastican y la levantan. Todos mueven la cola. */
+@media (prefers-reduced-motion: no-preference) {
+  .pony-leg,
+  .pony-head,
+  .pony-tail,
+  .pony-turn {
+    transform-box: fill-box;
+  }
+  .pony-walking .pony-leg {
+    transform-origin: 50% 0;
+    animation: vl-pony-leg 0.36s ease-in-out infinite alternate;
+  }
+  .pony-walking .pony-leg-b {
+    animation-delay: -0.36s;
+  }
+  .pony-walking .pony-head {
+    transform-origin: 8% 92%;
+    animation: vl-pony-nod 0.72s ease-in-out infinite;
+  }
+  .pony-grazing .pony-head {
+    transform-origin: 8% 92%;
+    animation: vl-pony-graze 9s ease-in-out infinite;
+  }
+  .pony-foal .pony-head {
+    animation-delay: -4s;
+    animation-duration: 7s;
+  }
+  .pony-tail {
+    transform-origin: 90% 6%;
+    animation: vl-pony-tail 2.6s ease-in-out infinite alternate;
+  }
+  .pony-route {
+    animation: vl-pony-route 34s linear infinite;
+  }
+  .pony-turn {
+    transform-origin: 50% 50%;
+    animation: vl-pony-turn 34s step-end infinite;
+  }
+}
+@keyframes vl-pony-leg {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes vl-pony-nod {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes vl-pony-graze {
+  0%,
+  8% {
+    transform: rotate(0deg);
+  }
+  20%,
+  34% {
+    transform: rotate(62deg);
+  }
+  38% {
+    transform: rotate(56deg);
+  }
+  42%,
+  58% {
+    transform: rotate(62deg);
+  }
+  62% {
+    transform: rotate(56deg);
+  }
+  66%,
+  76% {
+    transform: rotate(62deg);
+  }
+  88%,
+  100% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes vl-pony-tail {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+/* Ida (0–45 %), pausa, vuelta (50–95 %), pausa. Los puntos siguen la loma (calculados sobre su curva). */
+@keyframes vl-pony-route {
+  0% {
+    transform: translate(0px, 0px);
+  }
+  5.62% {
+    transform: translate(20px, 1.2px);
+  }
+  11.25% {
+    transform: translate(40px, 1.8px);
+  }
+  16.88% {
+    transform: translate(60px, 1.7px);
+  }
+  22.5% {
+    transform: translate(80px, 1px);
+  }
+  28.12% {
+    transform: translate(100px, -0.3px);
+  }
+  33.75% {
+    transform: translate(120px, -2.2px);
+  }
+  39.38% {
+    transform: translate(140px, -4.6px);
+  }
+  45%,
+  50% {
+    transform: translate(160px, -7.5px);
+  }
+  55.62% {
+    transform: translate(140px, -4.6px);
+  }
+  61.25% {
+    transform: translate(120px, -2.2px);
+  }
+  66.88% {
+    transform: translate(100px, -0.3px);
+  }
+  72.5% {
+    transform: translate(80px, 1px);
+  }
+  78.12% {
+    transform: translate(60px, 1.7px);
+  }
+  83.75% {
+    transform: translate(40px, 1.8px);
+  }
+  89.38% {
+    transform: translate(20px, 1.2px);
+  }
+  95%,
+  100% {
+    transform: translate(0px, 0px);
+  }
+}
+@keyframes vl-pony-turn {
+  0% {
+    transform: scaleX(1);
+  }
+  47.5% {
+    transform: scaleX(-1);
+  }
+  97.5% {
+    transform: scaleX(1);
+  }
+}
+
+/* Cielo del paisaje de la portada: las nubes cruzan de izquierda a derecha sin fin (--x0: dónde se dibuja cada una),
+   los pájaros aletean y la fumarola del nevado sube y se deshace. Con movimiento reducido todo queda quieto. */
+@media (prefers-reduced-motion: no-preference) {
+  .sky-drift {
+    animation: vl-sky-drift linear infinite;
+  }
+  .bird-wing {
+    transform-box: fill-box;
+    transform-origin: 100% 78%;
+    animation: vl-bird-flap 1.9s ease-in-out infinite;
+    animation-delay: var(--bird-delay, 0s);
+  }
+  .bird-bob {
+    animation: vl-bird-bob 1.9s ease-in-out infinite;
+    animation-delay: var(--bird-delay, 0s);
+  }
+  .flock-wave {
+    animation: vl-flock-wave 9s ease-in-out infinite alternate;
+  }
+  .smoke-puff {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: vl-smoke 6s ease-in-out infinite;
+  }
+}
+@keyframes vl-sky-drift {
+  from {
+    transform: translateX(calc((-280 - var(--x0)) * 1px));
+  }
+  to {
+    transform: translateX(calc((1720 - var(--x0)) * 1px));
+  }
+}
+/* Tres aletazos (las alas suben y bajan desde el hombro) y un planeo con las alas casi rectas. */
+@keyframes vl-bird-flap {
+  0% {
+    transform: rotate(26deg);
+  }
+  12% {
+    transform: rotate(-32deg);
+  }
+  24% {
+    transform: rotate(26deg);
+  }
+  36% {
+    transform: rotate(-32deg);
+  }
+  48% {
+    transform: rotate(24deg);
+  }
+  60%,
+  86% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(26deg);
+  }
+}
+/* Sube mientras aletea y baja suave mientras planea. */
+@keyframes vl-bird-bob {
+  0% {
+    transform: translateY(0);
+  }
+  48% {
+    transform: translateY(-5px);
+  }
+  86% {
+    transform: translateY(2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes vl-flock-wave {
+  from {
+    transform: translateY(-10px);
+  }
+  to {
+    transform: translateY(12px);
+  }
+}
+@keyframes vl-smoke {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(6px, -8px) scale(1.15);
+    opacity: 0.7;
+  }
+}
+
+/* Luciérnagas del pie de página: se encienden, se apagan y flotan un poco, cada una a su tiempo. */
+@media (prefers-reduced-motion: no-preference) {
+  .firefly {
+    animation: vl-firefly 4.2s ease-in-out infinite;
+  }
+}
+@keyframes vl-firefly {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate(0, 0);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(5px, -7px);
+  }
+  60% {
+    opacity: 0.85;
+    transform: translate(-3px, -12px);
+  }
+}
+
+/* Suelo del potrero (verde del pie de página): pedacitos de tierra, piedritas y matas de pasto. Dos mosaicos de distinto
+   tamaño, corridos entre sí, para que no se note la repetición. */
+@layer components {
+  .ground {
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='240'%3E%3Cg transform='translate(74 129) rotate(4) scale(0.80)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cg transform='translate(157 28) rotate(12) scale(0.61)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cg transform='translate(79 64) rotate(-1) scale(1.15)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cg transform='translate(201 115) rotate(-13) scale(0.95)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cellipse cx='164' cy='205' rx='2.1' ry='1.6' fill='rgb(150 112 72 / .5)'/%3E%3Cellipse cx='200' cy='41' rx='2.7' ry='1.0' fill='rgb(255 255 255 / .12)'/%3E%3Cellipse cx='212' cy='67' rx='2.2' ry='1.7' fill='rgb(20 40 25 / .4)'/%3E%3Cellipse cx='184' cy='218' rx='2.0' ry='1.6' fill='rgb(20 40 25 / .4)'/%3E%3Cellipse cx='247' cy='35' rx='1.9' ry='1.0' fill='rgb(20 40 25 / .4)'/%3E%3Cellipse cx='59' cy='228' rx='2.0' ry='1.5' fill='rgb(20 40 25 / .4)'/%3E%3Cellipse cx='110' cy='197' rx='2.2' ry='1.4' fill='rgb(20 40 25 / .4)'/%3E%3Cellipse cx='151' cy='214' rx='2.4' ry='1.7' fill='rgb(20 40 25 / .4)'/%3E%3Cpath transform='translate(248 163) scale(0.88)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath transform='translate(217 228) scale(1.25)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath transform='translate(147 172) scale(0.91)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath transform='translate(210 141) scale(0.94)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='410' height='370'%3E%3Cg transform='translate(188 205) rotate(-1) scale(1.11)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cg transform='translate(208 215) rotate(0) scale(0.70)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cg transform='translate(252 285) rotate(-7) scale(0.65)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cg transform='translate(57 291) rotate(-16) scale(0.98)'%3E%3Cpath d='M-16 2c-2-5 3-9 9-8 3-4 10-4 13 0 5-1 10 2 9 7-1 4-6 6-12 5-4 2-10 2-13 0-4 1-7-1-6-4z' fill='rgb(104 70 40 / .62)'/%3E%3Cpath d='M-9-4c3-3 8-3 10 0 3-2 8-1 9 2-4 2-9 2-12 1-3 1-6 0-7-3z' fill='rgb(150 104 60 / .5)'/%3E%3Ccircle cx='-11' cy='1' r='1.3' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='8' cy='3' r='1.1' fill='rgb(58 36 18 / .6)'/%3E%3Ccircle cx='2' cy='4' r='.9' fill='rgb(58 36 18 / .5)'/%3E%3Cellipse cx='-3' cy='-4' rx='2.2' ry='1' fill='rgb(255 230 190 / .22)'/%3E%3C/g%3E%3Cellipse cx='399' cy='353' rx='2.3' ry='1.5' fill='rgb(255 255 255 / .12)'/%3E%3Cellipse cx='254' cy='305' rx='1.5' ry='1.0' fill='rgb(255 255 255 / .12)'/%3E%3Cellipse cx='245' cy='286' rx='1.9' ry='1.5' fill='rgb(255 255 255 / .12)'/%3E%3Cellipse cx='213' cy='236' rx='2.1' ry='1.5' fill='rgb(20 40 25 / .4)'/%3E%3Cellipse cx='267' cy='151' rx='2.2' ry='1.7' fill='rgb(255 255 255 / .12)'/%3E%3Cellipse cx='289' cy='118' rx='1.7' ry='1.2' fill='rgb(255 255 255 / .12)'/%3E%3Cellipse cx='230' cy='43' rx='1.6' ry='1.2' fill='rgb(255 255 255 / .12)'/%3E%3Cpath transform='translate(384 312) scale(0.80)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath transform='translate(92 334) scale(1.03)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath transform='translate(392 154) scale(0.84)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath transform='translate(255 288) scale(0.93)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3Cpath transform='translate(44 131) scale(1.28)' d='M0 0q-1-6-5-9M0 0q0-7 1-11M0 0q2-5 6-8M-3 0q-2-4-6-5' fill='none' stroke='rgb(112 186 120 / .32)' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-size:
+      260px 240px,
+      410px 370px;
+    background-position:
+      0 0,
+      130px 90px;
   }
 }

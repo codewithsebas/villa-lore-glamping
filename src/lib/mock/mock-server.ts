@@ -208,7 +208,7 @@ function seed(): Db {
   ): Reservation => {
     const ci = addDays(t, inOff);
     const created = new Date(now - createdDaysAgo * 864e5).toISOString();
-    const paid = ["confirmed", "rescheduled", "checked_in", "completed", "cancelled"].includes(status) && code !== "ECR-D0106" ? created : null;
+    const paid = ["confirmed", "rescheduled", "checked_in", "completed", "cancelled"].includes(status) && code !== "VLG-D0106" ? created : null;
     return {
       code,
       status,
@@ -244,17 +244,17 @@ function seed(): Db {
     };
   };
   const rs = [
-    mk("ECR-D0101", "confirmed", "bungalow", 1, 0, 2, 2, "Ana Gómez", 0, "1010101010", 9),
-    mk("ECR-D0102", "checked_in", "chalet", 1, -2, 2, 3, "Luis Martínez", 0, "2020202020", 14),
-    mk("ECR-D0103", "pending_deposit", "bungalow", 1, 3, 2, 2, "Marta Rojas", 18, "3030303030", 1),
-    mk("ECR-D0104", "pending_deposit", "chalet", 1, 6, 3, 2, "Jorge Silva", 3.5, "4040404040", 0),
-    mk("ECR-D0105", "confirmed", "bungalow", 1, 8, 2, 2, "Ana Gómez", 0, "1010101010", 4),
-    mk("ECR-D0106", "cancelled", "bungalow", 1, 9, 2, 2, "Pablo Ríos", 0, "6060606060", 6),
-    mk("ECR-D0107", "completed", "bungalow", 1, -6, 2, 2, "Clara Vélez", 0, "7070707070", 25),
-    mk("ECR-D0108", "rescheduled", "chalet", 1, 14, 2, 3, "Tomás Arango", 0, "8080808080", 20),
-    mk("ECR-D0109", "expired", "bungalow", 1, 6, 1, 2, "Irene Cano", -2, "9090909090", 3),
-    mk("ECR-D0110", "completed", "chalet", 1, -40, 3, 2, "Ana Gómez", 0, "1010101010", 60),
-    mk("ECR-D0111", "completed", "chalet", 1, -25, 2, 3, "Luis Martínez", 0, "2020202020", 45),
+    mk("VLG-D0101", "confirmed", "bungalow", 1, 0, 2, 2, "Ana Gómez", 0, "1010101010", 9),
+    mk("VLG-D0102", "checked_in", "chalet", 1, -2, 2, 3, "Luis Martínez", 0, "2020202020", 14),
+    mk("VLG-D0103", "pending_deposit", "bungalow", 1, 3, 2, 2, "Marta Rojas", 18, "3030303030", 1),
+    mk("VLG-D0104", "pending_deposit", "chalet", 1, 6, 3, 2, "Jorge Silva", 3.5, "4040404040", 0),
+    mk("VLG-D0105", "confirmed", "bungalow", 1, 8, 2, 2, "Ana Gómez", 0, "1010101010", 4),
+    mk("VLG-D0106", "cancelled", "bungalow", 1, 9, 2, 2, "Pablo Ríos", 0, "6060606060", 6),
+    mk("VLG-D0107", "completed", "bungalow", 1, -6, 2, 2, "Clara Vélez", 0, "7070707070", 25),
+    mk("VLG-D0108", "rescheduled", "chalet", 1, 14, 2, 3, "Tomás Arango", 0, "8080808080", 20),
+    mk("VLG-D0109", "expired", "bungalow", 1, 6, 1, 2, "Irene Cano", -2, "9090909090", 3),
+    mk("VLG-D0110", "completed", "chalet", 1, -40, 3, 2, "Ana Gómez", 0, "1010101010", 60),
+    mk("VLG-D0111", "completed", "chalet", 1, -25, 2, 3, "Luis Martínez", 0, "2020202020", 45),
   ];
   const db: Db = {
     reservations: rs,
@@ -303,7 +303,7 @@ function seed(): Db {
   });
   // Las retenciones de la demo vencen en unas horas.
   rs.filter((r) => r.status === "pending_deposit").forEach((r, i) => (r.depositDueAt = new Date(now + (5 - i * 2) * 36e5).toISOString()));
-  notify(db, "reservation_confirmed", "Nueva reserva confirmada · Ana Gómez", "Cabaña Doble · ECR-D0105", "ECR-D0105");
+  notify(db, "reservation_confirmed", "Nueva reserva confirmada · Ana Gómez", "Cabaña Doble · VLG-D0105", "VLG-D0105");
   return db;
 }
 
@@ -455,7 +455,7 @@ function meOf(): PanelUser {
     const v = JSON.parse(sessionStorage.getItem(ME_KEY) || "null");
     if (v?.role) return v;
   } catch {}
-  return { id: "demo-admin", email: "demo@condordelruiz.test", name: "Equipo de prueba", role: "admin", photo: null };
+  return { id: "demo-admin", email: "demo@villaloreglamping.test", name: "Equipo de prueba", role: "admin", photo: null };
 }
 
 // Baños de la demo: uno por cabaña y uno compartido, con un bloqueo de mantenimiento.
@@ -503,7 +503,7 @@ function employeesOf(d: Db, me: PanelUser): Employee[] {
     d.employees = [
       {
         id: "demo-recepcion",
-        email: "recepcion@condordelruiz.test",
+        email: "recepcion@villaloreglamping.test",
         name: "Laura Recepción",
         photo: null,
         role: "recepcion",

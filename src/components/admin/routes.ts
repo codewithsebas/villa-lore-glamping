@@ -235,7 +235,7 @@ export const NAV_GROUPS = [...new Set(MODULE_IDS.filter((id) => MODULES[id].nav 
 // Si el rol puede abrir el módulo (los desactivados no los abre nadie).
 export const canOpen = (role: PanelRole | null | undefined, id: ModuleId) => !MODULES[id].off && (!MODULES[id].perm || can(role, MODULES[id].perm));
 
-// Módulo al que pertenece una ruta del panel ("/admin/reservas/ECR-1" → "reservas").
+// Módulo al que pertenece una ruta del panel ("/admin/reservas/VLG-1" → "reservas").
 export function moduleOf(pathname: string): ModuleId | null {
   const seg = pathname.replace(/^\/admin\/?/, "").split("/")[0];
   if (!seg) return "dashboard";
@@ -262,29 +262,35 @@ export const CONTENT_SECTIONS: { id: ContentSectionId; label: string; group: (ty
     id: "experiencias",
     label: "Experiencias",
     group: "Página de inicio",
-    where: "Sección «Alta montaña frente al nevado», con una foto por experiencia.",
+    where: "Sección «Un día en la finca»: la línea de tiempo con una foto por experiencia.",
     href: "/#experiencias",
   },
-  { id: "servicios", label: "Servicios", group: "Página de inicio", where: "Sección «Servicios incluidos» de la página de inicio.", href: "/#servicios" },
+  {
+    id: "servicios",
+    label: "Servicios",
+    group: "Página de inicio",
+    where: "Lista «En la finca encuentras» de la sección «Planea tu visita».",
+    href: "/#servicios",
+  },
   {
     id: "horarios",
     label: "Horarios",
     group: "Reservas y estadía",
-    where: "Sección «Horarios y políticas», el pie de página y las horas de llegada del formulario de reserva.",
+    where: "Sección «Planea tu visita», el pie de página y las horas de llegada del formulario de reserva.",
     href: "/#antes-de-venir",
   },
   {
     id: "politicas",
     label: "Políticas y preguntas",
     group: "Reservas y estadía",
-    where: "Sección «Horarios y políticas», la página de políticas y el resumen antes de enviar una reserva.",
+    where: "Sección «Planea tu visita», la página de políticas y el resumen antes de enviar una reserva.",
     href: "/politicas",
   },
   {
     id: "contacto",
     label: "Contacto y ubicación",
     group: "Datos del negocio",
-    where: "Botones de WhatsApp, teléfonos del pie de página y secciones «Ubicación» y «Contacto».",
+    where: "Botones de WhatsApp, teléfonos del pie de página y sección «Cómo llegar».",
     href: "/#contacto",
   },
   { id: "redes", label: "Redes y datos legales", group: "Datos del negocio", where: "Pie de página: redes sociales y número de RNT.", href: "/#contacto" },

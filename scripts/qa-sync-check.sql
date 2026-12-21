@@ -8,7 +8,7 @@ declare
   claims text;
   v_cabin text;
   v_block uuid := gen_random_uuid();
-  v_code text := 'ECR-ZZ' || upper(substr(md5(random()::text), 1, 3));
+  v_code text := 'VLG-ZZ' || upper(substr(md5(random()::text), 1, 3));
   v_op uuid := gen_random_uuid();
   v_at timestamptz := now() - interval '3 days';
   v_cursor text := pg_snapshot_xmin(pg_current_snapshot())::text || ':0';

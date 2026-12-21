@@ -106,7 +106,7 @@ const OPTIONAL: Record<string, string[]> = {
 };
 
 // Proyecto de Supabase de cada entorno. APP_ENV dice dónde corre la app (qa | pdn); en desarrollo local es QA siempre.
-const SUPABASE_PROJECTS = { qa: "jwgvmdlwbdjbrcdalmta", pdn: "zkvyvhzyufvttttzkaks" } as const;
+const SUPABASE_PROJECTS = { qa: "jwgvmdlwbdjbrcdalmta", pdn: "pendiente-pdn-villa-lore" } as const;
 
 // Candado entre entornos: si la base no corresponde al entorno, el servidor no arranca (nunca QA contra PDN ni al revés).
 function assertEnvironment() {

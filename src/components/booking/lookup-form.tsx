@@ -32,7 +32,8 @@ function describeChange(a: PublicReservation, b: PublicReservation) {
     if (sb === "paid_in_full") return "Recibimos el pago del saldo. ¡Todo pagado!";
   }
   if (a.status !== b.status) return `Tu reserva se actualizó: ${statusOf(b.status).label.toLowerCase()}.`;
-  if (a.checkIn !== b.checkIn || a.checkOut !== b.checkOut || a.cabinTypeId !== b.cabinTypeId) return "Se actualizaron las fechas o la cabaña de tu reserva.";
+  if (a.checkIn !== b.checkIn || a.checkOut !== b.checkOut || a.cabinTypeId !== b.cabinTypeId)
+    return "Se actualizaron las fechas o el alojamiento de tu reserva.";
   if (JSON.stringify(a.quote) !== JSON.stringify(b.quote) || a.paid !== b.paid) return "Se actualizaron los valores de tu reserva.";
   return null;
 }
@@ -126,7 +127,7 @@ export function LookupForm() {
     const cd = code.trim().toUpperCase();
     const m = email.trim();
     const next: typeof errs = {};
-    if (!CODE_RE.test(cd)) next.code = "Escribe el código completo, por ejemplo ECR-AB12C.";
+    if (!CODE_RE.test(cd)) next.code = "Escribe el código completo, por ejemplo VLG-AB12C.";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m)) next.email = "Escribe un correo válido.";
     if (next.code || next.email) {
       setErrs(next);
@@ -204,7 +205,7 @@ export function LookupForm() {
           className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] items-end gap-4 rounded-lg bg-card p-[clamp(18px,3vw,28px)] text-on-light"
         >
           <p id="lk-help" className="col-span-full font-semibold">
-            Escribe el código que recibiste (por ejemplo ECR-AB12C) y el correo con el que reservaste.
+            Escribe el código que recibiste (por ejemplo VLG-AB12C) y el correo con el que reservaste.
           </p>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="lk-code" className="field-label">
@@ -220,6 +221,7 @@ export function LookupForm() {
               onChange={(e) => setCode(e.target.value)}
               aria-invalid={!!errs.code}
               aria-describedby="lk-code-e"
+              placeholder="VLG-AB12C"
               className="field-input uppercase"
             />
             <p id="lk-code-e" aria-live="polite" className="field-error min-h-[1em]">
@@ -240,6 +242,7 @@ export function LookupForm() {
               onChange={(e) => setEmail(e.target.value)}
               aria-invalid={!!errs.email}
               aria-describedby="lk-email-e"
+              placeholder="tucorreo@ejemplo.com"
               className="field-input"
             />
             <p id="lk-email-e" aria-live="polite" className="field-error min-h-[1em]">

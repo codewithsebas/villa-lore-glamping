@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: { absolute: `Iniciar sesión | ${config.name}` },
   robots: { index: false, follow: false },
   manifest: "/admin/manifest.webmanifest",
-  // Íconos del panel: el cóndor del logo (public/icons/panel-*.png), en lugar de los del sitio.
+  // Íconos del panel: el símbolo del logo (public/icons/panel-*.png), en lugar de los del sitio.
   icons: PANEL_ICONS,
 };
 

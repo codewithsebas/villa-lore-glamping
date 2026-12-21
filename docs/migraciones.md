@@ -2,10 +2,10 @@
 
 Flujo obligatorio: **Desarrollo → QA → Validación → Autorización → PDN**.
 
-| Entorno | Rama Git  | Proyecto de Supabase   | Datos                        |
-| ------- | --------- | ---------------------- | ---------------------------- |
-| QA      | `develop` | `jwgvmdlwbdjbrcdalmta` | De prueba                    |
-| PDN     | `main`    | `zkvyvhzyufvttttzkaks` | Reales (huéspedes del sitio) |
+| Entorno | Rama Git  | Proyecto de Supabase       | Datos                        |
+| ------- | --------- | -------------------------- | ---------------------------- |
+| QA      | `develop` | `jwgvmdlwbdjbrcdalmta`     | De prueba                    |
+| PDN     | `main`    | `pendiente-pdn-villa-lore` | Reales (huéspedes del sitio) |
 
 ## Reglas
 
@@ -30,7 +30,7 @@ PDN (solo lectura y respaldo; la cadena de conexión se pasa en el momento y no 
 
 ```bash
 PDN_DB_URL='postgresql://…' pnpm db:pdn:status
-PDN_DB_URL='postgresql://…' pnpm db:pdn:backup   # esquema, datos y roles en ~/respaldos-el-condor-del-ruiz/<fecha>/
+PDN_DB_URL='postgresql://…' pnpm db:pdn:backup   # esquema, datos y roles en ~/respaldos-villa-lore-glamping/<fecha>/
 ```
 
 ## Pasos para llevar un cambio a PDN

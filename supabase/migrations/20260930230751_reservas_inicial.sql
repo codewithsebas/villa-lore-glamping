@@ -1,4 +1,4 @@
--- Reservas de Cabañas El Cóndor del Ruiz.
+-- Reservas del sitio.
 -- Acceso: el servidor Next.js usa la clave secreta (service_role) para las rutas públicas;
 -- el panel usa la sesión del administrador (authenticated + app_metadata.role = 'admin').
 -- El rol anon no tiene acceso a ninguna tabla.

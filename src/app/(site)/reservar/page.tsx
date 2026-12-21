@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { absolute: `Reservar | ${config.name} · Murillo, Tolima` },
   description:
     "Reserva tu alojamiento en Villa Lore Glamping, frente al Nevado del Ruiz en Murillo, Tolima. Elige fechas y alojamiento, aparta tus fechas y confirma con tu abono.",
-  openGraph: { title: `Reservar | ${config.name}`, description: "Elige fechas y cabaña, y reserva en Murillo, Tolima." },
+  openGraph: { title: `Reservar | ${config.name}`, description: "Elige fechas y alojamiento, y reserva en Murillo, Tolima." },
 };
 
 export default function ReservePage() {

@@ -9,7 +9,7 @@ const PAGES = [
     "/admin/cabanas/nueva",
     "/vista-previa", // la vista previa de Contenido del sitio
     // Una copia por estructura de página (las mismas de public/sw.js): sirven para cualquier reserva, cliente o cabaña.
-    "/admin/reservas/ECR-00000",
+    "/admin/reservas/VLG-00000",
     "/admin/clientes/cc-00000",
     "/admin/cabanas/plantilla",
   ]),

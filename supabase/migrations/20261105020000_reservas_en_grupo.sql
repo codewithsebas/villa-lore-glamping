@@ -10,7 +10,7 @@
 -- Aditiva: el código anterior ignora la columna y las funciones se comportan igual sin grupos.
 
 alter table public.reservations
-  add column group_code text check (group_code is null or group_code ~ '^ECR-[A-Z0-9]{5}$');
+  add column group_code text check (group_code is null or group_code ~ '^[A-Z0-9]{2,5}-[A-Z0-9]{5}$');
 create index reservations_group_code_idx on public.reservations (group_code) where group_code is not null;
 
 -- ───────────── Correos ─────────────

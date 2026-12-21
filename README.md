@@ -1,16 +1,17 @@
-# Cabañas El Cóndor del Ruiz
+# Villa Lore Glamping
 
-Sitio web y sistema de reservas de Cabañas El Cóndor del Ruiz (Murillo, Tolima): cabañas tipo chalet con vista al Nevado del Ruiz y a una cascada, desayuno incluido, sendero ecológico, avistamiento de aves y zona de fogata. Next.js 16 (App Router) + React 19 + Tailwind CSS 4.
-
-El panel de administración, la API y el esquema de la base de datos son los de La Vaca Fifí (mismo código base); la página de inicio, la marca y los textos son los del Cóndor.
+Sitio web y sistema de reservas de Villa Lore Glamping, finca agroturística a unos 20 minutos de Murillo (Tolima) con glampings, cabañas y kioskos frente al Nevado del Ruiz: desayuno americano incluido, restaurante Los Leños, animales de granja, sendero con sets de fotografía y parqueadero gratis. Next.js 16 (App Router) + React 19 + Tailwind CSS 4.
 
 ## Marca
 
-- Monograma: montañas nevadas y la cabeza del cóndor (`src/components/brand/icons.tsx`, `LogoMark`). Los íconos de la app y el logo de los correos salen de él (`src/lib/app-icon.tsx`).
-- Nombre y títulos: Bebas Neue; texto: Manrope; detalles manuscritos: Caveat (`src/app/layout.tsx`).
-- Paleta del sitio: «Bosque» (verde de montaña, crema y dorado), en `src/lib/theme.ts` y `src/app/globals.css`. Los colores publicados viven en `site_settings.theme`.
-- El panel tiene su propio tema fijo, con los mismos tonos (`src/components/admin/panel-theme.ts`).
-- Las fotos del sitio se suben desde el panel (Contenido del sitio y Cabañas).
+- Logo: el Nevado del Ruiz con su casquete de hielo y, delante, un domo glamping geodésico; debajo, «Villa Lore» y, entre dos líneas, «GLAMPING». Los PNG de `public/marca/` (`simbolo`, `nombre` y `logo`) son siluetas negras sobre transparente que se usan como máscara, así toman el color que se les dé (`src/components/brand/marca.tsx`).
+- Los íconos de la app (`public/icons/`, `src/app/icon.png`, `apple-icon.png`, `favicon.ico`) y el logo de los correos (`public/correo/logo.png`) salen del mismo símbolo.
+- Tipografías: Fredoka (títulos, redondeada) y Nunito (texto), incluidas en el repo (`src/app/fonts/`, `src/app/layout.tsx`).
+- Paleta del sitio: «Finca de colores» (cielo azul, sol amarillo, rojo de las cercas, verde del potrero, rosa y lila) por defecto; las demás están en `src/lib/theme.ts` y se eligen en el panel. Los colores publicados viven en `site_settings.theme`; los de la finca (`--color-sky`, `--color-sun`, `--color-barn`…) son fijos, en `src/app/globals.css`.
+- Motivos de la portada (`src/components/landing/decor.tsx`): la cerca blanca de puntas rojas, la franja de seis colores de las sombrillas, molinetes, nubes, mariposas, corazones y fotos tipo polaroid.
+- El panel tiene su propio tema fijo (`src/components/admin/panel-theme.ts`).
+- Sonido de los avisos del panel: una campanita sintetizada (`public/sounds/aviso.m4a`, generada con `scripts/sonido-aviso.py`).
+- Las fotos del sitio se suben desde el panel (Contenido del sitio y Alojamientos); mientras tanto se ven las de `public/fotos/`.
 
 ## Desarrollo
 
@@ -63,23 +64,23 @@ Convenciones: archivos en kebab-case, imports con el alias `@/` (nunca rutas rel
 
 ### Ramas y despliegue
 
-- `main` es producción (PDN): Vercel despliega cada push a `main`. `develop` es QA: todo desarrollo nuevo va ahí y pasa a `main` solo validado en QA y con autorización.
+- `main` es producción (PDN): cada push a `main` se despliega. `develop` es QA: todo desarrollo nuevo va ahí y pasa a `main` solo validado en QA y con autorización.
 - Cada entorno usa su propia base de Supabase. Los cambios de esquema siguen el protocolo de `docs/migraciones.md` (nunca se aplican en PDN sin plan y autorización).
-- El build usa webpack (`scripts/build.mjs`), la config es `next.config.mjs` (JavaScript plano) y la salida es `standalone`, igual que en La Vaca Fifí.
+- El build usa webpack (`scripts/build.mjs`), la config es `next.config.mjs` (JavaScript plano) y la salida es `standalone`.
 - `SOLO_PANEL=1` publica solo el panel: el sitio público redirige a `/admin` y su API responde 404 (`src/proxy.ts`).
 - `/correos` es una herramienta de desarrollo: en producción responde 404.
 - `APP_ENV` (`qa` | `pdn`) dice en qué entorno corre la app; si la URL de Supabase no es la de ese entorno, el servidor no arranca. En desarrollo local siempre se exige la base de QA.
 
 ## Rutas
 
-| Ruta                        | Qué es                                                                                                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                         | Portada: presentación, cotizador de reserva, cabañas, servicios, la finca, ubicación, políticas y contacto                                                  |
-| `/reservar`                 | Reserva en 4 pasos (acepta `?checkIn&checkOut&adults&children&type&pet&deco` desde la portada). El último paso retiene las fechas mientras se paga el abono |
-| `/mi-reserva`               | Consulta de una reserva con código y correo: estado, lo pagado, saldo, plazo del abono e instrucciones para pagar por transferencia                         |
-| `/politicas`, `/privacidad` | Textos legales                                                                                                                                              |
-| `/admin/*`                  | Panel de administración (noindex). Una página por módulo, ver abajo                                                                                         |
-| `/correos`                  | Vista previa de las plantillas de correo (solo desarrollo)                                                                                                  |
+| Ruta                        | Qué es                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                         | Portada: presentación, cotizador de reserva, alojamientos, servicios, la finca, ubicación, políticas y contacto                                         |
+| `/reservar`                 | Reserva en 4 pasos (acepta `?checkIn&checkOut&adults&children&type&deco` desde la portada). El último paso retiene las fechas mientras se paga el abono |
+| `/mi-reserva`               | Consulta de una reserva con código y correo: estado, lo pagado, saldo, plazo del abono e instrucciones para pagar por transferencia                     |
+| `/politicas`, `/privacidad` | Textos legales                                                                                                                                          |
+| `/admin/*`                  | Panel de administración (noindex). Una página por módulo, ver abajo                                                                                     |
+| `/correos`                  | Vista previa de las plantillas de correo (solo desarrollo)                                                                                              |
 
 ### Panel
 
@@ -94,7 +95,7 @@ Convenciones: archivos en kebab-case, imports con el alias `@/` (nunca rutas rel
 | `/admin/clientes`, `/admin/clientes/[cc-123…]`                  | Clientes y su ficha con valoración interna                                                                |
 | `/admin/bloqueos`                                               | Bloqueos (`?nuevo=1&cabana=&unidad=&fecha=` o `?editar=<id>` abren el editor)                             |
 | `/admin/finanzas`                                               | Análisis de ingresos por periodo                                                                          |
-| `/admin/cabanas`, `/admin/cabanas/nueva`, `/admin/cabanas/[id]` | Cabañas del sitio                                                                                         |
+| `/admin/cabanas`, `/admin/cabanas/nueva`, `/admin/cabanas/[id]` | Alojamientos del sitio                                                                                    |
 | `/admin/tarifas`                                                | Tarifa base y temporadas (`?temporada=nueva\|<id>`)                                                       |
 | `/admin/contenido/[seccion]`                                    | Contenido del sitio por zona (portada, la finca, horarios, políticas, contacto, pagos, redes)             |
 | `/admin/notificaciones`                                         | Historial de avisos                                                                                       |
@@ -102,16 +103,28 @@ Convenciones: archivos en kebab-case, imports con el alias `@/` (nunca rutas rel
 
 ## Dónde se edita cada cosa
 
-- `src/lib/config.ts`: datos del negocio (teléfonos, dirección, tarifas, capacidad, horarios, políticas, % de abono, modo de pago del abono).
-- Fotos: se suben desde el panel (Contenido del sitio y la ficha de cada cabaña) a Supabase Storage. Mientras un hueco o una cabaña no tenga foto subida, el sitio muestra la del diseño, de `public/fotos/` (`DEFAULT_PHOTOS` en `src/lib/site.ts` y las fotos de cada cabaña en `src/lib/config.ts`).
-- `src/lib/content.ts`: fotos de «La finca» (experiencias) y servicios por defecto de la portada.
-- `src/lib/emails.ts`: correos (HTML + texto plano). La confirmación de reserva y el mensaje del equipo se envían con Resend (`src/lib/server/mailer.ts`).
+- `src/lib/config.ts`: datos del negocio (nombre, dirección, coordenadas, teléfonos, alojamientos de respaldo, horarios, políticas, % de abono y si se admiten mascotas: `petsAllowed`).
+- Alojamientos, tarifas y temporadas: en el panel (tabla `cabin_types` y `rate_seasons`). `src/lib/config.ts` solo tiene los valores de respaldo y los del modo simulado.
+- Fotos: se suben desde el panel (Contenido del sitio y la ficha de cada alojamiento) a Supabase Storage. Mientras un hueco o un alojamiento no tenga foto subida, el sitio muestra la del diseño, de `public/fotos/` (`DEFAULT_PHOTOS` en `src/lib/site.ts` y las fotos de cada alojamiento en `src/lib/config.ts`).
+- `src/lib/content.ts`: experiencias de «La finca» y servicios por defecto de la portada.
+- `src/lib/site.ts`: textos por defecto de la portada y huecos de fotos del sitio.
+- `src/lib/emails.ts`: correos (HTML + texto plano), enviados con Resend (`src/lib/server/mailer.ts`).
 - `src/lib/payments.ts`: reglas de pago compartidas (plazos para pagar el abono, etapas que ve el huésped).
-- `src/app/globals.css`: tokens de color, tipografía y componentes base (paleta "Letrero"; las demás están en `src/lib/theme.ts` y se eligen en el panel).
+- `src/app/globals.css`: tokens de color, tipografía y componentes base.
 
-Pendiente de completar en `src/lib/config.ts` y en la política de privacidad: `{CORREO_RESERVAS}`, `{DATOS_DE_PAGO}`, `{RAZON_SOCIAL}`, `{NIT}` y `{FECHA_DE_VIGENCIA}`.
+### Datos del alojamiento
 
-Por confirmar con el cliente (vienen de Booking.com, Google Maps y otros portales): tarifas por cabaña y por persona adicional, número de cabañas de cada tipo (`units`), política de cambios de fecha y el % de abono. Las reservas se identifican con códigos `VF-XXXXX`.
+Tomados de su ficha en Booking.com (diciembre de 2026):
+
+| Alojamiento       | Camas                                           | Máx. | Precio por noche con desayuno (antes de impuestos) |
+| ----------------- | ----------------------------------------------- | ---- | -------------------------------------------------- |
+| Habitación Triple | 1 cama doble y 1 individual, baño privado       | 2    | $112.000 (1 persona) · $226.000 (2 personas)       |
+| Bungalow          | 2 dormitorios: 1 doble · 1 doble y 1 individual | 2    | $249.000                                           |
+| Chalet de montaña | 1 individual y 2 dobles, terraza y TV           | 3    | $468.000 (2 personas) · $450.000 (3 personas)      |
+
+Llegada de 3:00 a 6:00 p. m.; salida de 8:00 a. m. a 1:00 p. m. No se admiten mascotas ni se puede fumar; en la finca solo se recibe efectivo; se admiten niños de cualquier edad, sin cunas ni camas supletorias. RNT 89618.
+
+Pendiente de completar con el cliente (en `src/lib/config.ts`, en el panel y en la política de privacidad): `{WHATSAPP}`, `{TELEFONO}`, `{VEREDA}`, el dominio (`siteUrl`), `{CORREO_RESERVAS}`, `{DATOS_DE_PAGO}`, `{RAZON_SOCIAL}`, `{NIT}` y `{FECHA_DE_VIGENCIA}`. Por confirmar: capacidades y tarifas por alojamiento, número de unidades de cada tipo (`units`) y el % de abono. Las reservas se identifican con códigos `VLG-XXXXX`.
 
 ## Backend (Next.js + Supabase)
 
@@ -129,7 +142,7 @@ Las rutas `src/app/api/*` implementan el contrato que usa el front (`src/lib/cli
 
 **Tiempo real.** El panel escucha `postgres_changes` con la sesión del administrador (RLS). El sitio público no puede leer reservas, así que la disponibilidad se sincroniza con un aviso: un trigger (`broadcast_availability`) publica en el canal público de Realtime `availability` la cabaña y las noches afectadas (sin datos personales) cada vez que cambia la ocupación, y el navegador vuelve a consultar la API (`src/lib/client/availability-sync.ts`). «Mi reserva» funciona igual: cada reserva tiene una clave aleatoria (`live_key`) que solo devuelve la consulta con código y correo, y el trigger `broadcast_reservation_change` publica un aviso vacío en `reserva:<clave>` cuando cambia el estado, las fechas, los valores o un comprobante (`src/lib/client/live-sync.ts`). El aviso solo dispara una nueva consulta; la API sigue validando. Un job de `pg_cron` (`plazos-de-pago`, cada minuto) vence las retenciones sin abono. El panel también escucha `payments` y `email_outbox`; «Mi reserva» recibe el aviso cuando cambia un pago.
 
-**Pagos.** No hay pasarela en línea: el huésped paga por transferencia (o en recepción) y el equipo registra cada pago en la ficha de la reserva.
+**Pagos.** El huésped paga en línea con Wompi (si están sus llaves, `src/lib/server/online-payments.ts`) o por transferencia, y el equipo registra en la ficha de la reserva los pagos manuales. En la finca solo se recibe efectivo.
 
 1. Una reserva nace `pending_deposit` con las fechas retenidas hasta `deposit_due_at` (24 horas, como máximo hasta el final del día de llegada; con un comprobante por revisar no vence antes; desde la ficha el equipo puede dar otras 24 horas). Si no se registra el abono a tiempo, `run_payment_deadlines` (pg_cron cada minuto y la API antes de leer) la pasa a `expired` y las fechas se liberan.
 2. `register_manual_payment` (Postgres, solo administradores) registra el abono, el pago total o el saldo en `payments`, confirma la reserva y encola el correo de confirmación, todo en una transacción. Aprobar un comprobante de transferencia hace lo mismo.

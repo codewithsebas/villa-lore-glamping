@@ -2,47 +2,55 @@ import Link from "next/link";
 import { config } from "@/lib/config";
 import { wa } from "@/lib/format";
 import { getSite } from "@/lib/server/site";
-import { Brand } from "@/components/brand/logo";
+import { Marca } from "@/components/brand/marca";
 import { WhatsAppIcon } from "@/components/brand/icons";
+import { Hills } from "@/components/landing/decor";
 
+// Encabezado de las páginas del sitio (reservar, mi reserva, pagos, políticas): la franja de cielo de la portada, la misma barra blanca de esquinas redondas y, abajo, la loma que da paso al fondo crema de la página.
 export async function SiteHeader() {
   const { c } = await getSite();
   return (
-    // El mismo aspecto del encabezado de la portada cuando la página ya bajó. En celulares angostos queda solo el nombre.
-    <header className="border-b border-on-light/10 text-on-light">
-      <div className="flex min-h-[72px] items-center gap-4 gutter-1180">
-        <Link
-          href="/"
-          aria-label={`${config.name}, inicio`}
-          className="flex min-h-11 flex-none items-center gap-3 no-underline max-[479px]:[&>:first-child]:hidden"
-        >
-          <Brand circle={46} />
-        </Link>
-        <nav aria-label="Secundaria" className="ml-auto flex items-center gap-1">
-          {[
-            ["/", "Inicio"],
-            ["/mi-reserva", "Mi reserva"],
-          ].map(([href, label]) => (
+    <div className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#2f86f0,#78b6f9)] pb-[clamp(44px,6vw,80px)]">
+      <header className="px-3 pt-3 sm:px-5">
+        <div className="mx-auto flex h-[64px] max-w-[1240px] items-center gap-3 rounded-full bg-white pr-2 pl-5 text-navy shadow-[0_14px_34px_-20px_rgb(27_43_68/0.6)]">
+          <Link href="/" aria-label={`${config.name}, inicio`} className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
+            <Marca parte="simbolo" height={34} className="bg-sky-deep" />
+            <span className="font-title text-[1.3rem] leading-none font-semibold whitespace-nowrap max-[400px]:hidden">
+              Villa Lore <span className="text-[.7em] font-medium text-berry-deep">glamping</span>
+            </span>
+          </Link>
+          <nav aria-label="Secundaria" className="ml-auto flex items-center gap-1">
+            {[
+              ["/", "Inicio"],
+              ["/mi-reserva", "Mi reserva"],
+            ].map(([href, label]) => (
+              <Link
+                key={href}
+                href={href}
+                className={`min-h-11 items-center rounded-full px-4 text-[.95rem] font-bold whitespace-nowrap no-underline transition-colors hover:bg-sky-soft ${href === "/" ? "hidden sm:inline-flex" : "inline-flex"}`}
+              >
+                {label}
+              </Link>
+            ))}
             <Link
-              key={href}
-              href={href}
-              className={`relative min-h-11 items-center px-3.5 text-[.94rem] font-semibold whitespace-nowrap no-underline after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-highlight after:transition-transform after:duration-300 hover:after:scale-x-100 ${href === "/" ? "hidden sm:inline-flex" : "inline-flex"}`}
+              href="/reservar"
+              className="btn hidden min-h-12 bg-sun px-6 text-[.98rem] text-navy transition-transform hover:-translate-y-0.5 md:inline-flex"
             >
-              {label}
+              Reservar
             </Link>
-          ))}
-          <a
-            href={wa(c.whatsapp)}
-            target="_blank"
-            rel="noopener"
-            aria-label="Escribir por WhatsApp"
-            className="btn btn-cta ml-1.5 min-h-11 gap-2 rounded-sm px-3.5 text-[.94rem] font-bold sm:px-5"
-          >
-            <WhatsAppIcon size={18} />
-            <span className="max-sm:hidden">WhatsApp</span>
-          </a>
-        </nav>
-      </div>
-    </header>
+            <a
+              href={wa(c.whatsapp)}
+              target="_blank"
+              rel="noopener"
+              aria-label="Escribir por WhatsApp"
+              className="btn-icon size-12 bg-grass text-white transition-transform hover:scale-105"
+            >
+              <WhatsAppIcon size={20} />
+            </a>
+          </nav>
+        </div>
+      </header>
+      <Hills className="absolute inset-x-0 bottom-0 fill-cream" />
+    </div>
   );
 }

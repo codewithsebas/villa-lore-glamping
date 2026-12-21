@@ -191,7 +191,7 @@ describe("agregar personas", () => {
 
 describe("unitFree", () => {
   const occ: Occupancy = {
-    reservations: [{ code: "ECR-AAAAA", cabinTypeId: "doble", unit: 1, checkIn: "2026-11-10", checkOut: "2026-11-12", status: "confirmed" }],
+    reservations: [{ code: "VLG-AAAAA", cabinTypeId: "doble", unit: 1, checkIn: "2026-11-10", checkOut: "2026-11-12", status: "confirmed" }],
     blocks: [{ cabinTypeId: "doble", unit: 2, from: "2026-11-20", to: "2026-11-21" }],
   };
 
@@ -206,7 +206,7 @@ describe("unitFree", () => {
   });
 
   it("no cuenta la propia reserva al reprogramarla", () => {
-    expect(unitFree(occ, 2, "doble", 1, "2026-11-10", "2026-11-12", "ECR-AAAAA")).toBe(true);
+    expect(unitFree(occ, 2, "doble", 1, "2026-11-10", "2026-11-12", "VLG-AAAAA")).toBe(true);
   });
 
   it("libera las fechas de reservas canceladas", () => {

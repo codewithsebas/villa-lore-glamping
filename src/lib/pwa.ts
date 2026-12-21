@@ -4,12 +4,12 @@ import { config } from "@/lib/config";
 // Dos apps instalables: el sitio de reservas (huéspedes) y el panel (equipo), cada una con su manifiesto e ícono.
 // Van como Route Handlers enlazados desde `metadata.manifest`: un app/manifest.ts tendría prioridad sobre el del panel.
 
-const BG = "#dcc39c";
+const BG = "#fff8ec";
 const png = (src: string, size: number, purpose: "any" | "maskable" = "any") => ({ src, sizes: `${size}x${size}`, type: "image/png", purpose });
-// El panel: fondo gris claro (el del panel) y el cóndor del logo en sus íconos.
+// El panel: fondo gris claro (el del panel) y el símbolo del logo en sus íconos.
 const PANEL_BG = "#eef0f2";
 
-// Favicon e ícono de inicio del panel (metadata de app/admin/layout.tsx y app/login/layout.tsx): el cóndor del logo.
+// Favicon e ícono de inicio del panel (metadata de app/admin/layout.tsx y app/login/layout.tsx): el símbolo del logo.
 export const PANEL_ICONS = {
   icon: [
     { url: "/icons/panel-32.png", sizes: "32x32", type: "image/png" },

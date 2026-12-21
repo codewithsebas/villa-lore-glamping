@@ -2,12 +2,12 @@
 // sitio sin conexión y las notificaciones push del equipo. Nunca guarda respuestas de /api: los datos del panel viven en
 // IndexedDB (lib/offline), por usuario, y la disponibilidad y los pagos los sigue decidiendo el servidor.
 // Al cambiar offline.html, sube la versión para que los celulares descarguen la nueva.
-const CACHE = "condor-offline-v7";
+const CACHE = "villalore-offline-v1";
 const OFFLINE_URL = "/offline.html";
 // Páginas del panel (sin datos privados: esos los pone el navegador) y archivos de la aplicación, con hash e inmutables.
-const SHELL = "condor-panel-shell-v1";
-const STATIC = "condor-panel-static-v1";
-const MEDIA = "condor-panel-media-v1";
+const SHELL = "villalore-panel-shell-v1";
+const STATIC = "villalore-panel-static-v1";
+const MEDIA = "villalore-panel-media-v1";
 const KEEP = [CACHE, SHELL, STATIC, MEDIA];
 const MEDIA_LIMIT = 150;
 // Lista de archivos de la compilación (scripts/build.mjs).
@@ -91,7 +91,7 @@ self.addEventListener("pushsubscriptionchange", (event) => {
 // Rutas con parámetro: todas comparten la misma estructura de página y el componente toma el parámetro de la dirección
 // (usePathname). Una sola copia sirve para abrir, sin internet, una reserva que nunca se abrió en este dispositivo.
 const TEMPLATES = [
-  [/^\/admin\/reservas\/[^/]+$/, "/admin/reservas/ECR-00000"],
+  [/^\/admin\/reservas\/[^/]+$/, "/admin/reservas/VLG-00000"],
   [/^\/admin\/clientes\/[^/]+$/, "/admin/clientes/cc-00000"],
   [/^\/admin\/cabanas\/(?!nueva$)[^/]+$/, "/admin/cabanas/plantilla"],
 ];

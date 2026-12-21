@@ -11,11 +11,9 @@ import "@/app/globals.css";
 
 // Fuentes en el repo (subconjunto latin de Google Fonts, app/fonts): la compilación no las descarga, así no depende de la
 // red del servidor de Hostinger, donde next/font/google falló al bajar Caveat.
-const bebas = localFont({ src: "./fonts/bebas-neue-400.woff2", variable: "--font-bebas", weight: "400" });
-const manrope = localFont({ src: "./fonts/manrope-variable.woff2", variable: "--font-manrope", weight: "200 800" });
-// Títulos de la portada (la licencia OFL va junto a la fuente).
-const marcellus = localFont({ src: "./fonts/marcellus-400.woff2", variable: "--font-marcellus", weight: "400" });
-const caveat = localFont({ src: "./fonts/caveat-variable.woff2", variable: "--font-caveat", weight: "500 600" });
+// Fredoka (títulos, redondeada) y Nunito (texto); las licencias OFL van junto a cada fuente.
+const fredoka = localFont({ src: "./fonts/fredoka-variable.woff2", variable: "--font-fredoka", weight: "300 700" });
+const nunito = localFont({ src: "./fonts/nunito-variable.woff2", variable: "--font-nunito", weight: "200 1000" });
 
 // Las páginas se regeneran cada hora o al guardar contenido en el panel (revalidatePath).
 export const revalidate = 3600;
@@ -32,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#dcc39c",
+  themeColor: "#fff8ec",
 };
 
 // Apariencia del panel antes de pintar (components/admin/appearance.tsx), para que el modo oscuro no destelle en claro.
@@ -41,12 +39,7 @@ const ADMIN_THEME = String.raw`try{if(/^\/(admin|login)(\/|$)/.test(location.pat
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [content, cabins] = await Promise.all([getSiteContent(), getSiteCabins()]);
   return (
-    <html
-      lang="es"
-      data-scroll-behavior="smooth"
-      className={`${bebas.variable} ${manrope.variable} ${caveat.variable} ${marcellus.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="es" data-scroll-behavior="smooth" className={`${fredoka.variable} ${nunito.variable}`} suppressHydrationWarning>
       <body>
         <Script id="admin-theme" strategy="beforeInteractive">
           {ADMIN_THEME}

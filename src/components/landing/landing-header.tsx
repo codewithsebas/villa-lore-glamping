@@ -5,23 +5,24 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { flushSync } from "react-dom";
 import { useSite } from "@/components/site/site-provider";
 import { dirHref, tel } from "@/lib/format";
-import { Brand } from "@/components/brand/logo";
 import { scrollToSection } from "@/components/landing/centered-anchors";
-import { CloseIcon, LoginIcon, LogoMark, MenuIcon, PhoneIcon, PinIcon, SparkleIcon } from "@/components/brand/icons";
+import { CloseIcon, LoginIcon, MenuIcon, PhoneIcon, PinIcon } from "@/components/brand/icons";
+import { Marca } from "@/components/brand/marca";
+import { Pinwheel, RainbowStripe, tone } from "@/components/landing/decor";
 
 const SECTIONS = [
-  ["cabanas", "Cabañas"],
-  ["servicios", "Servicios"],
-  ["experiencias", "Experiencias"],
-  ["ubicacion", "Ubicación"],
-  ["contacto", "Contacto"],
+  ["experiencias", "Un día aquí"],
+  ["cabanas", "Alojamientos"],
+  ["fotos", "Fotos"],
+  ["antes-de-venir", "Planea tu visita"],
+  ["ubicacion", "Cómo llegar"],
 ] as const;
 
-// "closing": la animación de cierre corre antes de desmontar el menú.
+// "closing": el menú se va deslizando hacia arriba antes de desmontarse.
 type Menu = "closed" | "open" | "closing";
 
-// Entrada en cascada de cada elemento del menú (después de que el círculo empieza a cubrir la pantalla).
-const item = (i: number): CSSProperties => ({ animationDelay: `${180 + i * 55}ms` });
+// Entrada en cascada de cada elemento del menú.
+const item = (i: number): CSSProperties => ({ animationDelay: `${80 + i * 50}ms` });
 
 // Cuánto hay que desplazarse en un sentido para esconder o mostrar el encabezado (px): así no tiembla con movimientos mínimos.
 const HIDE_AFTER = 12;
@@ -72,16 +73,10 @@ function useScrollState() {
 export function LandingHeader() {
   const { scrolled, hidden, active } = useScrollState();
   const [menu, setMenu] = useState<Menu>("closed");
-  const [origin, setOrigin] = useState<CSSProperties>({});
   const opener = useRef<HTMLButtonElement>(null);
   const shown = menu !== "closed";
 
-  const open = () => {
-    // El círculo nace en el centro del botón que abrió el menú.
-    const r = opener.current?.getBoundingClientRect();
-    if (r) setOrigin({ "--menu-x": `${r.left + r.width / 2}px`, "--menu-y": `${r.top + r.height / 2}px` } as CSSProperties);
-    setMenu("open");
-  };
+  const open = () => setMenu("open");
   const finish = () => {
     setMenu("closed");
     opener.current?.focus({ preventScroll: true });
@@ -89,7 +84,7 @@ export function LandingHeader() {
   // Con movimiento reducido no hay animación de cierre que esperar.
   const close = () => (matchMedia("(prefers-reduced-motion: reduce)").matches ? finish() : setMenu("closing"));
   // Enlace a una sección: se libera el desplazamiento de inmediato (flushSync) y la página baja a la sección mientras
-  // el círculo se cierra. Sin esto el navegador seguiría el enlace con la página todavía bloqueada.
+  // el menú se cierra. Sin esto el navegador seguiría el enlace con la página todavía bloqueada.
   const goTo = (e: MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     flushSync(close);
@@ -132,42 +127,46 @@ export function LandingHeader() {
 
   return (
     <>
-      {/* Fijo: transparente sobre la foto de la portada y claro al bajar. Se esconde al bajar y vuelve al subir; con el teclado
-          dentro (focus-visible) siempre se ve. */}
+      {/* Barra blanca flotante, con esquinas redondas, sobre el cielo de la portada. Se esconde al bajar y vuelve al subir; con
+          el teclado dentro (focus-visible) siempre se ve. */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[translate,background-color,box-shadow,color] duration-[450ms,300ms,300ms,300ms] ease-[cubic-bezier(.22,.8,.24,1)] will-change-[translate] has-[:focus-visible]:translate-y-0 motion-reduce:transition-none ${hidden ? "-translate-y-[calc(100%+8px)]" : "translate-y-0"} ${
-          scrolled
-            ? `bg-card/95 text-on-light backdrop-blur ${hidden ? "" : "shadow-[0_1px_0_rgb(0_0_0/0.08),0_12px_30px_-22px_rgb(0_0_0/0.5)]"}`
-            : "text-white"
-        }`}
+        className={`fixed inset-x-0 top-0 z-50 px-3 pt-3 transition-[translate] duration-[450ms] ease-[cubic-bezier(.22,.8,.24,1)] will-change-[translate] has-[:focus-visible]:translate-y-0 motion-reduce:transition-none sm:px-5 ${hidden ? "-translate-y-[calc(100%+8px)]" : "translate-y-0"}`}
       >
-        <div className={`flex items-center gap-5 gutter-1280 transition-[height] duration-300 ${scrolled ? "h-[68px]" : "h-[68px] min-[1100px]:h-[88px]"}`}>
-          <a href="#top" aria-label={`${c.name}, inicio`} className="flex min-h-11 min-w-0 items-center gap-3 no-underline">
-            <Brand circle={46} />
+        <div
+          className={`mx-auto flex h-[64px] max-w-[1240px] items-center gap-4 rounded-full bg-white/95 pr-2 pl-5 text-navy backdrop-blur transition-shadow duration-300 ${scrolled ? "shadow-[0_18px_40px_-22px_rgb(27_43_68/0.55)] ring-1 ring-navy/8" : "shadow-[0_10px_30px_-18px_rgb(27_43_68/0.5)]"}`}
+        >
+          <a href="#top" aria-label={`${c.name}, inicio`} className="flex min-h-11 min-w-0 items-center gap-2.5 no-underline">
+            <Marca parte="simbolo" height={34} className="bg-sky-deep" />
+            <span className="font-title text-[1.3rem] leading-none font-semibold whitespace-nowrap max-[380px]:text-[1.1rem]">
+              Villa Lore <span className="text-[.7em] font-medium text-berry-deep">glamping</span>
+            </span>
           </a>
-          <nav aria-label="Principal" className="mx-auto hidden gap-1 min-[1100px]:flex">
-            {SECTIONS.map(([id, label]) => (
+          <nav aria-label="Principal" className="mx-auto hidden gap-0.5 min-[1100px]:flex">
+            {SECTIONS.map(([id, label], i) => (
               <a
                 key={id}
                 href={`#${id}`}
                 aria-current={active === id ? "location" : undefined}
-                className={`relative inline-flex min-h-11 items-center px-3.5 text-[.94rem] font-semibold no-underline after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-0.5 after:origin-left after:bg-highlight after:transition-transform after:duration-300 hover:after:scale-x-100 ${active === id ? "after:scale-x-100" : "after:scale-x-0"}`}
+                className={`inline-flex min-h-11 items-center rounded-full px-4 text-[.95rem] font-bold no-underline transition-colors duration-200 hover:bg-sky-soft ${active === id ? `${tone(i).soft} ${tone(i).text}` : ""}`}
               >
                 {label}
               </a>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2 min-[1100px]:ml-0">
+          <div className="ml-auto flex items-center gap-1.5 min-[1100px]:ml-0">
             <Link
               href="/mi-reserva"
-              className="hidden min-h-11 items-center px-3 text-[.94rem] font-semibold no-underline hover:underline min-[1100px]:inline-flex"
+              className="hidden min-h-11 items-center rounded-full px-4 text-[.95rem] font-bold no-underline hover:bg-sky-soft min-[1100px]:inline-flex"
             >
               Mi reserva
             </Link>
-            <a href="#reserva" className="btn btn-cta hidden min-h-11 rounded-md px-6 text-[.94rem] font-bold min-[560px]:inline-flex">
+            <a
+              href="#reserva"
+              className="btn hidden min-h-12 bg-sun px-6 text-[.98rem] text-navy transition-transform hover:-translate-y-0.5 min-[560px]:inline-flex"
+            >
               Reservar
             </a>
-            <a href={tel(phone1)} aria-label={`Llamar al ${phone1}`} className="btn-icon size-11 border border-current/40 min-[860px]:hidden">
+            <a href={tel(phone1)} aria-label={`Llamar al ${phone1}`} className="btn-icon size-12 bg-sky-soft text-sky-deep min-[860px]:hidden">
               <PhoneIcon />
             </a>
             <button
@@ -176,7 +175,7 @@ export function LandingHeader() {
               aria-label="Abrir menú"
               aria-expanded={menu === "open"}
               onClick={open}
-              className="btn-icon size-11 border border-current/40 bg-transparent min-[1100px]:border-transparent"
+              className="btn-icon size-12 bg-navy text-white min-[1100px]:hidden"
             >
               <MenuIcon />
             </button>
@@ -189,65 +188,67 @@ export function LandingHeader() {
           role="dialog"
           aria-modal="true"
           aria-label="Menú"
-          style={origin}
           onAnimationEnd={(e) => e.target === e.currentTarget && menu === "closing" && finish()}
-          className={`fixed inset-0 z-100 flex flex-col gap-8 overflow-auto bg-bg px-6 pt-4 pb-8 text-on-dark ${menu === "closing" ? "pointer-events-none motion-safe:animate-menu-close" : "motion-safe:animate-menu-open"}`}
+          className={`fixed inset-0 z-100 flex flex-col overflow-auto bg-sky text-white ${menu === "closing" ? "pointer-events-none motion-safe:animate-menu-up" : "motion-safe:animate-menu-down"}`}
         >
-          <div className="flex items-center justify-between gap-3">
-            <span className="flex items-center gap-2.5 motion-safe:animate-menu-item" style={item(0)}>
-              <LogoMark size={64} />
-              <span className="display text-[1.5rem] tracking-[.03em] whitespace-nowrap">Villa Lore Glamping</span>
-            </span>
-            <button
-              type="button"
-              aria-label="Cerrar menú"
-              onClick={close}
-              autoFocus
-              className="btn-icon btn-card size-12 border-0 transition-transform duration-300 motion-safe:hover:rotate-90"
-            >
-              <CloseIcon />
-            </button>
-          </div>
-          <nav aria-label="Menú principal" className="flex flex-col">
-            {SECTIONS.map(([id, label], i) => (
-              <a
-                key={id}
-                href={`#${id}`}
-                onClick={(e) => goTo(e, id)}
-                style={item(i + 1)}
-                className={`display flex min-h-16 items-center text-[3.4rem] leading-none no-underline transition-[color,padding] duration-200 hover:pl-2 hover:text-highlight motion-safe:animate-menu-item ${i < SECTIONS.length - 1 ? "border-b-2 border-dotted border-on-dark/30" : ""}`}
+          <RainbowStripe className="h-2 flex-none" />
+          <div className="flex flex-1 flex-col gap-6 px-6 pt-5 pb-8">
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2.5 motion-safe:animate-menu-item" style={item(0)}>
+                <Marca parte="simbolo" height={40} className="bg-white" />
+                <span className="font-title text-[1.5rem] font-semibold whitespace-nowrap">Villa Lore</span>
+              </span>
+              <button
+                type="button"
+                aria-label="Cerrar menú"
+                onClick={close}
+                autoFocus
+                className="btn-icon size-12 bg-white text-navy transition-transform duration-300 motion-safe:hover:rotate-90"
               >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <p className="kicker motion-safe:animate-menu-item" style={item(SECTIONS.length + 1)}>
-            <SparkleIcon />
-            {c.tagline}
-          </p>
-          <div className="mt-auto flex flex-col gap-2.5 motion-safe:animate-menu-item" style={item(SECTIONS.length + 2)}>
-            <a href="#reserva" onClick={(e) => goTo(e, "reserva")} className="btn btn-card min-h-14">
-              Reservar ahora
-            </a>
-            <div className="grid grid-cols-2 gap-2.5">
-              <Link href="/mi-reserva" className="btn min-h-14 border-2 border-on-dark/35 font-bold text-on-dark transition-colors hover:border-on-dark">
-                Mi reserva
-              </Link>
-              <a
-                href={dirHref()}
-                target="_blank"
-                rel="noopener"
-                className="btn min-h-14 gap-2 border-2 border-on-dark/35 font-bold text-on-dark transition-colors hover:border-on-dark"
-              >
-                <PinIcon />
-                Cómo llegar
-              </a>
+                <CloseIcon />
+              </button>
             </div>
-            {/* Acceso del equipo: el panel pide iniciar sesión. */}
-            <Link href="/admin" className="btn min-h-14 gap-2 border-2 border-on-dark/35 font-bold text-on-dark transition-colors hover:border-on-dark">
-              <LoginIcon size={18} />
-              Acceso al panel
-            </Link>
+            <nav aria-label="Menú principal" className="flex flex-col gap-2">
+              {SECTIONS.map(([id, label], i) => (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  onClick={(e) => goTo(e, id)}
+                  style={item(i + 1)}
+                  className={`flex min-h-16 items-center justify-between rounded-[22px] px-5 font-title text-[2rem] font-semibold no-underline transition-transform duration-200 hover:translate-x-1 motion-safe:animate-menu-item ${tone(i).soft} text-navy`}
+                >
+                  {label}
+                  <span aria-hidden="true" className={`size-3 rounded-full ${tone(i).strong}`} />
+                </a>
+              ))}
+            </nav>
+            <div aria-hidden="true" className="flex justify-end pr-2">
+              <Pinwheel size={64} stick={false} />
+            </div>
+            <div className="mt-auto flex flex-col gap-2.5 motion-safe:animate-menu-item" style={item(SECTIONS.length + 1)}>
+              <a href="#reserva" onClick={(e) => goTo(e, "reserva")} className="btn min-h-14 bg-sun text-[1.05rem] text-navy">
+                Reservar ahora
+              </a>
+              <div className="grid grid-cols-2 gap-2.5">
+                <Link href="/mi-reserva" className="btn min-h-14 border-2 border-white/55 font-bold text-white transition-colors hover:border-white">
+                  Mi reserva
+                </Link>
+                <a
+                  href={dirHref()}
+                  target="_blank"
+                  rel="noopener"
+                  className="btn min-h-14 gap-2 border-2 border-white/55 font-bold text-white transition-colors hover:border-white"
+                >
+                  <PinIcon />
+                  Cómo llegar
+                </a>
+              </div>
+              {/* Acceso del equipo: el panel pide iniciar sesión. */}
+              <Link href="/admin" className="btn min-h-12 gap-2 font-bold text-white/85 underline-offset-4 hover:underline">
+                <LoginIcon size={18} />
+                Acceso al panel
+              </Link>
+            </div>
           </div>
         </div>
       )}

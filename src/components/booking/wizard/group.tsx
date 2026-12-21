@@ -33,18 +33,18 @@ export function sumQuotes(qs: Quote[]): Quote | null {
 
 // Qué falta para poder seguir: cabañas libres, capacidad y que estén todas las personas. null = listo.
 export function groupProblem(avail: Availability | null, types: TypeInfo[], rows: GroupRow[], adults: number, children: number): string | null {
-  if (rows.length < 2) return "Agrega al menos dos cabañas.";
+  if (rows.length < 2) return "Agrega al menos dos alojamientos.";
   for (const [i, r] of rows.entries()) {
     const t = types.find((x) => x.id === r.type);
     const op = avail?.options.find((o) => o.cabinTypeId === r.type);
-    if (!t || !op) return `Elige la cabaña ${i + 1}.`;
+    if (!t || !op) return `Elige el alojamiento ${i + 1}.`;
     if (r.adults + r.children > t.maxPersonas) return `${t.nombre}: máximo ${t.maxPersonas} personas.`;
-    if (r.adults < 1) return `Cada cabaña necesita al menos un adulto.`;
+    if (r.adults < 1) return `Cada alojamiento necesita al menos un adulto.`;
     const wanted = rows.filter((x) => x.type === r.type).length;
     const free = op.unitsFree ?? op.unitsLeft;
     if (wanted > free)
       return free
-        ? `Solo ${free === 1 ? "queda 1 cabaña" : `quedan ${free} cabañas`} ${t.nombre} libres en esas fechas.`
+        ? `Solo ${free === 1 ? "queda 1 alojamiento" : `quedan ${free} alojamientos`} ${t.nombre} libres en esas fechas.`
         : `${t.nombre} no tiene cupo en esas fechas.`;
   }
   const a = rows.reduce((s, r) => s + r.adults, 0);
@@ -117,15 +117,15 @@ export function GroupBuilder({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 id="group-title" className="font-title text-[1.6rem] leading-tight">
-            Varias cabañas
+            Varios alojamientos
           </h3>
           <p className="mt-1 text-[.9rem]">
-            {`Reparte a las ${plural(adults + kids, "persona", "personas")} entre las cabañas. Mismas fechas, un solo código y un solo abono.`}
+            {`Reparte a las ${plural(adults + kids, "persona", "personas")} entre los alojamientos. Mismas fechas, un solo código y un solo abono.`}
           </p>
         </div>
         {onSingle && (
           <button type="button" onClick={onSingle} className="btn btn-outline-dark min-h-11 px-4 text-[.9rem] font-bold">
-            Solo una cabaña
+            Solo un alojamiento
           </button>
         )}
       </div>
@@ -137,14 +137,14 @@ export function GroupBuilder({
           return (
             <li key={i} className="flex flex-col gap-2 rounded-md border border-on-light/15 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <strong>{`Cabaña ${i + 1}`}</strong>
+                <strong>{`Alojamiento ${i + 1}`}</strong>
                 <span className="flex items-center gap-3">
                   {q && <span className="font-extrabold">{cop(q.total)}</span>}
                   {rows.length > 2 && (
                     <button
                       type="button"
                       onClick={() => onChange(rows.filter((_, j) => j !== i))}
-                      aria-label={`Quitar la cabaña ${i + 1}`}
+                      aria-label={`Quitar el alojamiento ${i + 1}`}
                       className="btn-icon size-10 text-[1.3rem] leading-none hover:bg-on-light/8"
                     >
                       ×
@@ -192,12 +192,12 @@ export function GroupBuilder({
           onClick={() => onChange([...rows, { type: options[0].value, adults: 1, children: 0 }])}
           className="btn btn-outline-dark min-h-12 self-start px-5 font-bold"
         >
-          + Agregar otra cabaña
+          + Agregar otro alojamiento
         </button>
       )}
       <div aria-live="polite" className="flex flex-col gap-1 rounded-sm bg-card-muted px-3.5 py-2.5">
         {total && !problem && (
-          <p className="font-bold">{`${plural(rows.length, "cabaña", "cabañas")} · ${plural(nights, "noche", "noches")} · total ${cop(total.total)} · abono ${cop(total.deposit)}`}</p>
+          <p className="font-bold">{`${plural(rows.length, "alojamiento", "alojamientos")} · ${plural(nights, "noche", "noches")} · total ${cop(total.total)} · abono ${cop(total.deposit)}`}</p>
         )}
         {problem && <p className="font-bold text-error">{problem}</p>}
       </div>
