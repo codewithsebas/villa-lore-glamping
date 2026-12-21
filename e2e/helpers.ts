@@ -40,8 +40,8 @@ export async function waitForShell(page: Page) {
     .poll(
       () =>
         page.evaluate(async () => {
-          const shell = await caches.open("condor-panel-shell-v1");
-          const statics = await caches.open("condor-panel-static-v1");
+          const shell = await caches.open("villalore-panel-shell-v1");
+          const statics = await caches.open("villalore-panel-static-v1");
           const files = (await (await fetch("/sw-assets.json")).json()).files as string[];
           return (await shell.keys()).length >= 15 && (await statics.keys()).length >= files.length - 2;
         }),
@@ -66,7 +66,7 @@ export async function seedReservation(cabin: string, checkIn: string, checkOut: 
     .toUpperCase()
     .replace(/[01IO]/g, "Z")
     .padEnd(5, "Z");
-  const code = `ECR-${suffix}`;
+  const code = `VLG-${suffix}`;
   const { error } = await db.from("reservations").insert({
     code,
     source: "import",

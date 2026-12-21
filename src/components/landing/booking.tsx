@@ -80,7 +80,7 @@ export function CabinReserveButton({ cabin }: { cabin: CabinTypeId }) {
         const el = document.getElementById("reserva");
         if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 96, behavior: "smooth" });
       }}
-      className="btn btn-cta min-h-12 rounded-sm px-6 font-bold"
+      className="btn btn-cta min-h-12 px-6 transition-transform hover:-translate-y-0.5"
     >
       Reservar
       <ArrowRightIcon />
@@ -112,13 +112,16 @@ function BarField({
       aria-haspopup={popup}
       aria-expanded={focused}
       onClick={onClick}
-      className={`flex min-h-[68px] w-full min-w-0 items-center gap-3 rounded-sm px-3.5 py-2 text-left transition-colors duration-200 hover:bg-card-muted/60 ${focused ? "bg-card-muted" : ""}`}
+      className={`flex min-h-[70px] w-full min-w-0 items-center gap-3 rounded-[20px] px-3 py-2 text-left transition-colors duration-200 ${focused ? "bg-sky-soft ring-2 ring-sky" : "bg-sky-soft/55 hover:bg-sky-soft"}`}
     >
-      <span aria-hidden="true" className="flex-none text-[color-mix(in_srgb,var(--color-accent)_62%,var(--color-on-light))]">
+      <span
+        aria-hidden="true"
+        className="grid size-10 flex-none place-items-center rounded-full bg-white text-sky-deep shadow-[0_4px_10px_-6px_rgb(27_43_68/0.5)]"
+      >
         {icon}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-[.8rem] font-semibold text-on-light-muted">{label}</span>
+        <span className="text-[.78rem] font-extrabold tracking-[.04em] text-sky-deep uppercase">{label}</span>
         <span className={`truncate text-[1rem] ${filled ? "font-bold" : "font-medium text-on-light-muted"}`}>{value}</span>
       </span>
       <ChevronDownIcon className={`flex-none transition-transform duration-200 ${focused ? "rotate-180" : ""}`} />
@@ -139,7 +142,8 @@ function Extra({ label, note, on, onToggle }: { label: string; note: string; on:
 }
 
 // En pantallas angostas el desplegable ocupa todo el ancho de su fila; en la barra ancha, sale de su campo.
-const popover = "absolute inset-x-0 top-[calc(100%+10px)] z-40 rounded-md bg-card text-on-light shadow-pop";
+const popover =
+  "absolute inset-x-0 top-[calc(100%+10px)] z-40 rounded-[24px] bg-white text-navy shadow-[0_30px_60px_-24px_rgb(27_43_68/0.55)] ring-1 ring-navy/8";
 
 // Muestra el desplegable completo. Si no cabe en la pantalla, se ve desde su inicio. Al bajar, el encabezado se esconde;
 // al subir vuelve, y por eso arriba se deja su alto libre.
@@ -251,7 +255,7 @@ export function BookingWidget() {
     }
     for (let x = s.checkIn; x < iso; x = addDays(x, 1))
       if (unavailable?.[x]) {
-        set({ error: `La noche del ${fmtDate(x)} no tiene cupo en la ${cab.full}. Elige otra fecha de salida o cambia de cabaña.` });
+        set({ error: `La noche del ${fmtDate(x)} no tiene cupo en la ${cab.full}. Elige otra fecha de salida o cambia de alojamiento.` });
         return;
       }
     set({ checkOut: iso, open: null, error: "" });
@@ -265,7 +269,7 @@ export function BookingWidget() {
   const guestsTxt = `${s.guests} huésped${s.guests > 1 ? "es" : ""}`;
 
   const summary = !nights
-    ? `Apartamos tu cabaña 24 horas; la confirmas con un abono del ${c.depositPct} % (no reembolsable).`
+    ? `Apartamos tu alojamiento 24 horas; la confirmas con un abono del ${c.depositPct} % (no reembolsable).`
     : !live
       ? "Consultando disponibilidad…"
       : qq
@@ -294,18 +298,27 @@ export function BookingWidget() {
   const datesFocused = s.open === "dates";
 
   const ready = !!(s.checkIn && s.checkOut);
-  const field = "min-w-0 lg:relative lg:flex-1";
+  const field = "min-w-0 xl:relative xl:flex-1";
 
   return (
     // Barra sobre el borde de la foto. #reserva: a donde llegan «Reservar» y los botones de las cabañas.
-    <section id="reserva" aria-labelledby="reserva-title" className="relative z-20 -mt-[88px] scroll-mt-24 gutter-1180">
-      <div ref={ref} className="rounded-md bg-card p-2.5 text-on-light shadow-card">
-        <h2 id="reserva-title" className="sr-only">
-          Reserva tu cabaña
+    <section id="reserva" aria-labelledby="reserva-title" className="relative z-20 -mt-[clamp(60px,7vw,90px)] scroll-mt-24 px-3 sm:px-5">
+      {/* Mismo ancho que la barra blanca del encabezado (márgenes y tope de 1240 px). */}
+      <div
+        ref={ref}
+        className="relative mx-auto max-w-[1240px] rounded-[30px] bg-white px-3 pt-4 pb-3 text-navy shadow-[0_34px_70px_-34px_rgb(27_43_68/0.6)] ring-1 ring-navy/6 sm:px-4"
+      >
+        <span aria-hidden="true" className="absolute inset-x-8 -top-[5px] flex h-[10px] overflow-hidden rounded-full">
+          {["bg-barn", "bg-tangerine", "bg-sun", "bg-grass", "bg-sky", "bg-lilac"].map((c) => (
+            <span key={c} className={`flex-1 ${c}`} />
+          ))}
+        </span>
+        <h2 id="reserva-title" className="px-2 pb-3 font-title text-[1.35rem] font-semibold">
+          Reserva tu estadía
         </h2>
-        <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:gap-0 lg:divide-x lg:divide-on-light/12">
+        <div className="flex flex-col gap-2 xl:flex-row xl:items-center">
           {/* Dos filas de dos campos en el celular; en pantallas anchas, todos en una sola. */}
-          <div className="relative grid grid-cols-2 gap-1 max-[430px]:grid-cols-1 lg:contents">
+          <div className="relative grid grid-cols-2 gap-2 max-[430px]:grid-cols-1 xl:contents">
             <div data-popover-root="dates" className={field}>
               <BarField
                 label="Llegada"
@@ -317,7 +330,7 @@ export function BookingWidget() {
                 onClick={() => (datesFocused && s.pick === "in" ? set({ open: null }) : openDates("in"))}
               />
               {datesFocused && s.view && (
-                <div role="dialog" aria-label="Elegir fechas" className={`${popover} flex flex-col gap-2.5 p-4 lg:right-auto lg:w-[372px]`}>
+                <div role="dialog" aria-label="Elegir fechas" className={`${popover} flex flex-col gap-2.5 p-4 xl:right-auto xl:w-[372px]`}>
                   <RangeCalendar
                     view={s.view}
                     today={today}
@@ -377,10 +390,10 @@ export function BookingWidget() {
               />
             </div>
           </div>
-          <div className="relative grid grid-cols-2 gap-1 max-[430px]:grid-cols-1 lg:contents">
+          <div className="relative grid grid-cols-2 gap-2 max-[430px]:grid-cols-1 xl:contents">
             <div data-popover-root="type" className={field}>
               <BarField
-                label="Cabaña"
+                label="Alojamiento"
                 value={cab.name}
                 focused={s.open === "type"}
                 filled
@@ -389,7 +402,7 @@ export function BookingWidget() {
                 onClick={() => set({ open: s.open === "type" ? null : "type" })}
               />
               {s.open === "type" && (
-                <div role="listbox" aria-label="Tipo de cabaña" className={`${popover} flex flex-col gap-1.5 p-2.5 lg:right-auto lg:min-w-[320px]`}>
+                <div role="listbox" aria-label="Tipo de alojamiento" className={`${popover} flex flex-col gap-1.5 p-2.5 xl:right-auto xl:min-w-[320px]`}>
                   {cabins.map((c) => {
                     const sel = s.type === c.id;
                     return (
@@ -399,7 +412,7 @@ export function BookingWidget() {
                         role="option"
                         aria-selected={sel}
                         onClick={() => selectCabin(c.id)}
-                        className={`flex min-h-[60px] items-center justify-between gap-3 rounded-sm border-2 px-4 py-2.5 text-left text-on-light hover:bg-card-muted ${sel ? "border-on-light bg-card-muted" : "border-transparent"}`}
+                        className={`flex min-h-[60px] items-center justify-between gap-3 rounded-[16px] border-2 px-4 py-2.5 text-left text-navy hover:bg-sky-soft ${sel ? "border-sky bg-sky-soft" : "border-transparent"}`}
                       >
                         <span className="flex flex-col">
                           <strong className="text-[.95rem]">{c.full}</strong>
@@ -425,7 +438,7 @@ export function BookingWidget() {
                 onClick={() => set({ open: s.open === "guests" ? null : "guests" })}
               />
               {s.open === "guests" && (
-                <div role="dialog" aria-label="Número de huéspedes" className={`${popover} flex flex-col gap-3 p-4 lg:left-auto lg:w-[320px]`}>
+                <div role="dialog" aria-label="Número de huéspedes" className={`${popover} flex flex-col gap-3 p-4 xl:left-auto xl:w-[320px]`}>
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex flex-col">
                       <strong className="text-[.95rem]">Huéspedes</strong>
@@ -468,19 +481,19 @@ export function BookingWidget() {
             </div>
           </div>
           {/* Con cupo, directo a «Tus datos»; sin cupo, a comparar las demás cabañas en esas fechas. Sin fechas, abre el calendario. */}
-          <div className="flex-none lg:pl-2.5">
+          <div className="flex-none">
             <Link
               href={`/reservar?${rq}${qq ? "&paso=datos" : ready ? "&paso=cabana" : ""}`}
               onClick={needDates}
-              className="btn btn-cta min-h-[60px] w-full rounded-sm px-7 text-[1rem] font-bold whitespace-nowrap"
+              className="btn min-h-[70px] w-full rounded-[20px] bg-sun px-7 text-[1.05rem] whitespace-nowrap text-navy transition-[translate,background-color] hover:-translate-y-0.5 hover:bg-[#ffd457]"
             >
-              {qq ? "Continuar" : ready && live ? "Ver otras cabañas" : "Ver disponibilidad"}
+              {qq ? "Continuar" : ready && live ? "Ver otros alojamientos" : "Ver disponibilidad"}
               <ArrowRightIcon />
             </Link>
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-on-light/12 px-3.5 pt-2.5 pb-1">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 px-2 pt-1">
           <div className="flex flex-wrap gap-x-7">
             {config.petsAllowed && <Extra label="Mascota" note="razas pequeñas" on={s.pet} onToggle={() => set({ pet: !s.pet, open: null })} />}
             <Extra label="Decoración" note="valor adicional" on={s.deco} onToggle={() => set({ deco: !s.deco, open: null })} />
@@ -492,14 +505,14 @@ export function BookingWidget() {
               <>
                 {" "}
                 <Link href={`/reservar?${rq}&paso=cabana`} className="font-bold text-on-light underline underline-offset-4">
-                  Comparar cabañas
+                  Comparar alojamientos
                 </Link>
               </>
             )}
           </p>
         </div>
         {s.notice && (
-          <p role="status" className="mx-1 mt-2 rounded-sm bg-card-muted px-4 py-3 text-[.9rem] font-bold">
+          <p role="status" className="mx-1 mt-2 rounded-[16px] bg-sun-soft px-4 py-3 text-[.9rem] font-bold">
             {s.notice}
           </p>
         )}

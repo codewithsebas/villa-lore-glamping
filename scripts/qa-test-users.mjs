@@ -22,8 +22,8 @@ if (!env.NEXT_PUBLIC_SUPABASE_URL?.includes(QA)) {
 const admin = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } }).auth.admin;
 const saved = existsSync(FILE) ? parse(FILE) : {};
 const accounts = [
-  { prefix: "E2E_ADMIN", email: "e2e-admin@condordelruiz.test", role: "admin", name: "Prueba Administrador" },
-  { prefix: "E2E_RECEPCION", email: "e2e-recepcion@condordelruiz.test", role: "recepcion", name: "Prueba Recepción" },
+  { prefix: "E2E_ADMIN", email: "e2e-admin@villaloreglamping.test", role: "admin", name: "Prueba Administrador" },
+  { prefix: "E2E_RECEPCION", email: "e2e-recepcion@villaloreglamping.test", role: "recepcion", name: "Prueba Recepción" },
 ];
 
 const { data, error } = await admin.listUsers({ page: 1, perPage: 200 });

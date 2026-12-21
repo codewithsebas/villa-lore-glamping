@@ -12,10 +12,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <SiteTheme />
       <SiteHeader />
       <div className="site-light flex-1">{children}</div>
-      {/* Con las mismas esquinas redondeadas que en la portada. */}
-      <div className="mt-[clamp(32px,5vw,72px)] overflow-hidden rounded-t-lg text-on-dark">
-        <SiteFooter />
-      </div>
+      <SiteFooter />
     </div>
   );
 }

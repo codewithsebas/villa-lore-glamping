@@ -81,9 +81,9 @@ const SECTION_ZONE: Record<ContentSectionId, PreviewZone> = {
   colores: "hero",
 };
 const GROUP_ZONE: Record<string, PreviewZone> = {
-  "Portada · banner grande": "hero",
+  "Portada · foto principal": "hero",
   "Portada · banners pequeños": "hero",
-  "Alta montaña frente al nevado": "experiencias",
+  "Un día en la finca": "experiencias",
   Contacto: "contacto",
 };
 
@@ -440,11 +440,11 @@ export function ContentSection({ id }: { id: ContentSectionId }) {
             </div>
           </Card>
 
-          <PhotoGroups groups={["Portada · banner grande", "Portada · banners pequeños"]} />
+          <PhotoGroups groups={["Portada · foto principal", "Portada · banners pequeños"]} />
         </>
       )}
 
-      {id === "experiencias" && <PhotoGroups groups={["Alta montaña frente al nevado"]} />}
+      {id === "experiencias" && <PhotoGroups groups={["Un día en la finca"]} />}
 
       {id === "servicios" && <ServicesManager />}
 

@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 const { checkEnv } = await import("@/lib/server/env");
 
 const QA = "https://jwgvmdlwbdjbrcdalmta.supabase.co";
-const PDN = "https://zkvyvhzyufvttttzkaks.supabase.co";
+const PDN = "https://pendiente-pdn-villa-lore.supabase.co";
 
 const run = (vars: { NODE_ENV: string; APP_ENV?: string; url: string }) => {
   vi.stubEnv("NODE_ENV", vars.NODE_ENV);

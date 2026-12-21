@@ -825,7 +825,7 @@ export function validateExtraCabins(more: unknown, types: CabinType[], units?: P
 export function newReservationCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(5));
-  return "ECR-" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+  return "VLG-" + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
 }
 
 // Plazo para pagar el abono de una reserva nueva (ver holdUntil).

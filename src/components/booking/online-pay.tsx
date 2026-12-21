@@ -285,7 +285,7 @@ export function PayPage() {
       <Card eyebrow={`Reserva ${r.code}`} title={r.guestFirstName ? `Hola, ${r.guestFirstName}` : "Tu reserva"}>
         <dl className="flex flex-col rounded-md bg-card-muted px-4 py-1.5">
           {[
-            { k: cabins.length > 1 ? "Cabañas" : "Cabaña", v: cabins.map(cabinName).join(", ") },
+            { k: cabins.length > 1 ? "Alojamientos" : "Alojamiento", v: cabins.map(cabinName).join(", ") },
             { k: "Fechas", v: `${fmtDate(r.checkIn)} → ${fmtDate(r.checkOut)}` },
           ].map((x, i) => (
             <div key={x.k} className={`flex items-baseline justify-between gap-4 py-2.5 ${i ? "border-t-2 border-dotted border-on-light/15" : ""}`}>

@@ -3,7 +3,7 @@ import { readAlpha, tintedPng, type Alpha } from "@/lib/server/brand-png";
 import { EMAIL_BRAND, type EmailBrandPart } from "@/lib/server/email-brand";
 
 // Logo de los correos: el del sitio (símbolo y nombre) pintado con el color del texto del tema, como en la landing. Va
-// incrustado en cada correo como imagen en línea (cid:condor-simbolo y cid:condor-nombre), no enlazado: así se ve aunque
+// incrustado en cada correo como imagen en línea (cid:villalore-simbolo y cid:villalore-nombre), no enlazado: así se ve aunque
 // el correo salga de un servidor que el cliente de correo no alcanza y sin «mostrar imágenes».
 
 export const isBrandPart = (p: string): p is EmailBrandPart => p in EMAIL_BRAND;
@@ -30,5 +30,5 @@ export const brandAttachments = (hex: string) =>
   (Object.keys(EMAIL_BRAND) as EmailBrandPart[]).map((parte) => ({
     filename: `villa-lore-glamping-${parte}.png`,
     content: brandPng(parte, hex).toString("base64"),
-    content_id: `condor-${parte}`,
+    content_id: `villalore-${parte}`,
   }));

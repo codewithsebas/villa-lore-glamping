@@ -64,18 +64,18 @@ describe("validateExtraCabins", () => {
 });
 
 describe("groupOf y groupMoney", () => {
-  const a = res("ECR-AAAAA", "ECR-AAAAA", 300000);
-  const b = res("ECR-BBBBB", "ECR-AAAAA", 200000, { paid: 60000, depositPaidAt: "2030-01-01" });
-  const c = res("ECR-CCCCC", "ECR-AAAAA", 100000, { status: "cancelled" });
-  const solo = res("ECR-SOLO1", null, 500000);
+  const a = res("VLG-AAAAA", "VLG-AAAAA", 300000);
+  const b = res("VLG-BBBBB", "VLG-AAAAA", 200000, { paid: 60000, depositPaidAt: "2030-01-01" });
+  const c = res("VLG-CCCCC", "VLG-AAAAA", 100000, { status: "cancelled" });
+  const solo = res("VLG-SOLO1", null, 500000);
 
   it("trae la principal primero y omite las canceladas", () => {
-    expect(groupOf([b, c, a, solo], b).map((x) => x.code)).toEqual(["ECR-AAAAA", "ECR-BBBBB"]);
+    expect(groupOf([b, c, a, solo], b).map((x) => x.code)).toEqual(["VLG-AAAAA", "VLG-BBBBB"]);
     expect(groupOf([b, c, a, solo], solo)).toEqual([solo]);
   });
   it("suma valores, pagos y personas del grupo", () => {
     const m = groupMoney([a, b]);
-    expect(m.code).toBe("ECR-AAAAA");
+    expect(m.code).toBe("VLG-AAAAA");
     expect(m.quote.total).toBe(500000);
     expect(m.quote.deposit).toBe(150000);
     expect(m.paid).toBe(60000);

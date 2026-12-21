@@ -6,7 +6,7 @@ import { defaultContent, mergeSite } from "@/lib/site";
 const site = mergeSite(defaultContent.settings, defaultContent.policies, defaultContent.texts);
 const stay = {
   nombre: "Laura Gómez",
-  codigo: "ECR-7W9DX",
+  codigo: "VLG-7W9DX",
   cabana: "Cabaña Doble",
   checkIn: "2026-12-10",
   checkOut: "2026-12-12",
@@ -17,7 +17,7 @@ const stay = {
 
 describe("plantillas de correo", () => {
   it("variables: reemplaza las conocidas y avisa las desconocidas", () => {
-    expect(fillVariables("Hola {nombre}, tu {CODIGO}", { nombre: "Laura", codigo: "ECR-1" })).toBe("Hola Laura, tu ECR-1");
+    expect(fillVariables("Hola {nombre}, tu {CODIGO}", { nombre: "Laura", codigo: "VLG-1" })).toBe("Hola Laura, tu VLG-1");
     expect(unknownVariables("{nombre} {precio}", ["nombre"])).toEqual(["precio"]);
     expect(invalidTemplate("arrival_reminder", { ...EMPTY_TEXTS, subject: "Hola {precio}" }).subject).toMatch(/precio/);
     expect(invalidTemplate("arrival_reminder", { ...EMPTY_TEXTS, subject: "x".repeat(151) }).subject).toMatch(/150/);
@@ -29,7 +29,7 @@ describe("plantillas de correo", () => {
       emailTexts: overridesOf([{ kind: "arrival_reminder", ...EMPTY_TEXTS, subject: "¡{nombre}, ya casi! {codigo}", intro: "Línea <b>uno</b>\n\nDos" }]),
     };
     const e = arrivalReminderEmail(c, { ...stay, saldo: 0, comoLlegarUrl: "#", miReservaUrl: "", whatsappUrl: "#" });
-    expect(e.subject).toBe("¡Laura, ya casi! ECR-7W9DX");
+    expect(e.subject).toBe("¡Laura, ya casi! VLG-7W9DX");
     expect(e.html).toContain("Línea &lt;b&gt;uno&lt;/b&gt;");
     expect(e.html).toContain("¡Ya casi, Laura!"); // título original
     expect(e.text).toContain("Dos");

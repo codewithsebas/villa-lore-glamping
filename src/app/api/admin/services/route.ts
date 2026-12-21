@@ -5,7 +5,7 @@ import { baseVersionOf, fail, json, opIdOf, readJson, requireAdmin, staleOrMissi
 import { isServiceIcon } from "@/lib/service-icons";
 import { SERVICE_LIMITS, type SiteService } from "@/lib/site";
 
-// Servicios de la sección «Servicios incluidos». Cada cambio se publica de inmediato (revalida el sitio) y responde
+// Servicios de la sección «En la finca encuentras». Cada cambio se publica de inmediato (revalida el sitio) y responde
 // con la lista completa en orden, también los ocultos.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

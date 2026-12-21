@@ -12,6 +12,7 @@ import { saveLastReservation } from "@/lib/client/last-reservation";
 import type { Availability, CabinType, DocType, FieldErrors, PublicReservation, ReservationInput } from "@/lib/types";
 import { GiftIcon, PawIcon, UsersIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { PhotoSlot } from "@/components/site/photo-slot";
+import { Pinwheel, RainbowStripe, Squiggle } from "@/components/landing/decor";
 import { RangeCalendar } from "@/components/booking/range-calendar";
 import { CheckOption, ToggleCard } from "@/components/ui/choice";
 import { Combobox } from "@/components/ui/combobox";
@@ -73,10 +74,17 @@ const loadHcaptcha = () =>
     document.head.appendChild(s);
   }));
 
-const stepTitle = "font-title text-[clamp(1.6rem,3vw,2.1rem)] leading-tight";
+const stepTitle = "font-title text-[clamp(1.6rem,3vw,2.1rem)] leading-tight font-semibold";
 const backBtn = "btn btn-outline-dark min-h-14 px-[22px]";
 const nextBtn = "btn btn-highlight min-h-14 px-[30px] disabled:cursor-not-allowed disabled:opacity-50";
-const microLabel = "text-[.84rem] font-semibold text-on-light-muted"; // rótulo pequeño sobre un valor
+// Color de cada paso hecho y de la línea que llega a él (clases completas para que Tailwind las genere).
+const STEP_TONES = [
+  { dot: "bg-sky-deep", bar: "bg-sky" },
+  { dot: "bg-berry-deep", bar: "bg-berry" },
+  { dot: "bg-grass-deep", bar: "bg-grass" },
+  { dot: "bg-lilac-deep", bar: "bg-lilac" },
+];
+const microLabel = "text-[.78rem] font-extrabold tracking-[.04em] text-sky-deep uppercase"; // rótulo pequeño sobre un valor
 
 // El borrador vive en sessionStorage: el formulario se arma solo en el navegador para leerlo desde el primer render.
 const noop = () => () => {};
@@ -256,8 +264,11 @@ function Wizard() {
               const others = data.options.some((o) => o.available);
               setLiveNotice(
                 others
-                  ? { text: `${cabinName(s.type)} se acaba de ocupar en esas fechas. Elige otra cabaña.`, action: s.step > 2 ? "cabana" : undefined }
-                  : { text: `${cabinName(s.type)} se acaba de ocupar y ya no quedan cabañas libres en esas fechas. Elige otras fechas.`, action: "fechas" },
+                  ? { text: `${cabinName(s.type)} se acaba de ocupar en esas fechas. Elige otro alojamiento.`, action: s.step > 2 ? "cabana" : undefined }
+                  : {
+                      text: `${cabinName(s.type)} se acaba de ocupar y ya no quedan alojamientos libres en esas fechas. Elige otras fechas.`,
+                      action: "fechas",
+                    },
               );
             }
           }
@@ -462,7 +473,7 @@ function Wizard() {
   const waText = () =>
     [
       `Hola, quiero reservar en ${config.name}.`,
-      rows ? `Cabañas: ${rows.map((r) => `${cabinName(r.type)} (${r.adults + r.children})`).join(", ")}` : `Cabaña: ${type ? cabinName(type) : ""}`,
+      rows ? `Alojamientos: ${rows.map((r) => `${cabinName(r.type)} (${r.adults + r.children})`).join(", ")}` : `Alojamiento: ${type ? cabinName(type) : ""}`,
       `Llegada: ${ci ? fmtLong(ci) : ""}`,
       `Salida: ${co ? fmtLong(co) : ""}`,
       `Huéspedes: ${adults} adultos, ${children} niños`,
@@ -541,10 +552,10 @@ function Wizard() {
   const needCabin = () => {
     if (rows ? !groupProblem(avail, typeList, rows, adults, children) : type) return false;
     if (rows) {
-      setLiveNotice({ text: "Revisa cómo repartiste el grupo entre las cabañas.", action: "cabana" });
+      setLiveNotice({ text: "Revisa cómo repartiste el grupo entre los alojamientos.", action: "cabana" });
       return true;
     }
-    setLiveNotice({ text: "Elige una cabaña disponible para continuar.", action: "cabana" });
+    setLiveNotice({ text: "Elige un alojamiento disponible para continuar.", action: "cabana" });
     return true;
   };
   const toStep4 = () => {
@@ -581,17 +592,17 @@ function Wizard() {
           ? "Consultando disponibilidad…"
           : needGroup
             ? groupFits
-              ? `Son ${total} personas: se reparten en varias cabañas`
-              : "No hay cabañas suficientes para todo el grupo en estas fechas. Prueba otras fechas."
+              ? `Son ${total} personas: se reparten en varios alojamientos`
+              : "No hay alojamientos suficientes para todo el grupo en estas fechas. Prueba otras fechas."
             : freeOpts.length
-              ? `${plural(freeUnits, "cabaña libre", "cabañas libres")} · desde ${cop(Math.min(...freeOpts.map((o) => o.quote.total)))}`
-              : "No hay cabañas libres para estas fechas y huéspedes. Prueba otras fechas.";
+              ? `${plural(freeUnits, "alojamiento libre", "alojamientos libres")} · desde ${cop(Math.min(...freeOpts.map((o) => o.quote.total)))}`
+              : "No hay alojamientos libres para estas fechas y huéspedes. Prueba otras fechas.";
 
   const errKeys = Object.keys(errors);
   const pn = q?.base && nights ? q.base / nights : 0;
   const xpn = q?.extraGuests && nights ? q.extraAmount / (q.extraGuests * nights) : 0;
   const sumRows = [
-    rows ? { k: "Cabañas", v: rows.map((r) => cabinName(r.type)).join(", ") } : { k: "Cabaña", v: type ? cabinName(type) : "Por elegir" },
+    rows ? { k: "Alojamientos", v: rows.map((r) => cabinName(r.type)).join(", ") } : { k: "Alojamiento", v: type ? cabinName(type) : "Por elegir" },
     { k: "Llegada", v: ci ? fmtDate(ci, true) : "—" },
     { k: "Salida", v: co ? fmtDate(co, true) : "—" },
     { k: "Noches", v: nights ? String(nights) : "—" },
@@ -600,7 +611,7 @@ function Wizard() {
   const sumTotal = q ? cop(q.total) : "—";
   const depositLine = q
     ? `Para confirmar: abono de ${cop(q.deposit)} (saldo ${cop(q.balance)}) o el total de una vez.`
-    : "Elige fechas y cabaña para ver el total.";
+    : "Elige fechas y alojamiento para ver el total.";
   const errText = {
     network: "No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
     "429": "Recibimos demasiados intentos seguidos. Espera un momento y vuelve a intentarlo.",
@@ -611,8 +622,15 @@ function Wizard() {
     <main className="gutter-1180 pt-[clamp(28px,5vw,56px)] pb-16">
       <header className="flex flex-col items-center gap-3 text-center">
         <p className="overline-label">Murillo, Tolima</p>
-        <h1 className="font-title text-[clamp(2.1rem,4.6vw,3.25rem)] leading-[1.1]">Reserva tu cabaña</h1>
-        <span aria-hidden="true" className="h-0.5 w-14 bg-highlight" />
+        <h1 className="font-title text-[clamp(2.3rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-.015em]">
+          Reserva tu{" "}
+          <span className="relative inline-block whitespace-nowrap">
+            estadía
+            <span className="absolute inset-x-0 -bottom-[.1em]">
+              <Squiggle />
+            </span>
+          </span>
+        </h1>
       </header>
 
       {/* Progreso: círculos unidos por una línea que se llena al avanzar. Los pasos hechos se pueden volver a abrir. */}
@@ -625,8 +643,13 @@ function Wizard() {
             return (
               <li key={label} className="relative flex justify-center">
                 {i > 0 && (
-                  <span aria-hidden="true" className="absolute top-[22px] right-[calc(50%+30px)] left-[calc(-50%+30px)] h-0.5 bg-on-light/15">
-                    <span className={`block h-full origin-left bg-highlight transition-transform duration-500 ${n <= step ? "" : "scale-x-0"}`} />
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-[23px] right-[calc(50%+32px)] left-[calc(-50%+32px)] h-1 rounded-full bg-[repeating-linear-gradient(90deg,rgb(27_43_68/.16)_0_8px,transparent_8px_14px)]"
+                  >
+                    <span
+                      className={`block h-full origin-left rounded-full transition-transform duration-500 ${STEP_TONES[i].bar} ${n <= step ? "" : "scale-x-0"}`}
+                    />
                   </span>
                 )}
                 <button
@@ -637,11 +660,11 @@ function Wizard() {
                   className="group flex min-h-11 flex-col items-center gap-2 px-1 text-center disabled:cursor-default"
                 >
                   <span
-                    className={`grid size-11 flex-none place-items-center rounded-full border text-[1rem] font-bold transition-colors duration-300 ${cur ? "border-highlight bg-highlight text-on-light" : done ? "border-cta bg-cta text-cta-text group-hover:bg-cta/85" : "border-on-light/30 bg-card text-on-light-muted"}`}
+                    className={`grid size-12 flex-none place-items-center rounded-full font-title text-[1.1rem] font-semibold transition-[background-color,color,box-shadow,transform] duration-300 ${cur ? `scale-110 bg-sun text-navy ring-4 ring-sun/35` : done ? `${STEP_TONES[i].dot} text-white group-hover:-translate-y-0.5` : "bg-white text-navy/55 ring-2 ring-navy/12"}`}
                   >
                     {done ? "✓" : n}
                   </span>
-                  <span className={`text-[.92rem] leading-tight max-sm:sr-only ${cur ? "font-bold" : "font-medium text-on-light-muted"}`}>{label}</span>
+                  <span className={`text-[.92rem] leading-tight max-sm:sr-only ${cur ? "font-extrabold" : "font-semibold text-on-light-muted"}`}>{label}</span>
                 </button>
               </li>
             );
@@ -671,7 +694,7 @@ function Wizard() {
                     }}
                     className="btn btn-cta min-h-11 px-5"
                   >
-                    {liveNotice.action === "fechas" ? "Cambiar fechas" : "Elegir otra cabaña"}
+                    {liveNotice.action === "fechas" ? "Cambiar fechas" : "Elegir otro alojamiento"}
                   </button>
                 )}
                 <button
@@ -693,6 +716,7 @@ function Wizard() {
               </h2>
               {/* Un solo formulario: fechas a la izquierda, huéspedes a la derecha y la acción al pie, con el resultado de la consulta. */}
               <div className="flex flex-col rounded-lg bg-card text-on-light">
+                <RainbowStripe className="mx-8 -mt-[5px] h-[10px] rounded-full" />
                 <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
                   <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
                     <div className="grid grid-cols-2 gap-2.5">
@@ -706,7 +730,7 @@ function Wizard() {
                             disabled={pk === "out" && !ci}
                             aria-pressed={on}
                             onClick={() => setPick(pk)}
-                            className={`flex min-h-[64px] min-w-0 flex-col justify-center gap-0.5 rounded-sm border px-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-highlight bg-card-muted/50 shadow-[inset_0_0_0_1px_var(--color-highlight)]" : "border-on-light/22 enabled:hover:border-on-light/50"}`}
+                            className={`flex min-h-[66px] min-w-0 flex-col justify-center gap-0.5 rounded-[18px] border-2 px-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-sky bg-sky-soft" : "border-transparent bg-sky-soft/55 enabled:hover:bg-sky-soft"}`}
                           >
                             <span className={microLabel}>{pk === "in" ? "Llegada" : "Salida"}</span>
                             <span className={`truncate text-[1rem] font-bold ${value ? "" : "opacity-60"}`}>
@@ -820,14 +844,14 @@ function Wizard() {
                         setRows(null);
                       }}
                     />
-                    <p className="mt-auto rounded-sm bg-card-muted px-3 py-2.5 text-[.84rem]">
-                      {`Adultos y niños cuentan igual para la capacidad y la tarifa. El precio depende de la cabaña y de cuántas personas se alojan. Máximo ${maxGuests} por cabaña: si son más, se reparten en varias.`}
+                    <p className="mt-auto rounded-[16px] bg-sun-soft px-3.5 py-3 text-[.84rem]">
+                      {`Adultos y niños cuentan igual para la capacidad y la tarifa. El precio depende del alojamiento y de cuántas personas se alojan. Máximo ${maxGuests} por alojamiento: si son más, se reparten en varios.`}
                     </p>
                   </div>
                 </div>
 
                 {/* Acción del paso: siempre visible (fija al pie en el celular) y con el resultado de la consulta al lado. */}
-                <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-b-lg border-t border-on-light/12 bg-card px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-14px_24px_-20px_rgb(0_0_0/0.5)] sm:px-5 sm:py-4">
+                <div className="sticky bottom-0 z-10 flex items-center justify-between gap-3 rounded-b-lg border-t-2 border-dashed border-navy/10 bg-card px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-14px_24px_-20px_rgb(0_0_0/0.5)] sm:px-5 sm:py-4">
                   <div aria-live="polite" className="min-w-0">
                     <p className={`${microLabel} max-sm:hidden`}>
                       {ci && co ? `${fmtDate(ci)} → ${fmtDate(co)} · ${nTxt(nights)} · ${guestsTxt}` : "Tu búsqueda"}
@@ -848,7 +872,7 @@ function Wizard() {
                       "Reintentar"
                     ) : (
                       <span>
-                        Ver cabañas<span className="max-sm:hidden"> disponibles</span>
+                        Ver<span className="max-sm:hidden"> alojamientos</span> disponibles
                       </span>
                     )}
                     {!waiting && !availError && <span aria-hidden="true">→</span>}
@@ -861,7 +885,7 @@ function Wizard() {
           {step === 2 && (
             <section aria-labelledby="step-title" className="flex flex-col gap-5">
               <h2 id="step-title" tabIndex={-1} className={stepTitle}>
-                Elige tu cabaña
+                Elige tu alojamiento
               </h2>
               {availLoading && (
                 <div role="status" aria-label="Consultando disponibilidad" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
@@ -901,7 +925,7 @@ function Wizard() {
               {avail && !availLoading && ci && co && !needGroup && !rows && (
                 <>
                   <p className="font-semibold">{`${fmtDate(ci)} → ${fmtDate(co)} · ${nTxt(avail.nights)} · ${guestsTxt}`}</p>
-                  <div role="radiogroup" aria-label="Tipo de cabaña" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+                  <div role="radiogroup" aria-label="Tipo de alojamiento" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
                     {avail.options.map((op) => {
                       const ty = typeList.find((x) => x.id === op.cabinTypeId);
                       const cab = cabins.find((x) => x.id === op.cabinTypeId);
@@ -910,9 +934,9 @@ function Wizard() {
                       return (
                         <article
                           key={op.cabinTypeId}
-                          className={`flex flex-col overflow-hidden rounded-lg bg-card text-on-light transition-shadow duration-200 ${sel ? "shadow-[0_0_0_3px_var(--color-highlight)]" : ""} ${op.available ? "" : "opacity-70"}`}
+                          className={`flex flex-col rounded-[30px] bg-white p-3 text-on-light ring-1 ring-navy/6 transition-[box-shadow,translate] duration-200 ${sel ? "shadow-[0_0_0_4px_var(--color-sun),0_24px_40px_-28px_rgb(27_43_68/0.6)]" : "shadow-[0_24px_40px_-32px_rgb(27_43_68/0.55)] hover:-translate-y-1"} ${op.available ? "" : "opacity-70"}`}
                         >
-                          <div className="relative aspect-4/3 overflow-hidden bg-card-muted">
+                          <div className="relative aspect-4/3 overflow-hidden rounded-[22px] bg-sky-soft">
                             <PhotoSlot
                               src={cab?.photos[0]}
                               alt={name}
@@ -920,33 +944,33 @@ function Wizard() {
                               sizes="(min-width: 900px) 400px, 100vw"
                             />
                             {cab?.badge && (
-                              <span className="pointer-events-none absolute bottom-4 left-4 rounded-sm bg-highlight px-3 py-1.5 text-[.82rem] font-bold">
+                              <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-berry-deep px-3.5 py-1.5 text-[.82rem] font-extrabold text-white">
                                 {cab.badge}
                               </span>
                             )}
                             {ty && (
-                              <span className="pointer-events-none absolute top-4 right-4 flex items-center gap-1.5 rounded-sm bg-black/55 px-3 py-2 text-[.88rem] font-bold text-white backdrop-blur-sm">
+                              <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-[.85rem] font-extrabold text-navy">
                                 <UsersIcon size={16} />
-                                <span className="sr-only">Máximo </span>
-                                {ty.maxPersonas}
-                                <span className="sr-only"> personas</span>
+                                Hasta {ty.maxPersonas} {ty.maxPersonas === 1 ? "persona" : "personas"}
                               </span>
                             )}
                           </div>
-                          <div className="flex flex-1 flex-col gap-1.5 p-5">
-                            <h3 className="font-title text-[1.6rem] leading-tight">{name}</h3>
+                          <div className="flex flex-1 flex-col gap-1.5 px-3 pt-4 pb-2">
+                            <h3 className="font-title text-[1.6rem] leading-tight font-semibold">{name}</h3>
                             <p className="text-[.92rem] text-on-light-muted">
                               {ty && personSteps(ty.preciosPersonas).length
                                 ? `${personRatesText(ty.preciosPersonas!)}`
-                                : `${cop(ty?.precioPareja)} la noche para 2 personas · Persona adicional ${cop(ty?.personaAdicional)}`}
+                                : ty?.personaAdicional
+                                  ? `${cop(ty?.precioPareja)} la noche para 2 personas · Persona adicional ${cop(ty?.personaAdicional)}`
+                                  : `${cop(ty?.precioPareja)} la noche, con desayuno`}
                             </p>
                             {op.available ? (
                               <>
-                                <p className="text-[.9rem] font-semibold">
-                                  {op.unitsLeft === 1 ? "Queda 1 cabaña de este tipo" : `Quedan ${op.unitsLeft} cabañas de este tipo`}
+                                <p className="w-fit rounded-full bg-grass-soft px-3 py-1 text-[.84rem] font-extrabold text-grass-deep">
+                                  {op.unitsLeft === 1 ? "¡Queda 1 disponible!" : `Quedan ${op.unitsLeft} disponibles`}
                                 </p>
-                                <p className="mt-auto flex flex-wrap items-baseline gap-2 border-t border-on-light/10 pt-4">
-                                  <strong className="text-[1.5rem] leading-none font-bold tabular-nums">{cop(op.quote.total)}</strong>
+                                <p className="mt-auto flex flex-wrap items-baseline gap-2 border-t-2 border-dashed border-navy/10 pt-4">
+                                  <strong className="font-title text-[1.6rem] leading-none font-semibold tabular-nums">{cop(op.quote.total)}</strong>
                                   <span className="text-[.85rem] font-semibold">{`por ${nTxt(avail.nights)} · ${guestsTxt}`}</span>
                                 </p>
                                 <button
@@ -956,13 +980,13 @@ function Wizard() {
                                   onClick={() => setType(op.cabinTypeId)}
                                   className={`btn mt-3 min-h-12 px-6 ${sel ? "btn-highlight" : "btn-cta"}`}
                                 >
-                                  {sel ? "Elegida ✓" : "Elegir esta cabaña"}
+                                  {sel ? "Elegido ✓" : "Elegir este alojamiento"}
                                 </button>
                               </>
                             ) : (
-                              <p className="mt-1.5 rounded-sm bg-card-muted px-3.5 py-2.5 font-bold">
+                              <p className="mt-1.5 rounded-[16px] bg-barn-soft px-3.5 py-2.5 font-bold text-barn-deep">
                                 {op.reason === "capacity" || (ty && total > ty.maxPersonas)
-                                  ? `Máximo ${ty?.maxPersonas} personas en esta cabaña`
+                                  ? `Máximo ${ty?.maxPersonas} personas en este alojamiento`
                                   : "Sin disponibilidad en estas fechas"}
                               </p>
                             )}
@@ -973,9 +997,9 @@ function Wizard() {
                   </div>
                   {avail.options.reduce((n, o) => n + (o.unitsFree ?? 0), 0) >= 2 && (
                     <p className="text-[.95rem]">
-                      ¿Vienen en grupo y prefieren varias cabañas?{" "}
+                      ¿Vienen en grupo y prefieren varios alojamientos?{" "}
                       <button type="button" onClick={() => setRows(suggestRows(avail, typeList, adults, children))} className="font-bold underline">
-                        Reservar varias cabañas
+                        Reservar varios alojamientos
                       </button>
                     </p>
                   )}
@@ -1299,7 +1323,7 @@ function Wizard() {
               </form>
               <div className="flex flex-wrap justify-between gap-3">
                 <button type="button" onClick={back} className={backBtn}>
-                  ← Cambiar cabaña
+                  ← Cambiar alojamiento
                 </button>
                 <button type="button" onClick={toStep4} className={nextBtn}>
                   Revisar reserva →
@@ -1315,7 +1339,7 @@ function Wizard() {
               </h2>
               <div className="flex flex-col gap-[18px] rounded-lg bg-card p-[clamp(18px,3vw,32px)] text-on-light">
                 <h3 className="text-[1.05rem] font-extrabold">
-                  {rows ? `Desglose · ${plural(rows.length, "cabaña", "cabañas")}` : `Desglose · ${type ? cabinName(type) : ""}`}
+                  {rows ? `Desglose · ${plural(rows.length, "alojamiento", "alojamientos")}` : `Desglose · ${type ? cabinName(type) : ""}`}
                 </h3>
                 <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-2.5 text-[.95rem]">
                   {rows ? (
@@ -1424,7 +1448,7 @@ function Wizard() {
                 )}
               </div>
               <p className="rounded-lg bg-surface px-5 py-4 text-[.92rem] font-semibold">
-                {`Al enviar, apartamos tu cabaña durante 24 horas (como máximo, hasta el final de tu día de llegada). Paga el abono en ese plazo y envíanos el comprobante para confirmarla; si no, la cabaña queda libre.`}
+                {`Al enviar, apartamos tu alojamiento durante 24 horas (como máximo, hasta el final de tu día de llegada). Paga el abono en ese plazo y envíanos el comprobante para confirmarla; si no, la cabaña queda libre.`}
               </p>
               <div className="flex flex-wrap justify-between gap-3">
                 <button type="button" onClick={back} disabled={submitting} className={backBtn}>
@@ -1445,8 +1469,17 @@ function Wizard() {
           )}
         </div>
 
-        <aside aria-label="Resumen de tu reserva" className="sticky top-6 hidden flex-[0_0_330px] flex-col gap-4 rounded-lg bg-card p-6 min-[900px]:flex">
-          <h2 className="border-b border-on-light/12 pb-4 font-title text-[1.6rem] leading-none">Tu reserva</h2>
+        <aside
+          aria-label="Resumen de tu reserva"
+          className="sticky top-6 hidden flex-[0_0_330px] flex-col gap-4 overflow-hidden rounded-lg bg-card px-6 pb-6 min-[900px]:flex"
+        >
+          <RainbowStripe className="-mx-6 h-2" />
+          <h2 className="flex items-center justify-between gap-3 border-b-2 border-dashed border-navy/10 pt-2 pb-4 font-title text-[1.6rem] leading-none font-semibold">
+            Tu reserva
+            <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-sky-soft">
+              <Pinwheel size={30} stick={false} />
+            </span>
+          </h2>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-2 text-[.92rem]">
             {sumRows.map((r) => (
               <div key={r.k} className="contents">
@@ -1455,18 +1488,19 @@ function Wizard() {
               </div>
             ))}
           </dl>
-          <div className="flex flex-col gap-1 border-t border-on-light/12 pt-4">
+          <div className="flex flex-col gap-1 rounded-[20px] bg-sky-soft px-4 py-3.5">
             <span className={microLabel}>Total</span>
-            <strong className="text-[1.8rem] leading-tight font-bold tabular-nums">{sumTotal}</strong>
+            <strong className="font-title text-[2rem] leading-tight font-semibold tabular-nums">{sumTotal}</strong>
             <span className="text-[.86rem]">{depositLine}</span>
           </div>
-          <p className="text-[.8rem] text-on-dark-muted">{`Al reservar apartamos tu cabaña 24 horas. La reserva se confirma cuando recibimos el abono del ${c.depositPct} % o el total.`}</p>
+          <p className="text-[.8rem] text-on-dark-muted">{`Al reservar apartamos tu alojamiento 24 horas. La reserva se confirma cuando recibimos el abono del ${c.depositPct} % o el total.`}</p>
         </aside>
       </div>
 
       <div
-        className={`fixed inset-x-0 bottom-0 z-60 rounded-t-lg bg-card px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-12px_rgb(0_0_0/0.5)] min-[900px]:hidden ${step === 1 ? "hidden" : ""}`}
+        className={`fixed inset-x-0 bottom-0 z-60 overflow-hidden rounded-t-[28px] bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-12px_30px_-12px_rgb(27_43_68/0.5)] min-[900px]:hidden ${step === 1 ? "hidden" : ""}`}
       >
+        <RainbowStripe className="absolute inset-x-0 top-0 h-1.5" />
         {sumOpen && (
           <div id="sum-panel" className="max-h-[50vh] overflow-auto px-1 pt-1.5 pb-3.5">
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5 gap-y-2 text-[.92rem]">
@@ -1483,7 +1517,7 @@ function Wizard() {
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-col leading-[1.1]">
             <span className={microLabel}>Total</span>
-            <strong className="text-[1.35rem] font-bold tabular-nums">{sumTotal}</strong>
+            <strong className="font-title text-[1.45rem] font-semibold tabular-nums">{sumTotal}</strong>
           </div>
           <button
             type="button"

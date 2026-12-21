@@ -8,7 +8,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 
-const PROJECTS = { qa: "jwgvmdlwbdjbrcdalmta", pdn: "zkvyvhzyufvttttzkaks" };
+const PROJECTS = { qa: "jwgvmdlwbdjbrcdalmta", pdn: "pendiente-pdn-villa-lore" };
 
 const ACTIONS = {
   qa: {
@@ -84,7 +84,7 @@ if (target === "pdn") {
   if (action === "backup") {
     // Fuera del repo: los respaldos tienen datos de clientes.
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-    const dir = join(homedir(), "respaldos-el-condor-del-ruiz", stamp);
+    const dir = join(homedir(), "respaldos-villa-lore-glamping", stamp);
     mkdirSync(dir, { recursive: true });
     supabase(["db", "dump", "--db-url", url, "--role-only", "-f", join(dir, "roles.sql")]);
     supabase(["db", "dump", "--db-url", url, "-f", join(dir, "esquema.sql")]);

@@ -8,7 +8,7 @@ const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 // Fila mínima de una reserva para las opciones de pago.
 const row = (p: { status: string; total: number; deposit: number; paid?: number; code?: string }) =>
-  ({ code: p.code ?? "ECR-AAAAA", status: p.status, quote: { total: p.total, deposit: p.deposit }, paid_amount: p.paid ?? 0 }) as never;
+  ({ code: p.code ?? "VLG-AAAAA", status: p.status, quote: { total: p.total, deposit: p.deposit }, paid_amount: p.paid ?? 0 }) as never;
 
 beforeEach(() => {
   vi.stubEnv("WOMPI_PUBLIC_KEY", "pub_test_abc");
@@ -35,8 +35,8 @@ describe("opciones de pago en línea", () => {
     expect(
       op.payOptions([
         row({ status: "pending_deposit", total: 400000, deposit: 120000 }),
-        row({ status: "pending_deposit", total: 200000, deposit: 60000, code: "ECR-BBBBB" }),
-        row({ status: "cancelled", total: 900000, deposit: 270000, code: "ECR-CCCCC" }),
+        row({ status: "pending_deposit", total: 200000, deposit: 60000, code: "VLG-BBBBB" }),
+        row({ status: "cancelled", total: 900000, deposit: 270000, code: "VLG-CCCCC" }),
       ]),
     ).toEqual([
       { kind: "deposit", amount: 180000 },
@@ -47,14 +47,14 @@ describe("opciones de pago en línea", () => {
 
 describe("enlace de pago", () => {
   it("la firma depende del código y del secreto, y se valida sin revelar nada", () => {
-    const k = op.payLinkKey("ECR-AAAAA");
+    const k = op.payLinkKey("VLG-AAAAA");
     expect(k).toMatch(/^[\w-]{22}$/);
-    expect(op.validPayLinkKey("ECR-AAAAA", k)).toBe(true);
-    expect(op.validPayLinkKey("ECR-BBBBB", k)).toBe(false);
-    expect(op.validPayLinkKey("ECR-AAAAA", "x")).toBe(false);
+    expect(op.validPayLinkKey("VLG-AAAAA", k)).toBe(true);
+    expect(op.validPayLinkKey("VLG-BBBBB", k)).toBe(false);
+    expect(op.validPayLinkKey("VLG-AAAAA", "x")).toBe(false);
     vi.stubEnv("PAY_LINK_SECRET", "otro");
-    expect(op.validPayLinkKey("ECR-AAAAA", k)).toBe(false);
-    expect(op.payLinkUrl("https://x.co", "ECR-AAAAA")).toBe(`https://x.co/pagar?code=ECR-AAAAA&k=${op.payLinkKey("ECR-AAAAA")}`);
+    expect(op.validPayLinkKey("VLG-AAAAA", k)).toBe(false);
+    expect(op.payLinkUrl("https://x.co", "VLG-AAAAA")).toBe(`https://x.co/pagar?code=VLG-AAAAA&k=${op.payLinkKey("VLG-AAAAA")}`);
   });
 });
 
@@ -67,19 +67,19 @@ describe("Wompi", () => {
   it("transacción solo con tarjeta, firmada: referencia + centavos + moneda + secreto de integridad", () => {
     const acc = { acceptanceToken: "acc", personalToken: "per", termsUrl: "https://t", privacyUrl: "https://p" };
     const body = op.cardTransactionBody(
-      { reference: "ECR-AAAAA-A-K3M9QZ", amount: 120000 },
+      { reference: "VLG-AAAAA-A-K3M9QZ", amount: 120000 },
       { email: "a@x.co", fullName: "Ana Ruiz", phone: "+573001234567", docType: "CC", docNumber: "123" },
       { token: "tok_test_1", installments: 3 },
       acc,
       "http://localhost:3000",
     );
     expect(body.amount_in_cents).toBe(12000000);
-    expect(body.signature).toBe(sha("ECR-AAAAA-A-K3M9QZ12000000COPtest_integrity_x"));
+    expect(body.signature).toBe(sha("VLG-AAAAA-A-K3M9QZ12000000COPtest_integrity_x"));
     expect(body.payment_method).toEqual({ type: "CARD", token: "tok_test_1", installments: 3 });
     expect(body.acceptance_token).toBe("acc");
     expect(body.accept_personal_auth).toBe("per");
     // Wompi no acepta localhost como retorno (3D Secure): se usa un subdominio de localhost.
-    expect(body.redirect_url).toBe("http://condor.localhost:3000/pagar/resultado?ref=ECR-AAAAA-A-K3M9QZ");
+    expect(body.redirect_url).toBe("http://villalore.localhost:3000/pagar/resultado?ref=VLG-AAAAA-A-K3M9QZ");
     expect(body.customer_data).toEqual({ full_name: "Ana Ruiz", phone_number: "573001234567", legal_id: "123", legal_id_type: "CC" });
   });
 
@@ -96,7 +96,7 @@ describe("Wompi", () => {
   });
 
   it("solo acepta eventos con la firma del secreto de eventos", () => {
-    const tx = { id: "123-1", reference: "ECR-AAAAA-A-K3M9QZ", status: "APPROVED", amount_in_cents: 12000000, currency: "COP", payment_method_type: "CARD" };
+    const tx = { id: "123-1", reference: "VLG-AAAAA-A-K3M9QZ", status: "APPROVED", amount_in_cents: 12000000, currency: "COP", payment_method_type: "CARD" };
     const properties = ["transaction.id", "transaction.status", "transaction.amount_in_cents"];
     const timestamp = 1764000000;
     const checksum = sha(`123-1APPROVED12000000${timestamp}test_events_y`);

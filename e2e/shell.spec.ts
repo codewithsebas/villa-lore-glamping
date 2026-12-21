@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Fase 0: la aplicación del panel abre sin red, también en una ruta con parámetro que nunca se visitó en este navegador.
-const PAGES = ["/admin", "/admin/reservas", "/admin/reservas/ECR-00000", "/admin/clientes/cc-00000", "/admin/cabanas/plantilla", "/admin/calendario"];
+const PAGES = ["/admin", "/admin/reservas", "/admin/reservas/VLG-00000", "/admin/clientes/cc-00000", "/admin/cabanas/plantilla", "/admin/calendario"];
 
 test("abre sin conexión una reserva nunca visitada e hidrata", async ({ page, context }) => {
   const problems: string[] = [];
@@ -25,14 +25,14 @@ test("abre sin conexión una reserva nunca visitada e hidrata", async ({ page, c
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
   await context.setOffline(true);
-  await page.goto("/admin/reservas/ECR-ABCDE");
-  expect(new URL(page.url()).pathname).toBe("/admin/reservas/ECR-ABCDE");
+  await page.goto("/admin/reservas/VLG-ABCDE");
+  expect(new URL(page.url()).pathname).toBe("/admin/reservas/VLG-ABCDE");
   // Sin datos locales el panel muestra su pantalla propia, no la página de error del navegador.
   const retry = page.getByRole("button", { name: /reintentar/i });
   await expect(retry).toBeVisible();
   // El botón responde: React hidrató sobre la copia guardada.
   await retry.click();
-  expect(new URL(page.url()).pathname).toBe("/admin/reservas/ECR-ABCDE");
+  expect(new URL(page.url()).pathname).toBe("/admin/reservas/VLG-ABCDE");
   expect(problems).toEqual([]);
 
   await context.setOffline(false);

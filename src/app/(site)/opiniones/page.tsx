@@ -6,7 +6,7 @@ import { config } from "@/lib/config";
 export const metadata: Metadata = {
   alternates: { canonical: "/opiniones" },
   title: "Opiniones de los huéspedes",
-  description: `Lo que opinan los huéspedes de cada cabaña de ${config.name}: calificación promedio y reseñas de estadías reales.`,
+  description: `Lo que opinan los huéspedes de cada alojamiento de ${config.name}: calificación promedio y reseñas de estadías reales.`,
 };
 
 // Opiniones de cada alojamiento (/opiniones?cabana=ID): solo las reseñas que el equipo publicó.

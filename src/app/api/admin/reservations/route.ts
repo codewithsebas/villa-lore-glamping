@@ -62,7 +62,7 @@ export const POST = syncRoute(async (req: NextRequest) => {
   const finalTotal = finalQuotes.reduce((sum, q) => sum + q.total, 0);
   // Creada sin conexión: el usuario le dijo un valor al huésped; si las tarifas cambiaron, lo decide él.
   if (input.expectedTotal !== undefined && input.expectedTotal !== finalTotal) return fail(409, "QUOTE_CHANGED", { total: finalTotal });
-  if (input.code !== undefined && !/^ECR-[A-Z0-9]{5}$/.test(input.code)) return fail(400, "INVALID_BODY");
+  if (input.code !== undefined && !/^VLG-[A-Z0-9]{5}$/.test(input.code)) return fail(400, "INVALID_BODY");
   const finalQuote = finalQuotes[0];
   const g = input.guest;
   const base = {

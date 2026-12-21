@@ -42,7 +42,7 @@ describe("logo de los correos en el color del sitio", () => {
     const c = mergeSite(defaultContent.settings, defaultContent.policies, defaultContent.texts);
     const d = {
       nombre: "Ana",
-      codigo: "ECR-1",
+      codigo: "VLG-1",
       cabana: "Cabaña",
       checkIn: "2026-12-10",
       checkOut: "2026-12-12",
@@ -54,8 +54,8 @@ describe("logo de los correos en el color del sitio", () => {
       whatsappUrl: "",
     };
     const sent = reservationEndedEmail(c, { ...d, logoUrl: EMAIL_LOGO_CID }).html;
-    expect(sent).toContain('src="cid:condor-simbolo"');
-    expect(sent).toContain('src="cid:condor-nombre"');
+    expect(sent).toContain('src="cid:villalore-simbolo"');
+    expect(sent).toContain('src="cid:villalore-nombre"');
     const bosque = THEME_PRESETS.find((t) => t.id === "bosque")!.theme;
     const preview = reservationEndedEmail({ ...c, theme: bosque }, { ...d, logoUrl: emailLogoPreview(bosque) }).html;
     expect(preview).toContain(`/correo/marca/nombre.png?c=${emailPalette(bosque).ink.slice(1)}`);

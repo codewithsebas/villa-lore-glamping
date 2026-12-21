@@ -31,22 +31,28 @@ export function Accordion({ id, items, auto = false }: { id: string; items: Poli
       // Solo el foco del teclado pausa (con un clic el foco se queda en el botón y la pausa no terminaría nunca).
       onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocused(false)}
-      className="group/acc flex min-w-0 flex-col divide-y divide-on-light/12 overflow-hidden rounded-md bg-white shadow-[0_24px_44px_-34px_rgb(0_0_0/0.5)] ring-1 ring-on-light/12"
+      className="group/acc flex min-w-0 flex-col gap-3"
     >
       {items.map((f, i) => {
         const open = openIdx === i;
         return (
-          <div key={i} className="relative overflow-hidden">
+          <div
+            key={i}
+            className={`relative overflow-hidden rounded-[22px] bg-white ring-1 transition-shadow duration-300 ${open ? "shadow-[0_22px_40px_-30px_rgb(27_43_68/0.6)] ring-sky/35" : "ring-navy/8"}`}
+          >
             <h3>
               <button
                 type="button"
                 aria-expanded={open}
                 aria-controls={`${id}-${i}`}
                 onClick={() => setOpenIdx(open ? -1 : i)}
-                className="flex min-h-[68px] w-full items-center justify-between gap-4 px-[clamp(18px,2.4cqi,28px)] py-3 text-left text-[1.05rem] font-bold text-on-light transition-colors duration-200 hover:bg-card-muted/35"
+                className="flex min-h-[68px] w-full items-center justify-between gap-4 px-[clamp(18px,2.4cqi,26px)] py-3 text-left text-[1.06rem] font-extrabold text-navy transition-colors duration-200 hover:bg-sky-soft/50"
               >
                 <span>{f.q}</span>
-                <span aria-hidden="true" className={`flex-none transition-transform duration-500 ${open ? "rotate-180" : ""}`}>
+                <span
+                  aria-hidden="true"
+                  className={`grid size-9 flex-none place-items-center rounded-full transition-[transform,background-color,color] duration-500 ${open ? "rotate-180 bg-sky-deep text-white" : "bg-sky-soft text-sky-deep"}`}
+                >
                   <ChevronDownIcon />
                 </span>
               </button>
@@ -67,12 +73,12 @@ export function Accordion({ id, items, auto = false }: { id: string; items: Poli
             </div>
             {/* Barra de avance: al terminar abre la siguiente pregunta. */}
             {auto && open && (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-transparent">
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-transparent">
                 <span
                   key={`p-${openIdx}`}
                   onAnimationEnd={() => setOpenIdx((x) => (x + 1) % items.length)}
                   style={{ animationDuration: `${STEP_MS}ms`, animationPlayState: paused ? "paused" : undefined }}
-                  className="absolute inset-0 origin-left bg-highlight group-hover/acc:[animation-play-state:paused] motion-safe:animate-progress"
+                  className="absolute inset-0 origin-left bg-sun group-hover/acc:[animation-play-state:paused] motion-safe:animate-progress"
                 />
               </span>
             )}

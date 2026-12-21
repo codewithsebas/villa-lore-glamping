@@ -25,7 +25,7 @@ export type SiteTexts = {
   social: { instagram: string; facebook: string; tiktok: string };
 };
 
-// Servicio de la sección «Servicios incluidos» (tabla site_services). icon: clave de lib/service-icons.ts;
+// Servicio de la sección «En la finca encuentras» (tabla site_services). icon: clave de lib/service-icons.ts;
 // note: etiqueta opcional («Valor adicional») que lo destaca como extra. Ocultos: solo se ven en el panel.
 export type SiteService = { id: string; title: string; description: string; icon: string; note: string; visible: boolean };
 export const SERVICE_LIMITS = { title: 60, description: 160, note: 30, max: 40 };
@@ -114,13 +114,13 @@ export type PhotoSlotDef = {
 export const PHOTO_SLOTS: PhotoSlotDef[] = [
   {
     id: "hero-main",
-    group: "Portada · banner grande",
-    label: "Banner grande",
+    group: "Portada · foto principal",
+    label: "Foto principal",
     alt: "La finca con el Nevado del Ruiz al fondo",
-    placeholder: "Foto real (16:9): la finca con el Nevado del Ruiz al fondo",
-    aspect: "16/9",
-    hint: "Horizontal 16:9",
-    min: [2400, 1350],
+    placeholder: "Foto real (vertical): la finca con el Nevado del Ruiz al fondo",
+    aspect: "4/5",
+    hint: "Vertical 4:5",
+    min: [1200, 1500],
   },
   {
     id: "hero-thumb-1",
@@ -164,7 +164,7 @@ export const PHOTO_SLOTS: PhotoSlotDef[] = [
   },
   {
     id: "exp-vista",
-    group: "Lo que te espera",
+    group: "Un día en la finca",
     label: "Vista al Nevado del Ruiz",
     alt: "Vista al Nevado del Ruiz desde la finca",
     placeholder: "Foto real: el nevado desde la finca",
@@ -174,7 +174,7 @@ export const PHOTO_SLOTS: PhotoSlotDef[] = [
   },
   {
     id: "exp-glamping",
-    group: "Lo que te espera",
+    group: "Un día en la finca",
     label: "Glamping frente al nevado",
     alt: "Domos glamping frente al nevado",
     placeholder: "Foto real: domos glamping",
@@ -184,7 +184,7 @@ export const PHOTO_SLOTS: PhotoSlotDef[] = [
   },
   {
     id: "exp-animales",
-    group: "Lo que te espera",
+    group: "Un día en la finca",
     label: "Animales de granja",
     alt: "Ponis de la finca",
     placeholder: "Foto real: animales de granja",
@@ -194,7 +194,7 @@ export const PHOTO_SLOTS: PhotoSlotDef[] = [
   },
   {
     id: "exp-sendero",
-    group: "Lo que te espera",
+    group: "Un día en la finca",
     label: "Sendero con sets de fotografía",
     alt: "Sendero de corazones",
     placeholder: "Foto real: sets de fotografía del sendero",
@@ -204,7 +204,7 @@ export const PHOTO_SLOTS: PhotoSlotDef[] = [
   },
   {
     id: "exp-restaurante",
-    group: "Lo que te espera",
+    group: "Un día en la finca",
     label: "Restaurante Los Leños",
     alt: "Restaurante Los Leños",
     placeholder: "Foto real: el restaurante",
@@ -270,8 +270,8 @@ export function mergeSite(s: SiteSettings, policies: SitePolicy[], texts: SiteTe
 // Fotos del diseño (public/fotos) que se ven en el modo simulado o si Supabase no responde. Con Supabase, cada hueco
 // muestra la foto que se sube desde el panel.
 export const DEFAULT_PHOTOS: Record<string, string> = {
-  "hero-main": "/fotos/domo-interior-vista.jpg",
-  "hero-thumb-1": "/fotos/domo-exterior.jpg",
+  "hero-main": "/fotos/domo-exterior.jpg",
+  "hero-thumb-1": "/fotos/animales-ponis.jpg",
   "hero-thumb-2": "/fotos/bungalow-exterior.jpg",
   "hero-thumb-3": "/fotos/sendero-corazones.jpg",
   "hero-thumb-4": "/fotos/nevado-desde-la-finca.jpg",

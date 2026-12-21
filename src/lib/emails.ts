@@ -42,8 +42,8 @@ const FONTS_URL = "https://fonts.googleapis.com/css2?family=Marcellus&family=Man
 // Tamaño en el correo, [ancho, alto] en px (los PNG van al doble: scripts/email-brand.mjs).
 export const BRAND = { simbolo: [95, 40], nombre: [186, 48] } as const;
 // `logoUrl` de cada correo: una dirección con «{parte}» (simbolo o nombre). Al enviar, las imágenes incrustadas
-// (cid:condor-simbolo); en las vistas previas, las que pinta /correo/marca con el color del tema.
-export const EMAIL_LOGO_CID = "cid:condor-{parte}";
+// (cid:villalore-simbolo); en las vistas previas, las que pinta /correo/marca con el color del tema.
+export const EMAIL_LOGO_CID = "cid:villalore-{parte}";
 export const emailLogoPreview = (theme?: SiteTheme) => `/correo/marca/{parte}.png?c=${emailPalette(theme).ink.slice(1)}`;
 const DARK =
   ".em-body{background:%%dkBody%%!important}.em-card{background:%%dkCard%%!important}.em-text{color:%%dkText%%!important}.em-muted{color:%%dkMuted%%!important}.em-box{background:%%dkBox%%!important}.em-line{border-color:%%dkLine%%!important}.em-btn1{background:%%dkText%%!important}.em-btn1 a{color:%%dkCard%%!important}.em-btn2{background:%%dkCard%%!important;border-color:%%dkLine%%!important}.em-btn2 a{color:%%dkText%%!important}";
@@ -756,7 +756,7 @@ const MAP_PREVIEW = "/correo/mapa.png";
 // Un correo con datos de ejemplo, para el editor de plantillas del panel (con los textos que se están escribiendo en
 // `c.emailTexts`). El logo y el mapa, servidos por el sitio.
 export function sampleEmail(c: Cfg, kind: EmailTemplateKind): RenderedEmail {
-  const stay = { nombre: "Laura Gómez", codigo: "ECR-7W9DX", cabana: "Cabaña Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: emailLogoPreview(c.theme) };
+  const stay = { nombre: "Laura Gómez", codigo: "VLG-7W9DX", cabana: "Cabaña Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: emailLogoPreview(c.theme) };
   const links = { miReservaUrl: "#", whatsappUrl: "#" };
   const moved = {
     ...stay,
@@ -801,7 +801,7 @@ export function emailTemplates(c: Cfg): EmailTemplate[] {
   const preview = (logo: string) => {
     const confirmed = reservationConfirmedEmail(c, {
       nombre: "Laura Gómez",
-      codigo: "ECR-7W9DX",
+      codigo: "VLG-7W9DX",
       cabana: "Cabaña Doble",
       ...SAMPLE,
       adultos: 2,
@@ -818,13 +818,13 @@ export function emailTemplates(c: Cfg): EmailTemplate[] {
     const team = teamMessageEmail(c, {
       nombre: "Laura Gómez",
       asunto: "Tu llegada el sábado",
-      codigo: "ECR-7W9DX",
+      codigo: "VLG-7W9DX",
       whatsappUrl: "#",
       logoUrl: logo,
       mensaje:
         "Te escribimos para confirmar tu hora de llegada.\n\nSi necesitas indicaciones para llegar desde Murillo, cuéntanos y te enviamos la ubicación exacta.",
     });
-    const stay = { nombre: "Laura Gómez", codigo: "ECR-7W9DX", cabana: "Cabaña Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: logo };
+    const stay = { nombre: "Laura Gómez", codigo: "VLG-7W9DX", cabana: "Cabaña Doble", ...SAMPLE, adultos: 2, ninos: 0, logoUrl: logo };
     const received = reservationReceivedEmail(c, {
       ...stay,
       mascota: true,

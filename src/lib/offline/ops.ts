@@ -81,7 +81,7 @@ export type Op = {
   opId: string; // clave de idempotencia
   type: string;
   payload: unknown;
-  entities: string[]; // "reservations:ECR-X": el primero es el registro de la operación; los demás, de los que depende
+  entities: string[]; // "reservations:VLG-X": el primero es el registro de la operación; los demás, de los que depende
   label: string;
   occurredAt: string;
   userId: string;

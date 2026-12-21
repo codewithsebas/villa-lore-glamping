@@ -1,15 +1,14 @@
 import type { CSSProperties } from "react";
 
-// Logo de Cabañas El Cóndor del Ruiz (arte original): el cóndor sobre el Nevado del Ruiz con su fumarola y, entre dos
-// líneas, «Cabañas / EL CÓNDOR DEL RUIZ». Los PNG de public/marca son siluetas negras sobre transparente: aquí se usan
+// Logo de Villa Lore Glamping: el Nevado del Ruiz con su casquete de hielo y, delante, un domo geodésico; debajo,
+// «Villa Lore» y, entre dos líneas, «GLAMPING». Los PNG de public/marca son siluetas negras sobre transparente: aquí se usan
 // como máscara, así que el logo toma el color de fondo que se le dé (bg-on-dark en el sitio, bg-current para heredar el
 // color del texto, un color fijo en el panel). Los íconos de la app y del correo están en public/icons, public/correo y
 // app/ (icon.png, apple-icon.png, favicon.ico), generados desde el mismo arte.
 export const MARCA = {
   logo: { src: "/marca/logo.png", ratio: 627 / 900 }, // completo, apilado
-  simbolo: { src: "/marca/simbolo.png", ratio: 338 / 800 }, // cóndor, nevado y fumarola
-  nombre: { src: "/marca/nombre.png", ratio: 233 / 900 }, // las dos líneas con «Cabañas / EL CÓNDOR DEL RUIZ»
-  condor: { src: "/marca/condor.png", ratio: 288 / 900 }, // el cóndor solo, en vuelo (logo del panel)
+  simbolo: { src: "/marca/simbolo.png", ratio: 338 / 800 }, // nevado y domo (también el logo del panel)
+  nombre: { src: "/marca/nombre.png", ratio: 233 / 900 }, // «VILLA LORE» y «GLAMPING» entre líneas
 } as const;
 
 export type MarcaParte = keyof typeof MARCA;

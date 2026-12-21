@@ -1,6 +1,6 @@
 import type { DocType, FieldErrors } from "@/lib/types";
 
-export const STEPS = ["Fechas y huéspedes", "Cabaña", "Tus datos", "Revisar y pagar"];
+export const STEPS = ["Fechas y huéspedes", "Alojamiento", "Tus datos", "Revisar y pagar"];
 export const OCCASIONS: Record<string, string> = { aniversario: "Aniversario", cumpleanos: "Cumpleaños", propuesta: "Propuesta", otra: "Otra" };
 // Errores del servidor (rutas del contrato) → campos del formulario.
 export const SERVER_FIELD: Record<string, string> = {
@@ -30,7 +30,7 @@ export const LABEL: Record<string, string> = {
   dataProcessing: "Tratamiento de datos",
   checkIn: "Fechas",
   adults: "Huéspedes",
-  cabinTypeId: "Cabaña",
+  cabinTypeId: "Alojamiento",
   specialRequests: "Solicitudes especiales",
   captchaToken: "Verificación antispam",
 };

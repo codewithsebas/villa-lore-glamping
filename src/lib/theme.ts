@@ -65,9 +65,28 @@ export const THEME_GROUPS: { label: string; fields: { key: ThemeKey; label: stri
 export const themeField = (k: ThemeKey) => THEME_GROUPS.flatMap((g) => g.fields).find((f) => f.key === k)!;
 
 // Paletas listas para usar (contraste de textos ≥ 4.5:1 y de acentos ≥ 3:1). La primera es la del diseño.
-// Madera clara es la única de fondo claro: el dorado no llega a 3:1 sobre el fondo (sí a 4.5:1 con el texto de sus
-// etiquetas), porque con fondo claro no se pueden cumplir las dos cosas a la vez.
+// «Finca de colores» y Madera clara son de fondo claro: el amarillo y el dorado no llegan a 3:1 sobre el fondo (sí a
+// 4.5:1 con el texto de sus etiquetas), porque con fondo claro no se pueden cumplir las dos cosas a la vez.
 export const THEME_PRESETS: { id: string; label: string; description: string; theme: SiteTheme }[] = [
+  {
+    id: "finca",
+    label: "Finca de colores",
+    description: "Cielo azul, sol amarillo y crema. La paleta de Villa Lore.",
+    theme: {
+      bg: "#fff8ec",
+      surface: "#fff1d6",
+      deep: "#e3f0ff",
+      night: "#1f5c34",
+      card: "#ffffff",
+      cardMuted: "#eaf3ff",
+      onDark: "#1b2b44",
+      onLight: "#1b2b44",
+      accent: "#1764c9",
+      highlight: "#ffc531",
+      cta: "#1764c9",
+      ctaText: "#ffffff",
+    },
+  },
   {
     id: "madera",
     label: "Madera clara",

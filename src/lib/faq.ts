@@ -21,11 +21,11 @@ export function faqOf({ site, texts, services, cabins }: { site: SiteConfig; tex
     },
     { q: "¿Dónde están ubicados?", a: `En ${site.address}. ${texts.location.note}`.trim() },
     max > 0 && {
-      q: "¿Cuántas personas caben en una cabaña?",
-      a: `Depende de la cabaña: la más amplia recibe hasta ${max} personas. Si vienen más, puedes reservar varias cabañas en una misma reserva.`,
+      q: "¿Cuántas personas caben en un alojamiento?",
+      a: `Depende del alojamiento: el más amplio recibe hasta ${max} personas. Si vienen más, puedes reservar varios en una misma reserva.`,
     },
     {
-      q: "¿Cómo aparto mi cabaña?",
+      q: "¿Cómo aparto mi alojamiento?",
       a: `Reserva en línea y la apartamos durante ${HOLD_HOURS} horas (como máximo, hasta el final de tu día de llegada). Para confirmarla, paga en ese plazo el abono del ${site.depositPct} % o el valor total.`,
     },
   ];

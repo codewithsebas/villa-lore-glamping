@@ -9,7 +9,7 @@ import type { PublicReservation, Quote } from "@/lib/types";
 
 // Reserva esperando el abono, con plazo en el futuro.
 const r = {
-  code: "ECR-AAAAA",
+  code: "VLG-AAAAA",
   status: "pending_deposit",
   checkIn: "2099-12-10",
   checkOut: "2099-12-12",
@@ -38,7 +38,7 @@ const renderFlow = (amount: "deposit" | "total", qr = "https://x/qr.webp") =>
       access: { code: r.code, email: "a@b.co" },
       onSent: () => {},
       transfer: "Bancolombia · Ahorros 123",
-      payKey: "@condordelruiz",
+      payKey: "@villaloreglamping",
       qr,
       whatsappHref: "https://wa.me/1",
       defaults: { amount, method: "transfer" },
@@ -47,7 +47,7 @@ const renderFlow = (amount: "deposit" | "total", qr = "https://x/qr.webp") =>
 
 describe("Mi reserva · cómo pagar", () => {
   it("primero pregunta cuánto pagar: abono, total u otro valor", () => {
-    const html = render({ instructions: "Bancolombia · Ahorros 123", key: "@condordelruiz" });
+    const html = render({ instructions: "Bancolombia · Ahorros 123", key: "@villaloreglamping" });
     expect(html).toContain("¿Cuánto vas a pagar?");
     expect(html).toContain("Abono para confirmar (30 %)");
     expect(html).toContain("$150.000");
@@ -56,7 +56,7 @@ describe("Mi reserva · cómo pagar", () => {
     expect(html).toContain("Otro valor");
     // Hasta elegir el valor no se muestran las formas de pago ni los datos.
     expect(html).not.toContain("¿Cómo vas a pagar?");
-    expect(html).not.toContain("@condordelruiz");
+    expect(html).not.toContain("@villaloreglamping");
   });
 
   it("con el valor y la transferencia elegidos muestra el valor, la llave, el QR y el comprobante; la tarjeta, deshabilitada", () => {
@@ -65,7 +65,7 @@ describe("Mi reserva · cómo pagar", () => {
     expect(html).toContain("Próximamente");
     expect(html).toMatch(/Valor a transferir \(abono\)/);
     expect(html).toContain("Bancolombia · Ahorros 123");
-    expect(html).toContain("@condordelruiz");
+    expect(html).toContain("@villaloreglamping");
     expect(html).toContain("Copiar llave");
     expect(html).toContain('src="https://x/qr.webp"');
     expect(html).toContain("Descargar QR");

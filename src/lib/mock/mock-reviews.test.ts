@@ -39,24 +39,24 @@ describe("modo simulado: reseñas de principio a fin", () => {
   });
 
   it("invita una sola vez por reserva y etapa, solo a estadías reales, y deja el correo registrado", async () => {
-    await login("jefe@condor.test");
+    await login("jefe@villalore.test");
     const { invitations } = await reviews();
     const keys = invitations.map((i) => `${i.reservationCode}:${i.stage}`).sort();
-    // ECR-D0102 está en estadía (check-in hace dos días) y ECR-D0107 salió hace 4 días; las demás no aplican.
-    expect(keys).toEqual(["ECR-D0102:during_stay", "ECR-D0107:after_checkout"]);
+    // VLG-D0102 está en estadía (check-in hace dos días) y VLG-D0107 salió hace 4 días; las demás no aplican.
+    expect(keys).toEqual(["VLG-D0102:during_stay", "VLG-D0107:after_checkout"]);
     const data = (await mockRequest("GET", "/admin/data", {})).data as AdminData;
     expect(
       data.emails
         .filter((e) => e.kind.startsWith("review_"))
         .map((e) => e.reservationCode)
         .sort(),
-    ).toEqual(["ECR-D0102", "ECR-D0107"]);
+    ).toEqual(["VLG-D0102", "VLG-D0107"]);
     // Otra lectura no duplica nada.
     expect((await reviews()).invitations).toHaveLength(2);
   });
 
   it("el huésped abre su enlace, envía una reseña (solo una) y queda pendiente", async () => {
-    const inv = (await reviews()).invitations.find((i) => i.reservationCode === "ECR-D0107")!;
+    const inv = (await reviews()).invitations.find((i) => i.reservationCode === "VLG-D0107")!;
     const link = await mockRequest("POST", "/admin/reviews", { body: { action: "link", id: inv.id } });
     const t = tokenOf((link.data as { url: string }).url);
 
@@ -71,7 +71,7 @@ describe("modo simulado: reseñas de principio a fin", () => {
     expect(((await mockRequest("GET", "/reviews/invitation", { query: { t } })).data as InvitationView).state).toBe("used");
 
     const [rv] = (await reviews()).reviews;
-    expect(rv).toMatchObject({ status: "pending", rating: 2, comment: "Faltó agua caliente", reservationCode: "ECR-D0107" });
+    expect(rv).toMatchObject({ status: "pending", rating: 2, comment: "Faltó agua caliente", reservationCode: "VLG-D0107" });
     // Pendiente: nada en el sitio público.
     expect(((await mockRequest("GET", "/reviews", {})).data as PublicReviews).reviews).toEqual([]);
     // Ya enlazada a una reseña usada: el enlace no se vuelve a entregar.
@@ -81,12 +81,12 @@ describe("modo simulado: reseñas de principio a fin", () => {
   it("el equipo publica, oculta y elimina; recepción no", async () => {
     const [rv] = (await reviews()).reviews;
     await mockRequest("POST", "/admin/logout", {});
-    await login("recepcion@condor.test");
+    await login("recepcion@villalore.test");
     expect((await mockRequest("PATCH", "/admin/reviews", { body: { id: rv.id, action: "publish" } })).status).toBe(403);
     expect((await mockRequest("DELETE", "/admin/reviews", { query: { id: rv.id } })).status).toBe(403);
 
     await mockRequest("POST", "/admin/logout", {});
-    await login("jefe@condor.test");
+    await login("jefe@villalore.test");
     expect((await mockRequest("PATCH", "/admin/reviews", { body: { id: rv.id, action: "publish" } })).status).toBe(200);
     const pub = (await mockRequest("GET", "/reviews", { query: { cabin: "bungalow" } })).data as PublicReviews;
     expect(pub.summaries.bungalow).toEqual({ average: 2, total: 1, distribution: { 1: 0, 2: 1, 3: 0, 4: 0, 5: 0 } });
@@ -99,16 +99,16 @@ describe("modo simulado: reseñas de principio a fin", () => {
   });
 
   it("el equipo envía a mano la invitación de después de la salida, sin duplicarla", async () => {
-    // ECR-D0111 salió hace más de 7 días: nunca recibió invitación automática.
-    expect((await reviews()).invitations.some((i) => i.reservationCode === "ECR-D0111")).toBe(false);
-    const r = await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "ECR-D0111", requestId: crypto.randomUUID() } });
+    // VLG-D0111 salió hace más de 7 días: nunca recibió invitación automática.
+    expect((await reviews()).invitations.some((i) => i.reservationCode === "VLG-D0111")).toBe(false);
+    const r = await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "VLG-D0111", requestId: crypto.randomUUID() } });
     expect(r.status).toBe(200);
-    const again = await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "ECR-D0111", requestId: crypto.randomUUID() } });
+    const again = await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "VLG-D0111", requestId: crypto.randomUUID() } });
     expect(again.status).toBe(200);
-    expect((await reviews()).invitations.filter((i) => i.reservationCode === "ECR-D0111")).toHaveLength(1);
-    // En estadía todavía no; Clara (ECR-D0107) ya dejó su reseña.
-    expect((await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "ECR-D0102", requestId: crypto.randomUUID() } })).status).toBe(422);
-    expect((await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "ECR-D0107", requestId: crypto.randomUUID() } })).status).toBe(422);
+    expect((await reviews()).invitations.filter((i) => i.reservationCode === "VLG-D0111")).toHaveLength(1);
+    // En estadía todavía no; Clara (VLG-D0107) ya dejó su reseña.
+    expect((await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "VLG-D0102", requestId: crypto.randomUUID() } })).status).toBe(422);
+    expect((await mockRequest("POST", "/admin/reviews", { body: { action: "invite", code: "VLG-D0107", requestId: crypto.randomUUID() } })).status).toBe(422);
   });
 
   it("los ajustes se validan", async () => {

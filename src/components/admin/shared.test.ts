@@ -14,7 +14,7 @@ describe("quién creó la reserva", () => {
     expect(createdShort(x, now)).toBe("Creada hace 2 h · Ana");
   });
   it("una cuenta sin nombre usa su correo", () => {
-    expect(createdShort(r({ source: "panel", createdByName: "ana@condor.test" }), now)).toBe("Creada hace 2 h · ana");
+    expect(createdShort(r({ source: "panel", createdByName: "ana@villalore.test" }), now)).toBe("Creada hace 2 h · ana");
   });
   it("sin empleado, su origen", () => {
     expect(createdFull(r({}))).toBe("Creada el sáb 21 nov, 3:45 p. m. desde el sitio web");

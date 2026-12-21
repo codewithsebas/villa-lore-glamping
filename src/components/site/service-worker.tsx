@@ -15,7 +15,7 @@ export function ServiceWorker() {
         .catch(() => {});
       caches
         .keys()
-        .then((keys) => keys.filter((k) => k.startsWith("condor-")).forEach((k) => caches.delete(k)))
+        .then((keys) => keys.filter((k) => k.startsWith("villalore-")).forEach((k) => caches.delete(k)))
         .catch(() => {});
       return;
     }

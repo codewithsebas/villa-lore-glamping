@@ -73,8 +73,8 @@ describe("noches de Booking en la disponibilidad", () => {
   });
 
   it("enlazada a una reserva no ocupa por su cuenta: ocupa la reserva", () => {
-    expect(channelBlocks([stay({ reservationCode: "ECR-AAAAA" })])).toEqual([]);
-    expect(staysWithoutData([stay({ id: "s2" }), stay({ reservationCode: "ECR-AAAAA" })], "2026-11-06").map((s) => s.id)).toEqual(["s2"]);
+    expect(channelBlocks([stay({ reservationCode: "VLG-AAAAA" })])).toEqual([]);
+    expect(staysWithoutData([stay({ id: "s2" }), stay({ reservationCode: "VLG-AAAAA" })], "2026-11-06").map((s) => s.id)).toEqual(["s2"]);
   });
 
   it("un cierre largo del extranet no se pide completar", () => {

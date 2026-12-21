@@ -75,7 +75,7 @@ const greeting = (now: number) => {
   return h >= 5 && h < 12 ? "Buenos días" : h >= 12 && h < 19 ? "Buenas tardes" : "Buenas noches";
 };
 
-// Cómo saludar a quien entra: su primer nombre; si la cuenta lleva el nombre de un negocio («El Cóndor…»), completo.
+// Cómo saludar a quien entra: su primer nombre; si la cuenta lleva el nombre de un negocio («Villa Lore…»), completo.
 const ARTICLES = new Set(["el", "la", "los", "las", "un", "una"]);
 const callName = (name: string) => {
   const first = name.trim().split(/\s+/)[0] ?? "";

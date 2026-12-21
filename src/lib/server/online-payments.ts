@@ -71,7 +71,7 @@ export function payOptions(group: Row[]): OnlinePayOption[] {
   return [];
 }
 
-// Referencia única por intento: ECR-7W9DX-A-K3M9QZ (A = abono, T = pago total, S = saldo). Sin caracteres ambiguos.
+// Referencia única por intento: VLG-7W9DX-A-K3M9QZ (A = abono, T = pago total, S = saldo). Sin caracteres ambiguos.
 export function newReference(code: string, kind: PaymentKind) {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const tail = Array.from(randomBytes(6), (b) => alphabet[b % alphabet.length]).join("");
@@ -88,7 +88,7 @@ const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
 // Para el 3D Secure, Wompi rechaza retornos a localhost o 127.0.0.1. En desarrollo se vuelve por un subdominio de
 // localhost, que el navegador también resuelve a este equipo.
-const returnBase = (base: string) => base.replace(/^(https?:\/\/)(localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/, "$1condor.localhost");
+const returnBase = (base: string) => base.replace(/^(https?:\/\/)(localhost|127\.0\.0\.1|\[::1\])(?=[:/]|$)/, "$1villalore.localhost");
 
 const resultPath = (reference: string, id?: string) => `/pagar/resultado?ref=${encodeURIComponent(reference)}${id ? `&id=${encodeURIComponent(id)}` : ""}`;
 export const simulatorUrl = (base: string, reference: string) => `${base}/pagar/simulado?ref=${encodeURIComponent(reference)}`;

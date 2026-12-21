@@ -481,8 +481,8 @@ function Tour({ onDone }: { onDone: () => void }) {
           />
           <div data-out={farewell === "out" || undefined} className="tour-farewell relative flex max-w-[620px] flex-col items-center text-center">
             {/* Cada pieza baja desde arriba, una tras otra (--d). */}
-            <span data-f className="tour-farewell-condor" style={{ "--d": "0ms" } as CSSProperties}>
-              <Marca parte="condor" width={210} className="bg-white" />
+            <span data-f className="tour-farewell-mark" style={{ "--d": "0ms" } as CSSProperties}>
+              <Marca parte="simbolo" width={210} className="bg-white" />
             </span>
             <span
               data-f
